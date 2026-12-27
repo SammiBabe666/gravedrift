@@ -196,7 +196,7 @@ export class Updater {
     step("start", dev.id.text);
     dev.link.send(UPGRADE);
     await sleep(2000);
-    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
+    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n, addr) => step("verify", n, addr));
     dev.link.close();
     if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
     step("loader");
@@ -219,7 +219,7 @@ export class Updater {
   async write(ota, image, step) {
     ota.link.send(UPGRADE);
     await sleep(2000);
-    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, (n) => step("write", n));
+    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, (n, addr) => step("write", n, addr));
     ota.link.close();
     return s2;
   }
@@ -244,5 +244,31 @@ export class Updater {
       step("done", back.id.text);
     }
     return true;
+  }
+}
+
+// How far an install is, 0..100, from Updater's steps (Nola Drift edition). Felucca's loader (firmware/loader/ldr_core.c)
+// reads the whole file twice: once to check it, then again as it writes. The bar follows the addresses it asks for, so
+// it is full only when the FM-1 is back. onePass: a loader that reads once (official V15's). It never goes back.
+//   update(step, n, addr) -> { pct, stage }   stage: start verify loader check write reboot done
+export class InstallMeter {
+  constructor(size, onePass = false) { this.size = size; this.onePass = onePass; this.pct = 0; this.top = 0; this.from = -1; }
+  at(p) { this.pct = Math.max(this.pct, Math.min(100, p)); return this.pct; }
+  update(step, n = 0, addr = 0) {
+    let stage = step;
+    if (step === "start") this.at(1);
+    else if (step === "verify") this.at(1 + 4 * Math.min(1, n / 74));
+    else if (step === "loader") this.at(5);
+    else if (step === "write") {
+      const part = (a, lo) => Math.max(0, Math.min(1, (a - lo) / Math.max(1, this.size - lo)));
+      if (this.onePass) this.at(6 + 89 * part(addr, 0));
+      else {
+        if (this.from < 0 && this.top > this.size * 0.8 && addr < this.size * 0.5) this.from = addr;   // back to the start
+        if (this.from < 0) { stage = "check"; this.top = Math.max(this.top, addr); this.at(6 + 39 * part(addr, 0)); }
+        else this.at(45 + 50 * part(addr, this.from));
+      }
+    } else if (step === "reboot") this.at(96);
+    else if (step === "done") this.at(100);
+    return { pct: this.pct, stage };
   }
 }

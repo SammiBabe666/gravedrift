@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
 import { logicalImage, productOf } from "./fm1pkg.js";
-import { Updater, pack7, unpack7 } from "./fm1ota.js";
+import { InstallMeter, Updater, pack7, unpack7 } from "./fm1ota.js";
 
 let failed = 0;
 const ok = (cond, what) => { console.log(`${what.padEnd(64)} ${cond ? "ok" : "FAIL"}`); if (!cond) failed++; };
@@ -1704,6 +1704,28 @@ class FakeFM1 {
   }
 }
 
+/* the installer's bar: Felucca's loader (ldr_core.c) reads the file twice; full only at the end, never backwards */
+function installMeter() {
+  const OFF = 0x600, HI = 0x93000, size = OFF + HI + 0x3000;
+  const run = (onePass) => {
+    const m = new InstallMeter(size, onePass), seen = [], stages = [];
+    const put = (k, n, a) => { const r = m.update(k, n, a); seen.push(r.pct); if (stages.at(-1) !== r.stage) stages.push(r.stage); };
+    put("start"); for (let n = 1; n <= 74; n++) put("verify", n, n * 512);
+    put("loader"); let n = 0;
+    put("write", ++n, 0); put("write", ++n, 0x40); put("write", ++n, OFF + 0x4000);
+    for (let a = 0; a < HI; a += 512) put("write", ++n, OFF + a);
+    const half = m.pct;
+    if (!onePass) for (let a = 0x4000; a < HI; a += 512) put("write", ++n, OFF + a);
+    const end = m.pct; put("reboot"); const before = m.pct; put("done");
+    return { half, end, before, stages, last: seen.at(-1), up: seen.every((v, i) => !i || v >= seen[i - 1]) };
+  };
+  const a = run(false), b = run(true);
+  ok(a.up && a.half < 50 && a.end > 90 && a.before < 100 && a.last === 100 &&
+     a.stages.join(" ") === "start verify loader check write reboot done",
+     `installer bar: checked ${a.half.toFixed(0)}%, written ${a.end.toFixed(0)}%, 100% only when the FM-1 is back`);
+  ok(b.up && b.end > 90 && b.before < 100 && b.last === 100, `installer bar: a loader that reads once: written ${b.end.toFixed(0)}%`);
+}
+
 async function updater() {
   const image = Uint8Array.from({ length: 0x2000 }, (_, i) => (i * 7) & 0xFF);
   const dev = new FakeFM1(image);
@@ -1766,5 +1788,6 @@ editorIcons();
 samplesMatch();
 await packages();
 await updater();
+installMeter();
 console.log(failed ? `WEB TESTS FAILED (${failed})` : "web tests passed");
 process.exit(failed ? 1 : 0);
