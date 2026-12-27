@@ -1,1 +1,56 @@
-# Ghoulbox-Nola-Drift-edition-expanded-pattens-
+# GHOULBOX: Nola Drift edition
+
+Dungeon synth for the M-VAVE FM-1: a cathedral hall reverb, tape and crush, a hurdy-gurdy engine, choirs, organs and
+recorded psaltery and harp, an old-RPG screen with wall torches. With Roland P-6 inspired sequencing: 64 patterns in 4
+banks of 16, switched while the music plays, from the keys or over MIDI.
+
+**[GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) is made by Jason Persinger**, and that
+description of its sounds is his. This is an unofficial edition by Nola Drift that adds the pattern banks. Not
+affiliated with or endorsed by him, Roland or M-VAVE.
+
+> **Experimental.** This edition passes its tests on a computer. It has **not been confirmed on a real FM-1 yet**.
+> Save a backup first, and install it at your own risk.
+
+- **[Install it](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)
+- **[Try it in your browser](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/emu/)** first, nothing to install
+
+## What it adds
+
+- **SEQ › BANKS.** Tap SEQ slowly until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys pick a
+  pattern. While playing, the new pattern comes in when the loop ends; press the key again for the next step.
+- **Saving.** Stop, press an empty pattern's key, press OCT+. It asks before it writes over another pattern.
+- **A safety net.** Hold SAVE on BANKS to bring back steps you switched away from without saving.
+- **Program changes.** Numbers 0 to 63 are A01 to D16, the same range the Roland P-6 uses for its 64 patterns. The
+  channel is MENU › MIDI › PATTERN CH: 9 to begin with, 1 to 16, or OFF.
+- **Sounds carry on.** A long note in a playing sequence keeps sounding when you change the track's sound. Before, it
+  went silent until the loop came round.
+
+A pattern holds all four tracks' steps, lengths, timing and automation. It does not hold the sounds: save a project
+for those.
+
+## What it takes away
+
+The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once
+you save patterns. The web editor's backup does not include the 64 patterns.
+
+## Going back
+
+Use [GHOULBOX's own installer](https://ghoulbox.messy.quest/webapp/installer/). Your projects and sounds stay; the 64
+patterns do not work there.
+
+## Building
+
+As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware and the site on every push to `main`
+([build.yml](.github/workflows/build.yml)). The code of the banks: `firmware/src/banks.c`, `bank_store.c`,
+`bank_ui.c`; its test: `tests/banks_test.c`.
+
+## Credits and licence
+
+GHOULBOX is by **Jason Persinger**, built on **Felucca** by **Leo Kuroshita / Hügelton Instruments**. Please support
+the originals: [GHOULBOX on Ko-fi](https://ko-fi.com/ghoulbox), [Felucca](https://github.com/hugelton/Felucca). Based on
+GHOULBOX 2.4.1 (commit 3b61f24); changed by Nola Drift, December 2026. Report problems with this edition here, not to
+them. The original readme is in [docs/GHOULBOX-README.md](docs/GHOULBOX-README.md).
+
+GPL-3.0-only, see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). The Nola Drift logo is not covered by that
+licence: please don't use it for your own version. M-VAVE and FM-1 are trademarks of their owners; this project is
+not affiliated with or endorsed by them.

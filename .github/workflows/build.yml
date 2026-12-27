@@ -1,0 +1,70 @@
+# Nola Drift edition: builds the firmware for the FM-1, the browser version and the installer site, and puts the site on
+# GitHub Pages (Settings > Pages > Source: GitHub Actions). The chip maker's three SDK files are checked against
+# known hashes by tools/build.py; the package is refused if it does not fit.
+name: build and installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Tools
+        run: |
+          python3 -m pip install pillow==12.3.0 fonttools==4.61.1 numpy==2.5.3
+          sudo apt-get update -qq && sudo apt-get install -y -qq emscripten
+      - name: The chip's compiler
+        run: sh tools/get_toolchain.sh
+      - name: The chip maker's SDK
+        run: |
+          git clone --depth 1 https://github.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK ||
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+      - name: Firmware
+        run: FELUCCA_SPARE_MIN=2048 sh build.sh --release 1.4.1 | tee build.log
+      - name: Pattern bank test
+        run: |
+          mkdir -p build/host
+          cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/banks_test tests/banks_test.c -lm
+          build/host/banks_test
+      - name: Browser version
+        run: EMU_STACK=-sTOTAL_STACK=1048576 EMU_PREVIEW=0 sh web/emu/build.sh
+      - name: Site
+        run: |
+          VER=$(sed -n 's/^#define GHOULBOX_VERSION "\([^"]*\)".*/\1/p' firmware/src/core.h)
+          python3 tools/nd_site.py build/felucca-1.4.1.fwsc "gb$VER" site
+          (cd site/firmware && sha256sum *.fwsc | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: build/release-1.4.1
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  site:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
