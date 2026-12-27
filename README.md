@@ -8,7 +8,8 @@ banks of 16, switched while the music plays, from the keys or over MIDI.
 description of its sounds is his. This is an unofficial edition by Nola Drift that adds the pattern banks. Not
 affiliated with or endorsed by him, Roland or M-VAVE.
 
-> **Experimental.** This edition passes its tests on a computer. It has **not been confirmed on a real FM-1 yet**.
+> **Tested on a real FM-1.** Installed and working on Nola Drift's own FM-1 (one unit, December 2026), and it passes its
+> tests on a computer. Yours may differ, and it is still unofficial custom firmware.
 > Save a backup first, and install it at your own risk.
 
 - **[Install it](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)

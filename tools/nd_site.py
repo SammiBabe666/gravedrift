@@ -52,7 +52,7 @@ def main(pkg, version, out):
     s = sub(s, '<p><a href="../../firmwares/" data-t="allfw"></a></p>', '<p><a href="https://ghoulbox.messy.quest/webapp/installer/">'
             "Go back to the original GHOULBOX (its own installer)</a></p>")
     s = text(s, "tagline", f"Install GHOULBOX {{v}}, Nola Drift edition {ed}")
-    s = text(s, "beta", "EXPERIMENTAL: this edition passes its tests on a computer, but has not been confirmed on a real FM-1 yet. "
+    s = text(s, "beta", "Tested and working on one FM-1, Nola Drift's own. It is still unofficial custom firmware. "
              "It uses the space of the three user sample slots (USR1 to USR3): samples you uploaded there are lost once you save "
              "patterns. The web editor's backup does not hold the 64 patterns. The authors accept no responsibility if your FM-1 is "
              "damaged or misbehaves because of this custom firmware. Use it at your own risk.")
