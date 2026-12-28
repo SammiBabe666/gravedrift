@@ -1,0 +1,24 @@
+# A tag vN.M builds the firmware from this source, signs it and makes the GitHub release, with the Firmware Hub's
+# shared workflow (thefirmwarehub.com/kb/#sign). Don't replace the file on a release by hand: its signature is lost.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  build:
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    with:
+      build: bash tools/nd_release.sh "$GITHUB_REF_NAME"
+      packages: build/gravedrift-*.fwsc
+      test: |
+        mkdir -p build/host
+        cc -O1 -w -Ibuild/gen -Ifirmware/src -o build/host/banks_test tests/banks_test.c -lm
+        build/host/banks_test

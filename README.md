@@ -13,8 +13,8 @@ him, Roland or M-VAVE.
 > unit, December 2026), and it passes its tests on a computer. Yours may differ, and it is still unofficial custom firmware.
 > Save a backup first, and install it at your own risk.
 
-- **[Install it](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)
-- **[Try it in your browser](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/emu/)** first, nothing to install
+- **[Install it](https://sammibabe666.github.io/gravedrift/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)
+- **[Try it in your browser](https://sammibabe666.github.io/gravedrift/webapp/emu/)** first, nothing to install
 
 ## What it adds
 
