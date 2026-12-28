@@ -106,7 +106,7 @@ As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every
 | The Oracle | `oracle.c` (its composer: `dream.c`), `tools/gen_oracle_art.py` | `oracle_test.c` |
 | Backup | `editor_backup.c`, `web/fm1backup.js` | `banks_test.c`, `web/test_backup.mjs` |
 | Long notes | `ui_input.c` (`note_len_turn`) | `ui_test.c` |
-| In-scale keys | `seq.c` (`kb_map`), `chord.c` (`key_chrd`) | `keys_test.c` |
+| In-scale keys | `seq.c` (`kb_map`), `chord.c` (`key_chrd`) | `scale_test.c` |
 
 The recordings are in `assets/nola-drift/samples/`.
 
