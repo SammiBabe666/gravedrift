@@ -26,7 +26,8 @@ def sub(s, a, b):
 def main(pkg, version, out):
     out = Path(out)
     make_site.main(pkg, version, out)
-    ed = re.search(r'#define ND_EDITION "(\w+)"', (ROOT / "firmware/src/core.h").read_text(encoding="utf-8"))[1]
+    core = (ROOT / "firmware/src/core.h").read_text(encoding="utf-8")
+    ed = re.search(r'#define ND_EDITION "(\w+)"', core)[1] + re.search(r'#define ND_VERSION ND_EDITION "([.\d]+)"', core)[1]
     (out / "CNAME").unlink()
     shutil.rmtree(out / "firmwares")
     (out / ".nojekyll").write_text("")
