@@ -225,7 +225,7 @@ static const preset_t PHYS_PRESETS[] = {
     {"TOMS", {PM_MEMB, 0, 52, 40, 30, 100, 40, 30}, {0, 100, 127, 70}, 0, 0, FX(0, 0, 0, 40), PAT(2)},
     /* SYMP: {MODEL, CHRD, BRIT, DAMP, SYMP, ACC, BUZZ, EXC} */
     {"DRONE STRING", {PM_SYMP, 127, 80, 88, 64, 100, 92, 0}, {0, 100, 127, 90}, 0, 0, FX(0, 10, 20, 50), PAT(3)},
-    {"HARP", {PM_SYMP, 8, 62, 74, 60, 90, 0, 0}, {0, 100, 127, 80}, 0, 0, FX(0, 20, 20, 60), PAT(3)},
+    {"PORCELAIN", {PM_SYMP, 0, 4, 68, 50, 118, 0, 0}, {0, 96, 127, 74}, 0, 0, FX(4, 60, 10, 100), PAT(3)},   /* GRAVEDRIFT 4 (was HARP, hidden) */
     /* GHOULBOX presets (tools/ghoulbox_presets.py) */
     {"LUTE", {1, 48, 55, 70, 30, 127, 0, 0}, {0, 100, 127, 70}, 0, 0, FX(0, 15, 20, 80), PAT(3)},
     {"HARPSICHORD", {1, 80, 110, 78, 12, 127, 0, 0}, {0, 100, 127, 50}, 0, 0, FX(0, 10, 10, 75), PAT(3)},

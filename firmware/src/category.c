@@ -18,7 +18,7 @@ static uint32_t cat_of_engine(uint32_t e) { return e == 10u || e == 13u ? CAT_DR
  * L LEAD, P PAD, U PLUCK, K KEYS, D DRUM, F FX, O OTHER); a preset past its string (DIGITAL's, FELUCCA_FM4 builds
  * only; SAMPLE's retired PERC, past SMP_NPRESETS): its engine's (cat_of_engine). tests/ui_test.c checks every string
  * against its engine's preset count. A preset's category is a hint for browsing: nothing else reads it */
-static const char *const PRESET_CAT[16] = {   /* GHOULBOX: its sounds after Felucca's, GURDY at 14 */
+static const char *const PRESET_CAT[NENGINES] = {   /* GHOULBOX: its sounds after Felucca's, GURDY at 14 */
     "LPBPBKBBULLP" "PPLB" "P",   /* 0 ANALOG: SAW LEAD, VELVET GRAVE, SQR BASS, PWM STR, ACID, SINE KEY, SLOW POISON, SUB BASS,
                                   * PLUCK, BRASS, WIND, STRINGS; CRYPT PAD, FROST STR, WAR HORN, DIRGE BASS; GRAVEDRIFT 3, here and
                                   * below last: STATIC VEIL */
@@ -29,19 +29,21 @@ static const char *const PRESET_CAT[16] = {   /* GHOULBOX: its sounds after Felu
     "KKLL" "K" "PKLU" "KUK",          /* 4 SAMPLE: PIANO, (PIANO: the retired TRANH's alias), FLUTE, SAX, (PIANO: the retired
                                   * PERC's alias); BOWED PSALT, REN ORGAN, TENOR RECORD, FOLK HARP;
                                   * Nola Drift edition: SCALE PIANO, MUSIC BOX, COLD PARLOR */
-    "PLBF" "PPFP" "P",               /* 5 VOICE: CHOIR AAH, VOX LEAD, WOW BASS, WHISPER; MONKS, CRYPT CHOIR, WRAITH, LOW DRONE; HAUNTED OHHH */
+    "PLPF" "PPFP" "P",               /* 5 VOICE: CHOIR AAH, VOX LEAD, BLACK VESPER, WHISPER; MONKS, CRYPT CHOIR, WRAITH, LOW DRONE; HAUNTED OHHH */
     "BLLUP" "PLPL" "P",              /* 6 TRIO: FAT BASS, ARP LEAD, BLK MASCARA, RING BELL, CHIP CHOIR; FANTASY PAD, MOURN HORN,
                                   * STRING MACH, SHAWM; THE LOW WAY */
     "KKKKK" "KKKK" "K",              /* 7 WHEEL: the organs; CRYPT ORGAN, CATHEDRAL, HARMONIUM, TOWER FLUTE; TAPE ORGAN */
     "PFPP" "PP",                 /* 8 GRAIN: FOG VEIL, GLITCH, FROZEN, SHIMMER; MOTHLIGHT, DROWNED KEYS */
-    "UUUPUDDPU" "UKUP" "U",          /* 9 PHYS: BELL TREE, BONE CHIME, PLUCK, BOWED METAL, KALIMBA, HAND DRUM, TOMS, DRONE
-                                  * STRING, HARP; LUTE, HARPSICHORD, DUNGEON HARP, GURDY DRONE; BELL TOWER */
+    "UUUPUDDPK" "UKUP" "U",          /* 9 PHYS: BELL TREE, BONE CHIME, PLUCK, BOWED METAL, KALIMBA, HAND DRUM, TOMS, DRONE
+                                  * STRING, PORCELAIN; LUTE, HARPSICHORD, DUNGEON HARP, GURDY DRONE; BELL TOWER */
     "D" "DD",                    /* 10 DRUM: DRUM KIT; CRYPT KIT, TOMB DRUMS */
     "FFFF" "FF",                 /* 11 NOISE: WIND, RAIN, ARCADE, METAL; CAVE WIND, TORCH */
     "KUBLPUKU" "LKPPLKB",        /* 12 FM6: TINE EP, BELL, FM BASS, BRASS, PAD, MARIMBA, ORGAN, PLUCK; FRENCH HORN,
                                   * VIRGINAL, GLASS CHOIR, DARK STRINGS, LOFI FLUTE, PIPE ORGAN, TUBA */
     "DD",                        /* 13 SLICE: CHOP, STUTTER */
     "LPLLLL",                    /* 14 GURDY: HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE */
+    "KK",                        /* 15 LUNG: PARLOR, CARNIVAL */
+    "LLL",                       /* 16 BONE: LONELY BONE, BONE BREATH, CRACKED BONE */
 };
 static uint32_t preset_cat(uint32_t e, uint32_t k)    /* factory preset k of engine e */
 {

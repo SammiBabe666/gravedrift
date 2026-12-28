@@ -394,7 +394,6 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
                 else
                     step_clear(&t->step[i]);
             }
-        song.g[G_DREAM] = 0;                            /* (EVOL would change them again) */
         msg = "FROZEN";
         break;
     case TL_BEAT:                                       /* four on the floor, the backbeat, 8th hats */

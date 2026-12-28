@@ -4,14 +4,14 @@
  * is never written, nothing at all is until it is kept; then each kind of answer, ties, scale; the keep, its question, the
  * undo; a pattern of the banks; while playing: phrase then answer, the same sound kept as heard; no stuck note after
  * anything (random presses, pages, tracks, PLAY, keeps, undos). ANSWER_WAV=dir: a phrase and each kind of answer */
-#define DREAM_TEST_NO_MAIN 1
+#define UI_TEST_NO_MAIN 1
 #define FELUCCA_FLASH 1
 #define UI_TEST_FLASH "banks_flash.h"
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include "dream_test.c"
+#include "ui_test.c"
 static uint32_t hsum;
 static int32_t peak;
 static FILE *wf;
@@ -122,10 +122,10 @@ int main(void)
     bad += check("ANSWER: the page left, or another track: the answer is gone, nothing written", ok);
 
     /* ---- a pattern ---- */
-    fresh(0); phrase(); note(&trk[1], 0, 33, 7); keep(); key(white(2)); run_ms(100); turn(EN_K3, 1); ok = aw.bank && answer_room() == 1u; press(B_OCTUP); frame();
-    ok &= bank_stored(1) && !bank_fetch(1, &q) && !memcmp(q.step[0], aw.step, 16u * sizeof(step_t)) && !memcmp(q.step[1], kept[1], sizeof kept[1]) && same();
+    fresh(0); phrase(); note(&trk[1], 0, 33, 7); keep(); key(white(2)); run_ms(100); turn(EN_K3, 1); ok = aw.bank && answer_room() == 0u; press(B_OCTUP); frame();
+    ok &= bank_stored(0) && !bank_fetch(0, &q) && !memcmp(q.step[0], aw.step, 16u * sizeof(step_t)) && !memcmp(q.step[1], kept[1], sizeof kept[1]) && same();
     bad += check("ANSWER: to the next empty pattern: the answer in the phrase's place, the other tracks as they are; the live steps untouched", ok);
-    key(white(0)); press(B_OCTUP); frame(); ok = bank_stored(2); hold(B_SAVE); ok &= !bank_stored(2) && bank_stored(1) && same();
+    key(white(0)); press(B_OCTUP); frame(); ok = bank_stored(1); hold(B_SAVE); ok &= !bank_stored(1) && bank_stored(0) && same();
     bad += check("ANSWER: the next goes to the next; SAVE held takes just that one back", ok);
     seq_start(); key(white(0)); run_ms(300); press(B_OCTUP); ok = !bank_stored(2) && same(); seq_stop();
     for (i = 1; i < PB_N; i++) if (!bank_stored(i)) bank_write(i, &q);
@@ -150,13 +150,7 @@ int main(void)
     song.rec = 1; seq_start(); key(white(0)); ok = !aw.have; song.rec = 0; key(white(0)); run_ms(64); ok &= aw.have; song.rec = 1; frame(); ok &= !aw.have && !an.live; song.rec = 0; seq_stop();
     bad += check("ANSWER: not while recording", ok);
 
-    /* ---- the ORACLE's, EVOL, HAUNT ---- */
-    fresh(0); memset(&ora, 0, sizeof ora); go_title("ORACLE"); frame(); { ora_read_t w = {10, 0, 0, 12345u}; ora_apply(&w); } run_ms(300); ok = song.g[G_DREAM] == 1; seq_stop(); transport_req = 0;
-    for (i = 0; i < NTRK; i++) { song.sel = (uint8_t)i; go_title("ANSWER"); frame(); keep(); if (!an_phrase()) continue; for (k = 2; k < 6u; k++) { key(white(k)); ok &= aw.have && ties_ok(aw.step, aw.p) && same(); } }
-    song.sel = 0; frame(); key(white(2)); press(B_OCTUP); ok &= ui.confirm == CF_ANSWER; press(B_OCTUP); frame(); ok &= !ui.confirm && song.g[G_DREAM] == 0 && ora_theirs() && !haunt_count();
-    bad += check("ANSWER: on the ORACLE's piece: every track answers; kept after a question, EVOL off, the ORACLE will ask before it writes over it", ok);
-    song.g[G_DREAM] = 1; project_capture(&a); keep(); project_restore_runtime(&a); frame(); seq_start(); run_ms(30000); seq_stop();
-    bad += check("a project saved with EVOL on: loads with it off, its notes as saved after 30 s of playing", a.g[G_DREAM] == 1 && song.g[G_DREAM] == 0 && same());
+    /* ---- HAUNT ---- */
 
     /* ---- anything, in any order ---- */
     { uint32_t stuck = 0, wrote = 0, e; peak = 0;

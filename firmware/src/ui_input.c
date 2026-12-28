@@ -76,7 +76,7 @@ static int mom_turn(uint32_t k, int32_t s)
     } else {
         if (act_cols() || lock_held() || !(pg->scope == SC_TRACK || pg->scope == SC_ENGINE || pg->scope == SC_GLOBAL) ||
             pg->graph == GR_EVENTS || pg->graph == GR_SONG || pg->graph == GR_BROWSE || pg->graph == GR_USER ||
-            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_ORACLE || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
+            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
             return 0;
         d = page_desc(pg, k, &vp);
     }
@@ -897,10 +897,6 @@ static void edit_param(uint32_t slot, int32_t steps)
         haunt_knob(slot, steps);
         return;
     }
-    if (pg->graph == GR_ORACLE) {                         /* KNOB 1 the readings before */
-        oracle_knob(slot, steps);
-        return;
-    }
     if (pg->graph == GR_USER) {                           /* KNOB 1 the slot */
         if (slot == 0u)
             ui.uslot = (uint8_t)clamp((int32_t)ui.uslot + steps, 0, UP_SLOTS - 1);
@@ -1488,7 +1484,6 @@ static void ui_input(void)
 {
     midi_cc_apply();                                  /* GHOULBOX: MIDI CCs, in the main loop */
     crank_idle(fm1_in.frames);                        /* GHOULBOX: the crank slows and stops (every pass) */
-    dream_tick();                                     /* GHOULBOX 2.3: DREAM's EVOL (every pass) */
     uint32_t pressed = fm1_input_edges(0), notes = fm1_input_note_edges(), now = fm1_ticks(), id, b, k;
     uint32_t home, rec, save;
     uint32_t oct;
@@ -1515,7 +1510,6 @@ static void ui_input(void)
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
         haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
         answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
-        oracle_tick();                                  /* (GRAVEDRIFT 3: the card drawn, once faded out) */
         scene_tick();                                   /* (GHOULBOX 2.4: a SCENES switch, once faded out) */
         if (eaten)
             return;                                     /* (before the buttons' timers: no tap or hold after it) */
@@ -1666,8 +1660,6 @@ static void ui_input(void)
                 if (!chain_busy()) { chain_defaults(&chain_config); ui.song_row = 0; ui_message("SONG CLEARED"); }
             } else if (kind == CF_ANSWER) {              /* GRAVEDRIFT 3.3 */
                 answer_put();
-            } else if (kind == CF_ORACLE) {
-                ora_do(ui.confirm_trk);
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
                 bank_put(ui.confirm_trk, kind == CF_BANK_ERASE);
             } else if (kind == CF_INIT_SOUND) {
@@ -1768,8 +1760,6 @@ static void ui_input(void)
         scene_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
         bank_keys(notes);
-    } else if (song.grid == 7u) {                       /* GRAVEDRIFT 3: the ORACLE, a key draws a card */
-        oracle_keys(notes);
     } else if (song.grid) {
         grid_keys(notes);
     } else if (song.seq_mode && cur_page()->graph == GR_ROLL) {   /* STEP */
@@ -1822,7 +1812,7 @@ static void ui_input(void)
             continue;
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
-            ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS || pg->graph == GR_ORACLE) && k == 0u)
+            ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
             || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;

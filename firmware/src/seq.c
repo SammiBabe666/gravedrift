@@ -775,7 +775,7 @@ static void keyboard_block(void)
     }
     lay = (fm1_in.buttons & kb_mask) || kb_lock;  /* (#83: kb_lock, a layer locked open with no button held) */
     fx = (fm1_in.buttons & perf_mask) || (kb_lock & 2u);
-    mute = song.grid == 2u || song.grid == 4u || song.grid == 5u || song.grid == 6u || song.grid == 7u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
+    mute = song.grid == 2u || song.grid == 4u || song.grid == 5u || song.grid == 6u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
                                                  * here (4: GHOULBOX's DREAM, a key composes) */
     for (k = 0; k < 27u; k++) {
         if (!((ch >> k) & 1u))
@@ -979,8 +979,8 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
         sk |= ((skip >> i) & 1u) << m;
         m++;
     }
-    for (i = 0; i < NLANE; i++)
-        if ((s->hit >> i) & 1u) {
+    for (i = 0; i < NLANE && drum_track(t); i++)    /* GRAVEDRIFT 4: hits are a DRUM track's (silent; MIDI > SEQ OUT sends */
+        if ((s->hit >> i) & 1u) {                   /* them): another sound would play them as stray low notes */
             nn[m] = DRUM_LANE_NOTE[i];
             vv[m] = (uint8_t)((s->acc >> i) & 1u ? 127u : vel);
             sk |= ((skip >> (8u + i)) & 1u) << m;

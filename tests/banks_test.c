@@ -66,13 +66,10 @@ int main(void)
     BANKS_FLASH();
     ui_power_on(); bank_boot(); go_title("BANKS");
     bad += check("SEQ > BANKS is there; SAVE picked", str_eq(cur_page()->title, "BANKS") && ui.act == 4u);
-    /* GRAVEDRIFT 3: A01 with nothing saved there is the start-up sequence */
+    /* GRAVEDRIFT 4: no start-up sequence: A01 is as empty as any other until something is saved there */
     gb_scene_load(0); bank_boot(); go_title("BANKS");
-    { static step_t w[NSTEP]; ok = bank_used(0) && !bank_stored(0) && !bank_used(1) && pb.cur == 0 && !bank_fetch(0, &q);
-      for (i = 0; i < NTRK; i++) { nola_steps(w, i); ok &= !memcmp(w, trk[i].step, sizeof w) && !memcmp(w, q.step[i], sizeof w) && !memcmp(q.timing[i], &trk[i].p[P_SLEN], sizeof q.timing[i]) && q.qnt[i] == (trk[i].p[P_SQNT] != 0); }
-      bad += check("power-on: the start-up sequence plays and is A01", ok);
-      fill(40, 16); key(white(0)); for (ok = 1, i = 0; i < NTRK; i++) { nola_steps(w, i); ok &= !memcmp(w, trk[i].step, sizeof w); }
-      bad += check("A01's key brings it back", ok && pb.cur == 0 && bk_seq == 0); }
+    for (ok = !bank_used(0) && bank_fetch(0, &q) == 1u, i = 0; i < NTRK; i++) ok &= seq_is_empty(&trk[i]);
+    bad += check("power-on: no notes, and A01 is empty", ok);
     fill(40, 16); n = gates(); key(white(1));
     bad += check("a key on an empty pattern only picks it, silent", is(40, 16) && gates() == n && bk_sel == 1);
     pb.cur = 0; bk_sel = 0; ui.act = 4u;

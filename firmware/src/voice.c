@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+#include "bloom.c"                                  /* GRAVEDRIFT 4: BLOOM, the breathing room (fx.c runs it) */
 #include "haunt.c"                                  /* GRAVEDRIFT 3.2: the ghosts of deleted notes, how they sound */
 /* Voice allocation, envelopes, LFO and per-track rendering.
  * Runs in the audio ISR.
@@ -389,6 +390,8 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
     uint32_t any = 0, i, mode = trk_vmode(t);
     if (t->p[P_MUTE])
         return;
+    if (!hn.busy)
+        bloom.hit = 1;                                  /* (bloom.c: the room leans back) */
     if (hn.t[t - trk].ns)                               /* GRAVEDRIFT 3.2: a real note: the ghosts make room */
         haunt_real((uint32_t)(t - trk), note);
     if (t->xf_on || t->eng_req != t->engine) {          /* engine switch under way: after the fade */

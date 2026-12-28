@@ -206,7 +206,7 @@ static const preset_t FORMANT_PRESETS[] = {
     /* VOWEL VOWL2 TALK SHIFT | BUZZ BREATH Q RAND */
     {"CHOIR AAH", {0, 0, 0, 0, 40, 22, 60, 0}, {85, 90, 115, 95}, 0, 0, FX(0, 70, 15, 90), PAT(5)},
     {"VOX LEAD", {32, 0, 0, 2, 90, 8, 72, 0}, {6, 70, 105, 55}, 0, 1, FX(0, 20, 45, 40), PAT(4)},
-    {"WOW BASS", {95, 0, 68, 0, 100, 0, 80, 0}, {0, 70, 70, 30}, 0, 1, FX(10, 0, 10, 10), PAT(8)},
+    {"BLACK VESPER", {104, 122, 122, -4, 58, 20, 46, 4}, {120, 96, 127, 122}, 0, 0, FX(6, 84, 0, 118), PAT(5)},   /* GRAVEDRIFT 4 (was WOW BASS, hidden) */
     {"WHISPER", {0, 95, 88, 3, 50, 120, 50, 0}, {50, 90, 110, 90}, 0, 0, FX(0, 40, 30, 70), PAT(5)},
     /* GHOULBOX presets (tools/ghoulbox_presets.py) */
     {"MONKS", {105, 120, 0, -5, 75, 18, 70, 6}, {70, 90, 120, 100}, 0, 0, FX(0, 60, 0, 110), PAT(5)},

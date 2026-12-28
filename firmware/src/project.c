@@ -167,8 +167,8 @@ _Static_assert(sizeof(project_v5_t) == 3352u && sizeof(project_v6_t) == 3388u, "
  * KEYS OFF, its defaults) or 1 + MODE + 3 x (TRK + 4 x (OCT + 5 x SPLIT)), up to 1440. Track parameters could
  * grow by two (8 bytes) before it; RING (2.3) took one: one more (4 bytes) */
 #define PROJ_KEYS_OFF (PROJ_AMB_OFF - 2u)
-/* GHOULBOX 2.3: HOME > DREAM (G_DREAM .. G_DMOOD), one little-endian word below KEYS: 0 (every FUN10 before: its
- * defaults) or 1 + EVOL + 2 x (DENS - 1 + 8 x (DRFT - 1 + 8 x MOOD)), up to 768. Two bytes left below it */
+/* GRAVEDRIFT 4: BLOOM (bloom.c), one little-endian word below KEYS: 0x8000 + BLOOM. It was GHOULBOX 2.3's HOME > DREAM: 0 or
+ * 1 .. 768 there (EVOL DENS DRFT MOOD), which nothing reads any more: BLOOM 0. Two bytes left below it */
 #define PROJ_DREAM_OFF (PROJ_KEYS_OFF - 2u)
 typedef union { uint32_t align; uint8_t raw[PROJ_STORE_SIZE]; } project_store_t;
 _Static_assert(PROJ_NG == 27u && G_COUNT == PROJ_NG + 10u, "FUN7 globals retain original IDs; GHOULBOX's ten in the tail");
@@ -649,9 +649,8 @@ static int proj_pack(project_store_t *out, const project_t *q)
         b[PROJ_KEYS_OFF] = (uint8_t)v;
         b[PROJ_KEYS_OFF + 1u] = (uint8_t)(v >> 8);
     }
-    {   /* GHOULBOX 2.3: DREAM (PROJ_DREAM_OFF) */
-        uint32_t v = 1u + (uint32_t)clamp(q->g[G_DREAM], 0, 1) + 2u * ((uint32_t)clamp(q->g[G_DDENS] - 1, 0, 7) +
-                     8u * ((uint32_t)clamp(q->g[G_DDRFT] - 1, 0, 7) + 8u * (uint32_t)clamp(q->g[G_DMOOD], 0, 5)));
+    {   /* GRAVEDRIFT 4: BLOOM (PROJ_DREAM_OFF) */
+        uint32_t v = 0x8000u + (uint32_t)clamp(q->g[G_BLOOM], 0, 127);
         b[PROJ_DREAM_OFF] = (uint8_t)v;
         b[PROJ_DREAM_OFF + 1u] = (uint8_t)(v >> 8);
     }
@@ -729,15 +728,8 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
         q->g[G_KOCT] = (int16_t)(v % 5u);
         q->g[G_KSPLIT] = (int16_t)(v / 5u > 23u ? 23u : v / 5u);
     }
-    if (v10 && (b[PROJ_DREAM_OFF] | b[PROJ_DREAM_OFF + 1u])) {   /* GHOULBOX 2.3: DREAM (0: none stored, defaults) */
-        uint32_t v = (b[PROJ_DREAM_OFF] | (uint32_t)b[PROJ_DREAM_OFF + 1u] << 8) - 1u;
-        q->g[G_DREAM] = (int16_t)(v & 1u);
-        v >>= 1;
-        q->g[G_DDENS] = (int16_t)(v % 8u + 1u);
-        v /= 8u;
-        q->g[G_DDRFT] = (int16_t)(v % 8u + 1u);
-        q->g[G_DMOOD] = (int16_t)(v / 8u > 5u ? 0u : v / 8u);
-    }
+    if (v10 && b[PROJ_DREAM_OFF + 1u] == 0x80u)          /* GRAVEDRIFT 4: BLOOM (DREAM's of before: 0) */
+        q->g[G_BLOOM] = (int16_t)(b[PROJ_DREAM_OFF] & 127u);
     if (v7 && (q->g[G_RTYPE] < 0 || q->g[G_RTYPE] > 1))   /* a FUN7 may still hold the old drum channel there */
         proj_rtype_room(q->g);
     for (t = 0; t < NTRK; t++) {
@@ -1050,7 +1042,7 @@ static int project_restore_runtime(const project_t *input)
     fm1_irq_off();                                      /* the audio ISR must not see half a project */
     seq_stop();
     transport_req = 0;
-    dream_forget();                                     /* GHOULBOX 2.3.1: EVOL rebuilds from this project's tracks */
+    seq_heard_forget();                                     /* (FREEZE: new steps) */
     chain_config = p->chain;
     motion = p->motion;
     memset(motion_active, 0, sizeof motion_active);
@@ -1079,7 +1071,6 @@ static int project_restore_runtime(const project_t *input)
             fm6_adopt(k);
         }
     }
-    song.g[G_DREAM] = 0;                                /* GRAVEDRIFT 3.3: EVOL (DREAM's page is gone): the notes stay as saved */
     song.sel = (uint8_t)(p->sel < NTRK ? p->sel : 0u);
     fm1_irq_on();
     proj_name_get(proj_name, (const uint8_t *)p->name);
@@ -1272,17 +1263,17 @@ static void settings_save(void)
  * sectors taking turns, so a write only when
  *   - something a project holds changed since the last one (autosave_sig: a hash of those values, no copy; not the
  *     selected track, nor the PROJECT page's own controls),
- *   - and it has stayed the same for AS_IDLE_MS (10 s) with the transport stopped, no key or button down, no voice
+ *   - and it has stayed the same for AS_IDLE_MS (3 s) with the transport stopped, no key or button down, no voice
  *     sounding and no editor transfer (a backup or a sample: autosave_hold); an erase stops the audio for its
  *     ~40 ms, as every save does, so it never happens while anything plays,
- *   - and at least AS_GAP_MS (60 s) after the one before (AS_RETRY_MS after a failed write).
- * So at most one write a minute while editing, none while playing or idle: about 100,000 erase cycles per sector
- * give over 200,000 writes, a write a minute for 8 hours a day for over a year, far more with real pauses.
+ *   - and at least AS_GAP_MS (30 s) after the one before (AS_RETRY_MS after a failed write).
+ * So at most two writes a minute while editing, none while playing or idle: about 100,000 erase cycles per sector
+ * give over 200,000 writes: 200 a day, every day, for over two years, far more on days without that many pauses.
  * RESTORE LAST OFF writes none (and restores none). Never after a crash, a hang or a failed boot (main.c): the music
  * that was playing then could be what crashed. Checked every AS_POLL_MS; the main loop only (never the audio ISR) */
 #define AS_POLL_MS 250u
-#define AS_IDLE_MS 10000u
-#define AS_GAP_MS 60000u
+#define AS_IDLE_MS 3000u         /* GRAVEDRIFT 4: 3 s after the last change (it was 10) .. */
+#define AS_GAP_MS 30000u         /* .. and at most every 30 s (60): what was set before switching off is there */
 #define AS_RETRY_MS 30000u
 static struct {
     uint32_t saved, seen;                        /* the signature written last (or loaded at power-on), seen last */

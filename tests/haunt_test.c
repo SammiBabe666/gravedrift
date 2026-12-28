@@ -5,8 +5,8 @@
  * without, nothing of a ghost is on MIDI OUT, and at HAUNT 0 every sample is as if there were none. Then: ghosts sound,
  * quietly; give way to real notes; REST; what is no delete leaves none; the Low Way screen's time, its wake.
  * HAUNT_WAV=dir: a WAV of the start-up piece with half its bells deleted, HAUNT 0 then 60 */
-#define DREAM_TEST_NO_MAIN 1
-#include "dream_test.c"
+#define UI_TEST_NO_MAIN 1
+#include "ui_test.c"
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -38,14 +38,22 @@ static void keep(void) { uint32_t i; for (i = 0; i < NTRK; i++) memcpy(kept[i], 
 static int same(void) { uint32_t i; for (i = 0; i < NTRK; i++) if (memcmp(kept[i], trk[i].step, sizeof kept[i])) return 0; return 1; }
 static void silence(void) { uint32_t i; for (i = 0; i < NTRK; i++) { trk_all_off(&trk[i]); memset(trk[i].v, 0, sizeof trk[i].v); } }
 static uint32_t sounding(void) { uint32_t i, n = 0; for (i = 0; i < NTRK; i++) n += hn.t[i].ns; return n; }
-static void fresh(void)                      /* the start-up piece, its steps known, no ghosts, stopped */
+static void fresh(void)                      /* DUNGEON, its steps known, no ghosts, stopped */
 {
     ui_power_on();
     hn.amt = 0;
     memset(hn.t, 0, sizeof hn.t);
     song.master_q12 = 4096;
-    gb_scene_load(0);
-    frame(); frame();
+    gb_scene_load(5);
+    frame();
+    for (uint32_t i = 0; i < NTRK * NSTEP; i++) {   /* a note every fourth step, on all four */
+        step_t *s = &trk[i / NSTEP].step[i % NSTEP];
+        memset(s, 0, sizeof *s);
+        s->time = i & 3u ? ST_REST : ST_NOTE;
+        if (!(i & 3u)) { s->n = 1; s->note[0] = (uint8_t)(45u + i / NSTEP * 5u + i % 7u); s->vel = 90; }
+        trk[i / NSTEP].p[P_SLEN] = 64;
+    }
+    haunt_forget(); frame();
 }
 static void step_page(uint32_t tr) { song.sel = (uint8_t)tr; go_page(GR_ROLL); frame(); }
 static void clear_all(void)                  /* SEQ TOOLS' CLEAR on each track */
@@ -164,14 +172,12 @@ int main(void)
     undo_swap(); frame(); ok &= haunt_count() == 0u;
     pat_load(&trk[0], 1); frame(); ok &= haunt_count() == 0u;
     gb_scene_load(2); frame(); ok &= haunt_count() == 0u;
-    dream_compose(1); frame(); ok &= haunt_count() == 0u;
-    for (i = 0; i < 40u; i++) { dream_evolve(); frame(); ok &= haunt_count() == 0u; }
-    bad += check("HAUNT: a pitch changed, SHIFT, REVERSE, RANDOM, an undo, a phrase, a scene, DREAM, EVOL: no ghosts", ok);
+    bad += check("HAUNT: a pitch changed, SHIFT, REVERSE, RANDOM, an undo, a phrase, a scene: no ghosts", ok);
     fresh(); clear_all(); ok = haunt_count() > 0u; gb_scene_load(3); frame(); ok &= haunt_count() == 0u;
     bad += check("HAUNT: other music: the ghosts of the old are gone", ok);
     fresh(); clear_all(); n = haunt_count(); undo_swap(); frame();
     bad += check("HAUNT: a CLEAR undone: those notes' ghosts are gone", haunt_count() < n);
-    fresh(); step_clear(&trk[3].step[0]); frame(); ok = gh[3][0].hit != 0; trk[3].step[0].time = ST_NOTE; trk[3].step[0].hit = 0xFF; frame();
+    fresh(); set_engine_of(&trk[3], ENGI_DRUM); trk[3].step[0].time = ST_NOTE; trk[3].step[0].n = 0; trk[3].step[0].hit = 0xFF; frame(); step_clear(&trk[3].step[0]); frame(); ok = gh[3][0].hit != 0; trk[3].step[0].time = ST_NOTE; trk[3].step[0].hit = 0xFF; frame();
     bad += check("HAUNT: a drum hit deleted leaves its ghost; put back, none", ok && !gh[3][0].hit);
 
     /* ---- the page ---- */
@@ -208,7 +214,7 @@ int main(void)
     frames(123000); ok = lw.on; press(B_HOME); ok &= !lw.on && !ui.home && cur_page()->graph == GR_TRK;
     frames(123000); ok &= lw.on; go_title("CLOCK"); n = (uint32_t)song.g[G_BPM]; turn(EN_K1, 1); frame(); ok &= !lw.on && (uint32_t)song.g[G_BPM] == n + 1u;
     bad += check("LOW WAY: a button and a knob do their job too: nothing swallowed", ok);
-    confirm_open(CF_ORACLE, 0); frames(130000); ok = !lw.on && ui.confirm; press(B_OCTDN);
+    confirm_open(CF_CLEAR_SEQ, 0); frames(130000); ok = !lw.on && ui.confirm; press(B_OCTDN);
     ui_lowway = 1; frames(400000); ok &= !lw.on; ui_lowway = 0;
     bad += check("LOW WAY: never over a question; never when OFF", ok);
     scr_put(1); frames(130000); ok = lw.on && scrn.st == SCR_ON; frames(180000); ok &= !lw.on && scrn.st == SCR_OFF; scr_put(0);

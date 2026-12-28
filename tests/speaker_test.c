@@ -5,7 +5,7 @@
  *   blocker); LOWCUT cuts below ~110 Hz (12 dB/oct), BASS+ below ~220 Hz; both leave 1 kHz and up alone.
  *   BASS+: a 55 Hz tone gains energy at 250 Hz..1 kHz, the sub is cut, the output settles back to 0 after the
  *   tone and nothing reaches full scale.
- * #180 (BASS+ distorted a kick): a full-scale kick pattern (the DRUM voices KICK PUNCH / ROUND, 4 hits, at full scale
+ * #180 (BASS+ distorted a kick): a full-scale kick pattern (two kicks made in the test, PUNCH / ROUND, 4 hits, at full scale
  *   and twice that: a loud mix) through each mode. BASS+ keeps the samples off the rails (under 30000: the soft clip
  *   tops out at 31600) with no flat tops, and leaves the limiter no busier than LOWCUT (its envelope's peak at most
  *   +0.5 dB): the harmonics of 1.4 peaked at 1.5 .. 3.5 x the kick itself, and the limiter pulled the whole mix down
@@ -68,27 +68,17 @@ static uint32_t kick_pattern(void)
 {
     static const char *const NAME[2] = {"PUNCH", "ROUND"};
     static float f[2 * FS];
-    static dv_coef_t c;
-    static dv_voice_t v;
-    static dv_metal_t mb;
-    uint32_t type, gi, mode, i, k, fails = 0;
+    uint32_t type, gi, mode, i, fails = 0;
     for (type = 0; type < 2u; type++) {
-        dv_param_t p;
-        int32_t y[CTL], m[CTL], pk = 1;
-        dv_default(&p, type);
-        dv_setup(&c, &p);
-        dv_init(&v, c.type);
-        memset(&mb, 0, sizeof mb);
-        dv_metal_tune(&mb, &c);
-        for (i = 0; i < 2u * FS; i += CTL) {
-            if (i % (FS / 2u) < CTL)
-                dv_trigger(&v);
-            dv_metal_run(&mb, m, CTL);
-            dv_run(&c, &v, m, y, CTL);
-            for (k = 0; k < CTL; k++) {
-                f[i + k] = (float)y[k];
-                pk = abs(y[k]) > pk ? abs(y[k]) : pk;
-            }
+        int32_t pk = 1;
+        double ph = 0;
+        for (i = 0; i < 2u * FS; i++) {                 /* (GRAVEDRIFT 4: a kick made here, the DRUM voices are gone: a */
+            double t = (double)(i % (FS / 2u)) / FS;     /* sine falling to 52 / 44 Hz) */
+            if (i % (FS / 2u) == 0u)
+                ph = 0;
+            ph += 6.283185307 * ((type ? 44.0 : 52.0) + (type ? 150.0 : 210.0) * exp(-t * (type ? 28.0 : 24.0))) / FS;
+            f[i] = (float)(28000.0 * sin(ph) * exp(-t * (type ? 7.0 : 11.0)) * (1.0 - exp(-t * 2000.0)));
+            pk = (int32_t)fabsf(f[i]) > pk ? (int32_t)fabsf(f[i]) : pk;
         }
         for (gi = 1; gi <= 2u; gi++) {
             int32_t env[3], peak = 0;
@@ -106,7 +96,7 @@ static uint32_t kick_pattern(void)
                     if (mode == 2u) {
                         peak = abs(l) > peak ? abs(l) : peak;
                         run = l == last && abs(l) > 16384 ? run + 1u : 0;
-                        flat += run >= 2u;          /* 3 equal samples in a row up there */
+                        flat += run >= 5u;          /* 6 equal samples in a row up there: a clean 44 Hz top holds 3 by itself */
                         last = l;
                     }
                 }

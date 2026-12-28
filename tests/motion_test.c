@@ -64,7 +64,7 @@ static int probability_playback(void)
     step_set_chance(&s, 0); seq_step(t, &s, 0, div_samples(2), 0);
     bad += check("zero percent suppresses the whole chord and drum hits", step_chance(&s) == 0u && !t->seq_n);
     step_set_chance(&s, 100); seq_step(t, &s, 0, div_samples(2), 0);
-    bad += check("100 percent plays all chord notes and drum hits", t->seq_n == 3u);
+    bad += check("100 percent plays all chord notes; the hits are a DRUM track's only (GRAVEDRIFT 4)", t->seq_n == 2u);
     seq_release(t); step_set_chance(&s, 50); uint32_t heard = 0;
     for (uint32_t i = 0; i < 1000u; i++) { seq_step(t, &s, 0, div_samples(2), 0); heard += t->seq_n != 0; seq_release(t); }
     bad += check("chance is evaluated each repeat with one decision per step", heard > 350u && heard < 650u);

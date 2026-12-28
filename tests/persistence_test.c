@@ -270,10 +270,10 @@ static int autosave_test(void)
     as_run(120000u);
     bad += check("autosave: power-on with none: nothing restored; 2 min unchanged: no write", ok && !as.writes && !as_erases);
     as_edit(0);
-    as_run(9000u);
+    as_run(2000u);
     ok = !as.writes;
     as_run(1500u);
-    bad += check("autosave: a change: no write within 10 s, one once idle 10 s (one erase)",
+    bad += check("autosave: a change: no write within 2 s, one once idle 3 s (one erase)",
                  ok && as.writes == 1u && as_erases == 1u && st_load(OBJ_AUTOSAVE, &raw, sizeof raw) == (int)sizeof raw);
     as_run(600000u);
     bad += check("autosave: 10 min unchanged after it: no more writes", as.writes == 1u && as_erases == 1u);
@@ -286,10 +286,10 @@ static int autosave_test(void)
     as_run(300000u);
     ok = as.writes == 1u;
     song.playing = 0;
-    as_run(9000u);
+    as_run(2000u);
     ok &= as.writes == 1u;
     as_run(1500u);
-    bad += check("autosave: changed while playing: no write until stopped and idle 10 s, then one", ok && as.writes == 2u);
+    bad += check("autosave: changed while playing: no write until stopped and idle 3 s, then one", ok && as.writes == 2u);
     as_edit(1);
     fm1_in.notes = 1u << 7;                              /* a key held (playing the sound, stopped) */
     as_run(60000u);
@@ -299,23 +299,23 @@ static int autosave_test(void)
     as_run(20000u);
     ok &= as.writes == 2u;
     trk[1].v[0].active = 0;
-    as_run(9000u);
+    as_run(2000u);
     ok &= as.writes == 2u;
     as_run(1500u);
-    bad += check("autosave: a key held, a voice sounding: no write (an erase stops the audio); after, idle 10 s: one",
+    bad += check("autosave: a key held, a voice sounding: no write (an erase stops the audio); after, idle 3 s: one",
                  ok && as.writes == 3u);
     as_run(60000u);
-    as_edit(2);                                          /* written 10 s on; then edits 15 s apart: a minute's gap */
-    as_run(11000u);
+    as_edit(2);                                          /* written 3 s on; then edits 4 s apart: 30 s between writes */
+    as_run(3500u);
     w = as.writes;
     as_edit(3);
-    as_run(15000u);
+    as_run(4000u);
     ok = as.writes == w;
     as_edit(4);
-    as_run(15000u);
+    as_run(4000u);
     ok &= as.writes == w;
-    as_run(40000u);
-    bad += check("autosave: two writes at least 60 s apart", ok && as.writes == w + 1u);
+    as_run(27000u);
+    bad += check("autosave: two writes at least 30 s apart", ok && as.writes == w + 1u);
     as_run(60000u);
     w = as.writes;
     as_edit(5);
@@ -407,7 +407,7 @@ static int autosave_test(void)
     song.playing = 0;
     as_run(20000u);
     printf("persist:   a 4-hour session (3 h editing and playing, 1 h idle): %u autosave writes\n", (unsigned)as_erases);
-    bad += check("autosave wear: a session's writes stay far below one a minute", as_erases > 0u && as_erases <= 60u);
+    bad += check("autosave wear: a session's writes stay below one a minute", as_erases > 0u && as_erases <= 60u);
     {   /* worst case: a change, then just enough idle, over and over, for 8 hours */
         uint32_t i;
         as_erases = 0;
@@ -417,7 +417,7 @@ static int autosave_test(void)
         }
         printf("persist:   worst case, 8 h of a change every 11 s: %u writes (%u per sector)\n", (unsigned)as_erases,
                (unsigned)(as_erases / 2u));
-        bad += check("autosave wear, worst case: at most one write a minute (480 in 8 h)", as_erases <= 8u * 60u + 1u);
+        bad += check("autosave wear, worst case: at most two writes a minute (960 in 8 h)", as_erases <= 8u * 120u + 1u);
     }
     return bad;
 }

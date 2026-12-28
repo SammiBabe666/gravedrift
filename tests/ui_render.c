@@ -759,7 +759,7 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_HEAD_BPM_LOCKED, S_HEAD_GLO_TURN, S_HEAD_DOWNBEAT, S_HEAD_BEAT_2,
        S_SONG_LANES, S_SONG_LANES_PLAYING, S_SONG_LANES_SILENT, S_SONG_PICTURES, S_HEAD_SLOT, S_HEAD_SLOT_EDITED, S_HEAD_SLOT_SONG,
        S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME,
-       S_ORACLE_BACK, S_ORACLE, S_ORACLE_REV, S_ORACLE_LONG, S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_COUNT };   /* GRAVEDRIFT 3 */
+       S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_COUNT };   /* GRAVEDRIFT 3 */
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -782,7 +782,7 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "head_bpm_locked", "head_glo_turn", "head_downbeat", "head_beat_2",
     "song_lanes", "song_lanes_playing", "song_lanes_silent", "song_pictures", "head_slot", "head_slot_edited", "head_slot_song",
     "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home",
-    "oracle_back", "oracle", "oracle_rev", "oracle_long", "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask"};
+    "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1054,11 +1054,6 @@ static void setup(int s)
     case S_CHORD_KIT: eng(ENGI_DRUM); TSEL->p[P_CHRD] = CH_DIA3; go_title("CHORD"); break;
     case S_ARP: go_title("ARP"); break;
     case S_VOICE: go_title("VOICE"); break;
-    case S_ORACLE_BACK: memset(&ora, 0, sizeof ora); go_title("ORACLE"); break;
-    case S_ORACLE: case S_ORACLE_REV: case S_ORACLE_LONG:
-        memset(&ora, 0, sizeof ora); ora.n = 8; ora.at = 7;
-        ora.r[7] = (ora_read_t){s == S_ORACLE ? 18 : s == S_ORACLE_REV ? 16 : 10, s == S_ORACLE_REV, s == S_ORACLE ? 2 : 10, 1};
-        go_title("ORACLE"); break;
     case S_HAUNT: case S_HAUNT_OFF:                   /* GRAVEDRIFT 3.2: ghosts on T1 and the drums; a small HAUNT; 0 */
         gb_scene_load(0); song.playing = s == S_HAUNT; trk[0].seq_idx = trk[1].seq_idx = trk[2].seq_idx = trk[3].seq_idx = 5;
         haunt_forget(); haunt_scan(); haunt_scan();

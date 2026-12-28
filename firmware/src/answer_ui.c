@@ -29,7 +29,7 @@ static int an_used(const step_t *s) { return s->time != ST_REST || s->hit; }
 static int an_sounds(const step_t *s) { return s->time == ST_NOTE && (s->n || s->hit); }
 
 /* the phrase: a track up to 32 steps long that is more than half full is one; else 4 8 16 or 32 steps, up to its last
- * note; the first 16 of a long piece (the ORACLE's). 0: nothing there */
+ * note; the first 16 of a long piece (DREAM's). 0: nothing there */
 static uint32_t an_guess(const track_t *t)
 {
     uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), n = len, p;
@@ -267,13 +267,16 @@ static void answer_put(void)
     t = &trk[(aw.have - 1u) % NTRK];
     tl_undo_take(t);
     haunt_same();                                       /* (what it replaces leaves no ghosts) */
-    song.g[G_DREAM] = 0;                                /* (EVOL would write over it) */
     fm1_irq_off();
     for (i = p; i < 2u * p; i++) {
         r |= (uint64_t)an_used(&t->step[i]) << i;
         step_clear(&t->step[i]);
     }
-    tl_unlock(t, r, 2u * p);
+    for (; i < NSTEP && t->step[i].time == ST_TIE; i++) {   /* (4.0: the end of a long note that began in there) */
+        r |= 1ull << i;
+        step_clear(&t->step[i]);
+    }
+    tl_unlock(t, r, i);
     memcpy(&t->step[p], aw.step, p * sizeof(step_t));
     if (t->p[P_SLEN] < (int16_t)(2u * p))
         t->p[P_SLEN] = (int16_t)(2u * p);

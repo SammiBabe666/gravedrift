@@ -192,7 +192,7 @@ static struct {
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ANSWER,
-       CF_BANK_OVR, CF_BANK_ERASE, CF_ORACLE };   /* CF_ANSWER (3.3):
+       CF_BANK_OVR, CF_BANK_ERASE };   /* CF_ANSWER (3.3):
                                    * an answer over steps that are there (confirm_trk: the phrase's length) */   /* ui.confirm: TOOLS' clears;
                                    * SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE */
@@ -353,7 +353,7 @@ static uint32_t large_kind(void)
         return home_tracks() ? LK_LABEL : LK_TALL;      /* a list page; the rows' names in M: draw_home_tracks) */
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_ORACLE || g == GR_HAUNT || g == GR_ANSWER ? LK_LABEL : LK_TALL;
+           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height */
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : CARD_H; }
@@ -827,12 +827,11 @@ static void load_begin(track_t *t, uint32_t what)
     load_motion_hold(t, what);
 }
 
-static void dream_forget(void);                   /* (dream.c, below) */
 static void load_end(track_t *t)
 {
     if (--undo_depth)
         return;
-    dream_forget();                               /* GHOULBOX 2.3.1: DREAM's parts follow the sounds now there */
+    seq_heard_forget();                               /* (FREEZE: new steps) */
     if (load_mo & 1u) {                           /* a sound load: the motion on the common parameters stays */
         (void)motion_sound_loaded(t, load_from, t->eng_req);
         if ((load_mo & 2u) && motion_count(t))
@@ -1276,9 +1275,7 @@ static void track_defaults(track_t *t)
 
 /* GHOULBOX: power-on scene s (engines.c GB_SCENES; one out of range, from a later version, plays DUNGEON): the globals'
  * defaults, each part's sound and pattern at 1/8, the scene's tempo, HALL and TAPE (main.c felucca_init) */
-#include "nola_seq.c"                              /* GRAVEDRIFT 3: the piece it starts with, pattern A01 */
 static void bank_forget(void);
-static void bank_first(void);
 static void gb_scene_apply(uint32_t s, int live)       /* live (GHOULBOX 2.4, HOME > SCENES): while the audio runs */
 {
     uint32_t i;
@@ -1298,22 +1295,17 @@ static void gb_scene_apply(uint32_t s, int live)       /* live (GHOULBOX 2.4, HO
             eng_mem_claim(t);                 /* (Felucca 1.5's engine memory; zeros already: no note can come before) */
         }
         track_defaults_steps(t);              /* (a sound load never touches them) */
-        if (p[2] == GB_MIRROR) {                /* (its 64 steps) */
-            nola_steps(t->step, i);
-            t->p[P_SLEN] = NOLA_LEN;
-        } else if (p[2])
+        if (p[2])
             load_pat16(t, PATTERNS[p[2] - 1u].note, PATTERNS[p[2] - 1u].flags);
         pat_sig[i] = steps_sig(t);            /* a default pattern, not the user's */
-        pat_last[i] = p[2] == GB_MIRROR ? 0u : p[2];
-        t->p[P_SDIV] = p[2] == GB_MIRROR ? 2 : 1;   /* 1/8, a slow scene (ours: 1/16) */
+        pat_last[i] = p[2];
+        t->p[P_SDIV] = 1;                       /* 1/8, a slow scene */
     }
     undo_depth--;
     song.g[G_BPM] = GB_SCENES[s].bpm;
     song.g[G_RTYPE] = 2;                      /* HALL */
     song.g[G_TAPE] = GB_SCENES[s].tape;
     bank_forget();                            /* (PATTERN BANKS: the steps are no pattern's now) */
-    if (!s)
-        bank_first();                         /* (.. but A01's, unless something else is saved there) */
     ui.force = 1;
     if (live)
         return;                               /* (the page and the selected track stay) */
@@ -1574,10 +1566,8 @@ static void track_select(uint32_t i)
 
 #include "ui_slice.c"                             /* EDIT > SLICES: SLICE's slices by hand (an action page too) */
 #include "ui_events.c"                            /* SEQ > AUTOMATION: locks, events, CHANCE, RATCH as a list (an action page) */
-#include "dream.c"                                 /* GHOULBOX 2.3: HOME > DREAM, generative ambient */
 #include "sleep.c"                                 /* GHOULBOX 2.4: MENU > SYSTEM > SLEEP */
 #include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
-#include "oracle.c"                                /* GRAVEDRIFT 3: HOME > ORACLE, a card drawn, a piece from it */
 #include "scenes.c"                                /* GHOULBOX 2.4: HOME > SCENES, a live scene switch */
 static void confirm_open(uint32_t kind, uint32_t trk);
 #include "bank_ui.c"                               /* PATTERN BANKS: SEQ > BANKS, program changes */

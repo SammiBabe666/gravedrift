@@ -171,13 +171,9 @@ static void bank_boot(void)
             bk_last = (uint8_t)s;
         }
     }
-    if (bk_first) {                                   /* (the start-up piece is on the tracks: A01, if it is that) */
-        bank_forget();
-        bank_first();
-    }
 }
 static int bank_stored(uint32_t id) { return id < PB_N && ((bk_has[id / 2u] >> (id & 1u)) & 1u); }
-static int bank_used(uint32_t id) { return !id || bank_stored(id); }   /* (A01 with nothing saved: the start-up piece) */
+static int bank_used(uint32_t id) { return bank_stored(id); }
 
 /* pattern id -> q (playing too: reads only); 0 ok, 1 empty, 2 damaged. Automation of another engine's own controls is
  * left out, as a song does (chain_prepare) */
@@ -186,18 +182,6 @@ static uint32_t bank_fetch(uint32_t id, chain_pattern_t *q)
     uint8_t eng[NTRK];
     uint32_t i, n = 0;
     st_hdr_t h;
-    if (!id && !bank_stored(0)) {                     /* GRAVEDRIFT 3: A01 as it comes (nola_seq.c) */
-        memset(q, 0, sizeof *q);
-        for (i = 0; i < NTRK; i++) {
-            nola_steps(q->step[i], i);
-            q->timing[i][0] = NOLA_LEN;
-            q->timing[i][1] = 2;                      /* 1/16 */
-            q->timing[i][2] = TP[P_SSWING].def;
-            q->timing[i][3] = TP[P_SGATE].def;
-            q->qnt[i] = TP[P_SQNT].def != 0;
-        }
-        return 0;
-    }
     if (!bank_used(id))
         return 1;
     if (!bk_head(bk_at[id / 2u] - 1u, &h) || st_read(bk_off(bk_at[id / 2u] - 1u) + ST_PAYLOAD_OFF, st_buf, ST_PAYLOAD_MAX) ||

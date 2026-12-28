@@ -78,7 +78,7 @@ static __attribute__((noinline)) void haunt_play(uint32_t ti)
         }
         if (was || !nfree || voices_busy() >= NVOICE || (mono && (held || t->nmono)))
             continue;
-        hn.busy = 1;
+        hn.busy = 1;                                    /* (bloom.c too: the room does not lean back for a ghost) */
         trk_note_on(t, note, hn.t[ti].vel);
         hn.busy = 0;
         hn.t[ti].snd[hn.t[ti].ns++] = (uint8_t)note;
@@ -109,7 +109,7 @@ static __attribute__((noinline)) void haunt_step(track_t *t, uint32_t ti, uint32
 {
     const gh_step_t *g = &gh[ti][idx & (NSTEP - 1u)];
     const step_t *s = &t->step[idx & (NSTEP - 1u)];
-    uint32_t i, n = 0, hit = g->hit & (uint8_t)~s->hit, amt = hn.amt, r;
+    uint32_t i, n = 0, hit = ENGINES[t->engine] == &ENG_DRUM ? g->hit & (uint8_t)~s->hit : 0u, amt = hn.amt, r;
     if (!g->n && !hit)
         return;
     r = rng();

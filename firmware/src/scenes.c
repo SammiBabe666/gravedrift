@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 GHOULBOX (on Felucca by Leo Kuroshita, Hügelton Instruments) */
-/* GHOULBOX 2.4: HOME > SCENES (DREAM tapped again). Its first six white keys, F3 G3 A3 B3 C4 D4, switch the music
+/* GHOULBOX 2.4: HOME > SCENES (ANSWER tapped again). Its first six white keys, F3 G3 A3 B3 C4 D4, switch the music
  * to DRIFT (GRAVEDRIFT 3), CRYPT, TAVERN, CHAPEL, BLANK or DUNGEON (engines.c GB_SCENES) while it plays: the master fades out (fx.c fade_to),
  * the scene loads as at power-on but live (ui.c gb_scene_apply: each part's engine switches with its own crossfade,
  * voice.c engine_block), then fades back in; the transport keeps going, the page and the selection stay. A key pressed
@@ -25,7 +25,6 @@ static void scene_keys(uint32_t notes)
                 return;
             }
             scene_req = (uint8_t)i;
-            ora.wait = 0;                               /* (not the ORACLE's card that was coming) */
             fade_to(0u, SC_OUT_MS);
             ui_say("SCENE ", GB_SCENES[i].name);
             ui.force = 1;
@@ -40,6 +39,6 @@ static void scene_tick(void)
     gb_scene_apply(scene_req, 1);
     scene_cur = scene_req;
     scene_req = 0xFF;
-    dream_forget();                                     /* (new steps: DREAM's piece and FREEZE's passes are gone) */
+    seq_heard_forget();                                 /* (new steps: FREEZE's passes are gone) */
     fade_to(FADE_FULL, SC_IN_MS);
 }

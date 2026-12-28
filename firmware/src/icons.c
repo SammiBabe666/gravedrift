@@ -248,6 +248,7 @@ static uint32_t engine_icon(const char *name)
         {"GURDY", ICON_X_GURDY},              /* GHOULBOX 1.3: its own glyph (tools/gen_aa_icons.py OWN) */
         {"DRUM", ICON_DRUM},
         {"NOISE", ICON_NOISE},
+        {"LUNG", ICON_DRAWBAR}, {"BONE", ICON_MOUTH},   /* GRAVEDRIFT 4 (the organ's bars, the mouth: no glyphs of their own) */
         {"FM6", ICON_MOD},                    /* (symbol_modular: six operators patched; a glyph of its own wanted) */
     };
     uint32_t i;
