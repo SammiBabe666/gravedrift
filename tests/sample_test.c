@@ -173,11 +173,11 @@ int main(int argc, char **argv)
         const smp_set_t *s = &SMP_SETS[0];
         const smp_zone_t *z = &SMP_ZONES[s->z0];
         uint32_t bytes = (z[0].n + 1u) / 2u + (z[1].n + 1u) / 2u;
-        check("PIANO: SET 0, its aliases 1 and 4 the same zones; FLUTE 2, SAX 3, USR1..3 5..7; GHOULBOX's 4 sets 8..11, Nola Drift's 2 after",
-              SMP_NSETS == 11u && str_eq(SMP_SETS[0].name, "PIANO") && SMP_SETS[1].z0 == s->z0 && SMP_SETS[4].z0 == s->z0 &&
-              SMP_SETS[1].nz == s->nz && SMP_SETS[4].nz == s->nz && str_eq(SMP_SETS[2].name, "FLUTE") &&
-              str_eq(SMP_SETS[3].name, "SAX") && str_eq(SMP_ALL_NAMES[5], "USR1") && str_eq(SMP_SETS[5].name, "PSALTERY") &&
-              ENG_SAMPLE.edit[0].max == 13);
+        check("PIANO: SET 0, its aliases 1 and 4 the same zones; 2 and 3 (FLUTE, SAX) the RECORDER's, USR1..3 5..7; GHOULBOX's 4 sets 8..11, Nola Drift's 9 after",
+              SMP_NSETS == 18u && str_eq(SMP_SETS[0].name, "PIANO") && SMP_SETS[1].z0 == s->z0 && SMP_SETS[4].z0 == s->z0 &&
+              SMP_SETS[1].nz == s->nz && SMP_SETS[4].nz == s->nz && str_eq(SMP_SETS[2].name, "RECORDER") && SMP_SETS[2].z0 == SMP_SETS[7].z0 &&
+              str_eq(SMP_SETS[3].name, "RECORDER") && SMP_SETS[3].z0 == SMP_SETS[2].z0 && str_eq(SMP_ALL_NAMES[5], "USR1") && str_eq(SMP_SETS[5].name, "PSALTERY") &&
+              ENG_SAMPLE.edit[0].max == 20);
         snprintf(m, sizeof m, "PIANO: 2 one-shot zones at 11,025 Hz, roots 48 / 72, keys 0-59 / 60-127, 1.6 s (%u B ADPCM)",
                  bytes);
         check(m, s->nz == 2u && z[0].rate == 16384u && z[1].rate == 16384u && z[0].root16 == 48 * 16 &&
@@ -203,10 +203,12 @@ int main(int argc, char **argv)
               zone == 1 && rms(FS / 2u, FS) > 100.0);
     }
 
+#if FELUCCA_SLICE
     /* 2: SLICE's PIANO, the 1.0.4 middle C zone, a copy of its own */
     check("SLICE PIANO: the 1.0.4 middle C zone (16537 samples at 22,050 Hz), data of its own after the sets",
           SLC_PIANO.len == 16537u && SLC_PIANO.rate == 32768u && SLC_PIANO.seg[0].off >= SMP_ZONES[7].off + SMP_ZONES[7].n / 2u);
 
+#endif
     /* 3: PIANO HD, the 5-zone PIANO of 1.0 .. 1.1.5 as a user slot */
     snprintf(path, sizeof path, "%s.hdr", argv[1]);
     if (load(path, host_slots, SMP_USER_DATA) != (long)sizeof(smp_user_hdr_t)) {
@@ -222,8 +224,10 @@ int main(int argc, char **argv)
         check("PIANO HD: USR1 holds 5 zones (roots 36 .. 84, 22,050 Hz, 0.75 s), 41 KB of a 79.5 KB slot",
               usr_nz[0] == 5u && usr_zone[0][0].root16 == 36 * 16 && usr_zone[0][4].root16 == 84 * 16 &&
               z->root16 == 60 * 16 && z->rate == 32768u && z->n == 16537u);
+#if FELUCCA_SLICE
         check("PIANO HD: its middle C zone is the ADPCM of SLICE's PIANO (1.0.4's), byte for byte",
               z->n == SLC_PIANO.len && !memcmp(&SMP_DATA[z->off], &SMP_DATA[SLC_PIANO.seg[0].off], (z->n + 1u) / 2u));
+#endif
         for (i = 0; i < sizeof NOTES; i++) {
             render(ENGI_SAMPLE, (int16_t)SMP_USR_V0, NOTES[i], 0, 0);   /* (GHOULBOX: USR1 is 5, its sets after USR3) */
             pitch_ok("PIANO HD (USR1)", NOTES[i]);

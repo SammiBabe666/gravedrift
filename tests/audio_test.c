@@ -79,11 +79,11 @@ static void overload(void)
     check("a lead alone on each part stays protected", lead->gate && bass->gate && shed_count == 1u);
 
     fresh();
-    host_preset(&trk[0], ENGI_DRUM, 0);
+    host_preset(&trk[0], ENGI_PHYS, 8);                 /* (PORCELAIN; a DRUM voice until GRAVEDRIFT 4) */
     trk_note_on(&trk[0], 36, 100); trk_note_on(&trk[0], 38, 100);
     lead = held(&trk[0], 36); extra = held(&trk[0], 38);
     shed_voice(); mix_block(out, CTL);
-    check("overload frees a held one-shot drum without waiting for its decay",
+    check("overload frees a held struck note without waiting for its decay",
           lead && extra && lead->active && !extra->active && voices_busy() == 1u);
 
     fresh();

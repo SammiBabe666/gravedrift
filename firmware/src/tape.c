@@ -25,7 +25,7 @@ static struct {
 
 static void tape_block(int32_t *l, int32_t *r, uint32_t n)
 {
-    int32_t t = song.g[G_TAPE], c = song.g[G_CRSH], *ch[2] = {l, r};
+    int32_t t = bloom.tape /* (TAPE, or more: bloom.c) */, c = song.g[G_CRSH], *ch[2] = {l, r};
     uint32_t i, k;
     if (!t && !c) {
         tp.on = 0;

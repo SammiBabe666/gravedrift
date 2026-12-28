@@ -12,6 +12,8 @@
 #define main hostsim_main
 #include "hostsim.c"
 #undef main
+/* GRAVEDRIFT 4: the reverb and the tape read their settings through bloom.c, once a block (mix_block does it) */
+#define tape_block(...) (bloom_begin(), tape_block(__VA_ARGS__))
 #ifdef __linux__
 #include <linux/perf_event.h>
 #include <sys/syscall.h>

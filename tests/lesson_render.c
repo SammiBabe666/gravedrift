@@ -1144,7 +1144,7 @@ int main(int argc, char **argv)
     vid = argc > 3 ? fopen(argv[3], "wb") : 0;
     rep = fopen("/dev/null", "w");                     /* (ui_render's lint hooks report here) */
     ui_power_on();
-    pal(UI_CRYPT_INDEX);
+    pal(UI_DRIFT_INDEX);
     memset(trk, 0, sizeof trk);
     host_tracks_init();
     song.batt_raw = 600;

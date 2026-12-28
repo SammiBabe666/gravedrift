@@ -622,7 +622,7 @@ static void mono_check(void)
         uint16_t c = swap16(host_screen[i]);
         int32_t d = (int32_t)((c >> 5) & 63u) - (int32_t)(c >> 11) * 2;
         if ((c >> 11) != (c & 31u) || (bw ? d < -2 || d > 2 : d != 0)) {
-            if (!mono_bad) fprintf(rep, "%s %s: pixel %u,%u = %04x off %s\n", bw ? "MONO" : "GREY", cur_name, i % 240u, i / 240u, c,
+            if (!mono_bad) fprintf(rep, "%s %s: pixel %u,%u = %04x off %s\n", bw ? "VOID" : "GREY", cur_name, i % 240u, i / 240u, c,
                                    bw ? "neutral" : "gray");
             mono_bad++;
         }
@@ -631,7 +631,7 @@ static void mono_check(void)
 static void hk_ink(uint16_t ink, uint16_t bg)
 {
     if (ink != bg) return;
-    if (nink < 20u) fprintf(rep, "%s: ink %04x drawn on its own colour (%s)\n", cur_name, ink, UI_PALETTES[settings.palette % NPALETTES].name);
+    if (nink < 20u) fprintf(rep, "%s: ink %04x drawn on its own colour (%s)\n", cur_name, ink, UI_PALETTES[settings.palette % (NPALETTES + 1u)].name);
     nink++;
 }
 static void write_ppm(const char *dir, const char *pal, const char *name)
@@ -758,7 +758,8 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_COUNTIN, S_COUNTIN2, S_MENU_AUDIO, S_HEAD_PLAY_REC, S_HEAD_REC_OTHER, S_HEAD_BPM_TURN, S_HEAD_BPM_LOCK,
        S_HEAD_BPM_LOCKED, S_HEAD_GLO_TURN, S_HEAD_DOWNBEAT, S_HEAD_BEAT_2,
        S_SONG_LANES, S_SONG_LANES_PLAYING, S_SONG_LANES_SILENT, S_SONG_PICTURES, S_HEAD_SLOT, S_HEAD_SLOT_EDITED, S_HEAD_SLOT_SONG,
-       S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME, S_COUNT };
+       S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME,
+       S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_COUNT };   /* GRAVEDRIFT 3 */
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -780,7 +781,8 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "countin", "countin_2bars", "menu_audio", "head_play_rec", "head_rec_other", "head_bpm_turn", "head_bpm_lock",
     "head_bpm_locked", "head_glo_turn", "head_downbeat", "head_beat_2",
     "song_lanes", "song_lanes_playing", "song_lanes_silent", "song_pictures", "head_slot", "head_slot_edited", "head_slot_song",
-    "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home"};
+    "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home",
+    "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1052,6 +1054,22 @@ static void setup(int s)
     case S_CHORD_KIT: eng(ENGI_DRUM); TSEL->p[P_CHRD] = CH_DIA3; go_title("CHORD"); break;
     case S_ARP: go_title("ARP"); break;
     case S_VOICE: go_title("VOICE"); break;
+    case S_HAUNT: case S_HAUNT_OFF:                   /* GRAVEDRIFT 3.2: ghosts on T1 and the drums; a small HAUNT; 0 */
+        gb_scene_load(0); song.playing = s == S_HAUNT; trk[0].seq_idx = trk[1].seq_idx = trk[2].seq_idx = trk[3].seq_idx = 5;
+        haunt_forget(); haunt_scan(); haunt_scan();
+        for (uint32_t i = 0; i < 32u; i += 3u) step_clear(&trk[0].step[i]), step_clear(&trk[1].step[i + 1u]), step_clear(&trk[3].step[i]);
+        haunt_scan(); hn.amt = s == S_HAUNT ? 35 : 0; ui.frame = 28; ui_lowway = s == S_HAUNT ? 0 : 1; go_title("HAUNT"); break;
+    case S_ANSWER: case S_ANSWER_NONE: case S_ANSWER_DRUM: case S_ANSWER_ASK: {   /* GRAVEDRIFT 3.3 */
+        static const uint8_t PH[16] = {50, 1, 1, 1, 53, 0, 57, 1, 0, 0, 56, 0, 50, 1, 1, 1};
+        track_t *q = TSEL;
+        memset(&aw, 0, sizeof aw); song.playing = s == S_ANSWER; rng_state = 7;
+        track_defaults_steps(q); q->p[P_SLEN] = 16; q->p[P_SCALE] = 2; q->p[P_ROOT] = 2;
+        if (s == S_ANSWER_DRUM) { eng(ENGI_DRUM); for (uint32_t i = 0; i < 16u; i += 2u) q->step[i].time = ST_NOTE, q->step[i].hit = i % 8u ? 8 : 1; }
+        else if (s != S_ANSWER_NONE) for (uint32_t i = 0; i < 16u; i++) step_put(&q->step[i], PH[i] > 1u ? ST_NOTE : PH[i] ? ST_TIE : ST_REST, 0, PH[i] > 1u, &PH[i]);
+        go_title("ANSWER"); answer_go(s == S_ANSWER_DRUM ? AN_NEW : AN_DOWN); ui.msg_t = 0; q->seq_idx = 21;
+        aw.bank = s == S_ANSWER_DRUM; if (s == S_ANSWER_ASK) confirm_open(CF_ANSWER, 16); break; }
+    case S_LOWWAY: case S_LOWWAY_TWO:                 /* the Low Way screen, 5 s on: one line; two (the widest) */
+        go_home(); ui_lowway = 0; lw_first = s == S_LOWWAY ? 4 : 3; lw.on = 0; break;
     case S_CLOCK: go_title("CLOCK"); break;          /* (1.2: HOME > MIXER > CLOCK; up to 1.1.5 GLO > GLOBAL) */
     /* 1.2: the old SYSTEM page's items in the MENU: MIDI > MIDI IN (ROUT) on CH5-8; AUDIO > TUNE (-12 ct) selected;
      * SYSTEM > INFO (the USB state, the CPU load) */
@@ -1423,7 +1441,7 @@ static void draw(int s)
         {
             uint16_t bg = host_screen[0];
             uint32_t sk = 0, lg = 0, i;
-            for (i = SPL_SKULL_Y * 240u; i < (SPL_SKULL_Y + GB_SKULL_H) * 240u; i++) sk += host_screen[i] != bg;
+            for (i = SPL_MOTH_Y * 240u; i < (SPL_MOTH_Y + GB_MOTH_H) * 240u; i++) sk += host_screen[i] != bg;
             for (i = SPL_LOGO_Y * 240u; i < (SPL_LOGO_Y + GB_LOGO_H) * 240u; i++) lg += host_screen[i] != bg;
             if (sk < 200u || lg < 200u) {
                 if (rep) fprintf(rep, "FIND %-26s the splash's skull (%u px) or wordmark (%u px) missing\n", cur_name, sk, lg);
@@ -1439,6 +1457,14 @@ static void draw(int s)
     ui.force = 1;
     mt.frame = ui.frame + 7u;                         /* (the MENU's tabs settled, as when it opens) */
     if (s == S_MENU_SLIDE) mt.pos = 0, mt.frame = ui.frame;   /* (one step of the slide from DISPLAY) */
+    if (s == S_LOWWAY || s == S_LOWWAY_TWO) {
+        uint32_t was = scrn.idle = fm1_ms;
+        uint32_t k;
+        fm1_ms += 120000u;
+        for (k = 0; k < 300u; k++) fm1_ms += 16u, ui_draw();
+        fm1_ms = was; lowway_end();
+        return;
+    }
     ui_draw();
 }
 
@@ -1607,7 +1633,7 @@ static void roll_frames(const char *dir)
     const uint32_t biw = (FS_N * (HW + FS_GAP) + FS_GAP) * FS_Z, bih = (2u * (HH + FS_GAP) + FS_GAP) * FS_Z;
     const uint32_t ciw = (FS_N * (COL_W + FS_GAP) + FS_GAP) * FS_Z, cih = (2u * (COL_H + FS_GAP) + FS_GAP) * FS_Z;
     uint32_t p, row, k;
-    for (p = 0; p < NPALETTES; p++) {
+    for (p = 0; p <= NPALETTES; p++) {
         char name[64];
         memset(bimg, 90, sizeof bimg);
         memset(cimg, 90, sizeof cimg);
@@ -1637,7 +1663,7 @@ static void roll_frames(const char *dir)
             }
             for (k = 0; k < 8u; k++) ui_draw();
         }
-        if (dir && (p == UI_GREY_INDEX || p == UI_BW_INDEX || !strcmp(UI_PALETTES[p].name, "GREEN"))) {
+        if (dir && (p == UI_GREY_INDEX || p == UI_BW_INDEX || !strcmp(UI_PALETTES[p].name, "DRIFT"))) {
             roll_film_save(dir, UI_PALETTES[p].name, "bpm_roll", bimg, biw, bih);
             roll_film_save(dir, UI_PALETTES[p].name, "card_roll", cimg, ciw, cih);
         }
@@ -1891,7 +1917,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
-    static const char *const SHOW[] = {"GREY", "MONO", "GREEN", "PAPER", "NIGHT", "CRYPT"};   /* (NIGHT: #50, to review;
+    static const char *const SHOW[] = {"GREY", "VOID", "DRIFT", "MIDNIGHT", "VELVET", "CRIMSON", "CANDLE", "GLYPH", "PARCHMENT"};   /* (NIGHT: #50, to review;
                                                                                              * CRYPT: GHOULBOX's default) */
     snprintf(path, sizeof path, "%s/report.txt", out);
     rep = fopen(path, "w");
@@ -1950,7 +1976,7 @@ int main(int argc, char **argv)
         fprintf(rep, "(self-test: %u findings above are expected)\n\n", nfind);
         nfind = 0;
     }
-    for (p = 0; p < NPALETTES; p++)
+    for (p = 0; p <= NPALETTES; p++)
         for (s = 0; s < S_COUNT; s++) {
             char name[64];
             uint32_t k;
@@ -1970,10 +1996,10 @@ int main(int argc, char **argv)
         }
     {   /* STYLE LINE (gfx.c ST_*): every screen in every palette, linted (GREY: gray, MONO: neutral); GREY MONO NIGHT
          * PAPER as OUTDIR/ppm/<STYLE>_<PALETTE>_<screen>.ppm (ui_render.py: sheet_<STYLE>_<PALETTE>.png) */
-        static const char *const ST_N[2] = {"FLAT", "LINE"}, *const ST_PAL[] = {"GREY", "MONO", "NIGHT", "PAPER"};
+        static const char *const ST_N[2] = {"FLAT", "LINE"}, *const ST_PAL[] = {"GREY", "VOID", "PARCHMENT"};
         uint32_t st, k, n0 = nfind, nruled = 0;
         for (st = ST_LINE; st <= ST_LINE; st++)
-            for (p = 0; p < NPALETTES; p++) {
+            for (p = 0; p <= NPALETTES; p++) {
                 for (k = 0; k < sizeof ST_PAL / sizeof ST_PAL[0] && strcmp(UI_PALETTES[p].name, ST_PAL[k]); k++) ;
                 for (s = 0; s < S_COUNT; s++) {
                     char name[64], tag[24];
@@ -2004,7 +2030,7 @@ int main(int argc, char **argv)
         uint32_t st, n0 = nfind, ntall = 0;
         large_on = 1;
         for (st = ST_FLAT; st <= ST_LINE; st++)
-            for (p = 0; p < NPALETTES; p++)
+            for (p = 0; p <= NPALETTES; p++)
                 for (s = 0; s < S_COUNT; s++) {
                     char name[64], tag[24];
                     if (!FELUCCA_FM4 && (s == S_OP_ENV || (s >= S_ALG1 && s <= S_OP_LEVEL)))

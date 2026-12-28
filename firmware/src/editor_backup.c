@@ -7,6 +7,8 @@
  * Id 8 (the FM6 patch bank of 1.0..1.0.2) is listed empty since 1.0.3; a PUT of it from an older archive moves its
  * patches into the user presets restored before it (ids 6, 7), as the first boot after the update does (up_fm6.c).
  * Id 9 is the user presets' FM6 patches (up_fm6.c), appended in 1.0.3.
+ * GRAVEDRIFT 3: the 64 patterns (bank_store.c), ids 64..95, a pair (A01 A02 ..) each, 0 or a sector's 3840 bytes. Their
+ * list is LIST with one byte, 1 (LIST alone lists the 13 as ever: an older editor's backup goes on working).
  */
 static const uint8_t ED_BK_IDS[13] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34};
 #define ED_BK_N ((uint32_t)sizeof ED_BK_IDS)
@@ -31,9 +33,17 @@ static void ed_bk_pack(const uint8_t *p, uint32_t n)
         p += k; n -= k;
     }
 }
+#define ED_BK_PAT 64u                               /* the patterns' ids: 64 + pair */
+#define ED_BK_NPAT (PB_N / 2u)
 static const uint8_t *ed_bk_object(uint32_t id, uint32_t *len)
 {
     *len = 0;
+#if GB_BANKS
+    if (id >= ED_BK_PAT && id < ED_BK_PAT + ED_BK_NPAT) {
+        *len = bank_pair_read(id - ED_BK_PAT);
+        return st_buf;
+    }
+#endif
     if (id == 0u) { *len = sizeof(project_store_t); return ED_BK_RAW; }
     if (id == 1u) { *len = sizeof ed_bk_settings; return (const uint8_t *)&ed_bk_settings; }
     if (id >= 2u && id <= 5u) {
@@ -93,6 +103,13 @@ static uint32_t ed_bk_commit(void)
     uint8_t *raw = ED_BK_RAW;
     uint32_t obj;
     if (ed_bk_pos != ed_bk_len || st_crc32(raw, ed_bk_len) != ed_bk_crc) return 2;
+#if GB_BANKS
+    if (ed_bk_id >= ED_BK_PAT) {
+        uint32_t rc = bank_pair_write(ed_bk_id - ED_BK_PAT, ed_bk_len ? raw : 0);
+        ui.force = 1;
+        return rc == 2u ? 2u : rc ? 4u : 0u;
+    }
+#endif
     if (ed_bk_id == 0u || (ed_bk_id >= 2u && ed_bk_id <= 5u)) {
         if (ed_bk_len && !proj_import(&proj_scratch, raw, (int)ed_bk_len)) return 2;
         if (ed_bk_len) {                            /* an older format becomes FUN10 inside its ranges */
@@ -163,7 +180,7 @@ static int proj_store_len(uint32_t len)
 static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 {
     /* the arguments first: a malformed request never stops the transport */
-    if (n < 2u || a[0] > 3u || a[1] > 9u) return 1;
+    if (n < 2u || a[0] > 3u || (a[1] > 9u && (!GB_BANKS || a[1] < ED_BK_PAT || a[1] >= ED_BK_PAT + ED_BK_NPAT))) return 1;
     if (a[0] == 0u) {
         if (n != 12u || a[6] > 15u || a[11] > 15u) return 1;
         uint32_t len = ed_bk_r32(a + 2);
@@ -171,7 +188,8 @@ static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
             (a[1] == 1u && len != sizeof(persist_t)) ||
             (a[1] >= 2u && a[1] <= 5u && len && !proj_store_len(len)) ||
             ((a[1] == 6u || a[1] == 7u) && len && len != sizeof(up_bank_t)) ||
-            (a[1] == 8u && len && len != sizeof(fm6_bank_t)) || (a[1] == 9u && len && len != sizeof(upf_t))) return 1;
+            (a[1] == 8u && len && len != sizeof(fm6_bank_t)) || (a[1] == 9u && len && len != sizeof(upf_t)) ||
+            (a[1] >= ED_BK_PAT && len && len != ST_PAYLOAD_MAX)) return 1;
         if (ed_flash_stop()) return 3;
         ed_bk_valid = 0; ed_bk_put = 1; ed_bk_id = a[1]; ed_bk_len = len; ed_bk_gen = ++proj_wire_gen;
         ed_bk_crc = ed_bk_r32(a + 7); ed_bk_pos = 0;
@@ -199,12 +217,13 @@ static uint32_t ed_bk_write(const uint8_t *a, uint32_t n)
 static int ed_backup_handle(uint32_t cmd, const uint8_t *a, uint32_t n)
 {
     if (cmd == ED_BACKUP_LIST) {
-        uint32_t rc = n ? 1u : ed_bk_capture();
-        ed_b(1); ed_b(rc); ed_b(rc ? 0u : ED_BK_N);
-        if (!rc) for (uint32_t i = 0; i < ED_BK_N; i++) {
-            uint32_t len;
-            const uint8_t *p = ed_bk_object(ED_BK_IDS[i], &len);
-            ed_b(ED_BK_IDS[i]); ed_bk_u32(len); ed_bk_u32(st_crc32(p, len));
+        uint32_t pats = GB_BANKS && n == 1u && a[0] == 1u;
+        uint32_t rc = n && !pats ? 1u : ed_bk_capture(), cnt = pats ? ED_BK_NPAT : ED_BK_N;
+        ed_b(1); ed_b(rc); ed_b(rc ? 0u : cnt);
+        if (!rc) for (uint32_t i = 0; i < cnt; i++) {
+            uint32_t len, id = pats ? ED_BK_PAT + i : ED_BK_IDS[i];
+            const uint8_t *p = ed_bk_object(id, &len);
+            ed_b(id); ed_bk_u32(len); ed_bk_u32(st_crc32(p, len));
             fm1_wdt_feed();
         }
         return 1;

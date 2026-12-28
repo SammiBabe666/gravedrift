@@ -216,7 +216,7 @@ static void phys_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
 static const preset_t PHYS_PRESETS[] = {
     /* name, {MODEL, STRC, BRIT, DAMP, POS, ACC, BOW, EXC}, {A D S R}, fenv, mono */
     {"BELL TREE", {PM_MODAL, 70, 100, 106, 12, 100, 0, 6}, {0, 100, 127, 96}, 0, 0, FX(0, 20, 30, 60), PAT(7)},
-    {"MARIMBA", {PM_MODAL, 116, 38, 40, 24, 90, 0, 30}, {0, 90, 127, 52}, 0, 0, FX(0, 0, 15, 30), PAT(6)},
+    {"BONE CHIME", {PM_MODAL, 116, 30, 50, 24, 127, 0, 70}, {0, 90, 127, 84}, 0, 0, FX(50, 12, 74, 105), PAT(3)},   /* GRAVEDRIFT 3.3.1 (was MARIMBA, hidden) */
     {"PLUCK", {PM_STRING, 56, 72, 84, 40, 96, 0, 0}, {0, 100, 127, 58}, 0, 0, FX(0, 10, 30, 30), PAT(3)},
     {"BOWED METAL", {PM_MODAL, 98, 70, 112, 10, 80, 90, 0}, {60, 90, 127, 90}, 0, 0, FX(0, 40, 20, 70), PAT(5)},
     {"KALIMBA", {PM_MODAL, 34, 16, 56, 100, 90, 0, 48}, {0, 100, 127, 60}, 0, 0, FX(0, 10, 20, 40), PAT(7)},
@@ -225,12 +225,13 @@ static const preset_t PHYS_PRESETS[] = {
     {"TOMS", {PM_MEMB, 0, 52, 40, 30, 100, 40, 30}, {0, 100, 127, 70}, 0, 0, FX(0, 0, 0, 40), PAT(2)},
     /* SYMP: {MODEL, CHRD, BRIT, DAMP, SYMP, ACC, BUZZ, EXC} */
     {"DRONE STRING", {PM_SYMP, 127, 80, 88, 64, 100, 92, 0}, {0, 100, 127, 90}, 0, 0, FX(0, 10, 20, 50), PAT(3)},
-    {"HARP", {PM_SYMP, 8, 62, 74, 60, 90, 0, 0}, {0, 100, 127, 80}, 0, 0, FX(0, 20, 20, 60), PAT(3)},
+    {"PORCELAIN", {PM_SYMP, 0, 4, 68, 50, 118, 0, 0}, {0, 96, 127, 74}, 0, 0, FX(4, 60, 10, 100), PAT(3)},   /* GRAVEDRIFT 4 (was HARP, hidden) */
     /* GHOULBOX presets (tools/ghoulbox_presets.py) */
     {"LUTE", {1, 48, 55, 70, 30, 127, 0, 0}, {0, 100, 127, 70}, 0, 0, FX(0, 15, 20, 80), PAT(3)},
     {"HARPSICHORD", {1, 80, 110, 78, 12, 127, 0, 0}, {0, 100, 127, 50}, 0, 0, FX(0, 10, 10, 75), PAT(3)},
     {"DUNGEON HARP", {3, 4, 50, 80, 70, 127, 0, 0}, {0, 100, 127, 90}, 0, 0, FX(0, 20, 20, 95), PAT(3)},
     {"GURDY DRONE", {3, 1, 70, 95, 80, 127, 110, 0}, {30, 100, 127, 90}, 0, 0, FX(5, 10, 0, 90), PAT(5)},
+    {"BELL TOWER", {0, 70, 44, 122, 20, 110, 0, 20}, {0, 110, 127, 120}, 0, 0, FX(0, 30, 35, 120), PAT(7)},
     /* GHOULBOX end */
 };
 

@@ -1043,6 +1043,31 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
+    if (cur_page()->graph == GR_ANSWER) {                /* GRAVEDRIFT 3.3: the phrase's steps, the answer, where to, KEEP */
+        uint32_t p = aw.have ? aw.p : an_phrase(), r = aw.bank ? answer_room() : PB_N;
+        fmt_int(val, (int32_t)p);
+        draw_column(0, "PHRASE", p ? val : "--", "", VAL(0u), -1, ICON_X_PATTERN);
+        fmt_int(val, (int32_t)song.sel + 1);
+        draw_column(1, "TRACK", val, "", T_MID, -1, ICON_NONE);
+        if (aw.bank && r < PB_N)
+            bank_name(val, r);
+        else
+            str_cpy(val, aw.bank ? "FULL" : "AFTER", 8);
+        draw_column(2, "TO", val, "", VAL(2u), -1, ICON_X_FOLDER);
+        draw_act_column(3, "KEEP", aw.have ? T_THEME : T_DIM, ICON_AUTO);
+        return;
+    }
+    if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
+        uint32_t m = lowway_min();
+        fmt_int(val, hn.amt);
+        draw_column(0, "HAUNT", hn.amt ? val : "OFF", hn.amt ? "%" : "", VAL(0u), (int32_t)hn.amt * 10, ICON_X_EYE);
+        fmt_int(val, (int32_t)haunt_count());
+        draw_column(1, "REST", val, "", VAL(1u), -1, ICON_NONE);
+        fmt_int(val, (int32_t)m);
+        draw_column(2, "LOW WAY", m ? val : "OFF", m ? "MIN" : "", VAL(2u), -1, ICON_X_STAR);
+        draw_column(3, "", "", "", T_THEME, -1, ICON_AUTO);
+        return;
+    }
     if (cur_page()->graph == GR_USER) {                  /* SLOT, then three GO buttons */
         int used = up_used(ui.uslot);
         up_slot_label(val, ui.uslot);
@@ -1197,13 +1222,13 @@ static void draw_columns(void)
 /* The power-on splash (main.c fm1_main, web/emu felucca_web.c): GHOULBOX's skull in bone, the blackletter wordmark in
  * the theme's colour, the Nola Drift logo under them (gfx.c draw_art_box: ghoulbox_art.h). In the saved palette
  * (settings_init before it) */
-#define SPL_SKULL_Y 4
+#define SPL_MOTH_Y 18
 #define SPL_LOGO_Y 66
 #define SPL_NOLA_Y 122
 static void draw_splash(void)
 {
     lcd_fill(0, 0, 240, 240, T_BG);
-    draw_art_box(SPL_SKULL_Y, GB_SKULL_W, GB_SKULL_H, GB_SKULL, T_TEXT);    /* GHOULBOX: bone */
+    draw_art_box(SPL_MOTH_Y, GB_MOTH_W, GB_MOTH_H, GB_MOTH, T_ACCENT);
     draw_art_box(SPL_LOGO_Y, GB_LOGO_W, GB_LOGO_H, GB_LOGO, T_THEME);
     draw_art_box(SPL_NOLA_Y, GB_NOLA_W, GB_NOLA_H, GB_NOLA, T_TEXT);        /* the Nola Drift edition */
     draw_text_box(0, 218, 240, &AF_S, "MADE FROM GHOULBOX", T_MID, 1);
@@ -1310,13 +1335,13 @@ static void confirm_text(char *a, char *b)
     case CF_CLEAR_SONG:
         str_cpy(a, "CLEAR SONG ORDER?", 24);
         break;
-    case CF_DREAM:                                   /* GHOULBOX 2.3: "DREAM IN D DOR?" */
-        str_cpy(a, "DREAM IN ", 24);
-        str_cpy(a + str_len(a), N_GURDY_DRN[k % 12u], 4);
-        str_cpy(a + str_len(a), " ", 2);
-        str_cpy(a + str_len(a), N_DMOOD[clamp(song.g[G_DMOOD], 0, 5)], 6);
+    case CF_ANSWER:                                  /* GRAVEDRIFT 3.3: "REPLACE STEPS 17-32?" */
+        str_cpy(a, "REPLACE ", 24);
+        fmt_int(a + str_len(a), (int32_t)k + 1);
+        str_cpy(a + str_len(a), "-", 2);
+        fmt_int(a + str_len(a), 2 * (int32_t)k);
         str_cpy(a + str_len(a), "?", 2);
-        str_cpy(b, "REPLACES ALL 4 TRACKS", 24);
+        str_cpy(b, "YOUR PHRASE STAYS", 24);
         break;
     case CF_BANK_OVR: case CF_BANK_ERASE:             /* PATTERN BANKS: "OVERWRITE A01?" */
         str_cpy(a, ui.confirm == CF_BANK_OVR ? "OVERWRITE " : "ERASE ", 24);

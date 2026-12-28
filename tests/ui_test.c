@@ -374,33 +374,31 @@ static int perc_kit(const track_t *t)
     return !memcmp(&t->p[P_E0], KIT, sizeof KIT);
 }
 /* the GM drums a DRUM track plays: a kick, a snare and a closed hat each strike their lane and sound */
-static int gm_hits_play(track_t *t)
+static int gm_hits_silent(track_t *t)       /* GRAVEDRIFT 4: a DRUM track plays nothing, and no voice hangs */
 {
-    static const uint8_t N[3] = {36, 38, 42}, L[3] = {DV_KICK, DV_SNARE, DV_HATC};
-    int32_t o[2u * CTL];
-    uint32_t k, i, b, ok = 1, m = t->p[P_MUTE], mq = song.master_q12;
+    static const uint8_t N[3] = {36, 38, 42};
+    int32_t o[2u * CTL], pk = 0;
+    uint32_t k, i, b, m = t->p[P_MUTE], mq = song.master_q12;
     t->p[P_MUTE] = 0;
-    song.master_q12 = 4096;                       /* (the MASTER knob: main.c; 0 in this test) */
-    for (b = 0; b < 256u && (t->xf_on || t->eng_req != t->engine); b++)   /* the engine switch done (its fade) */
+    song.master_q12 = 4096;
+    for (b = 0; b < 256u && (t->xf_on || t->eng_req != t->engine); b++)
         mix_block(o, CTL);
+    memset(send_r, 0, sizeof send_r); rev_clear(); hall_clear(); memset(dly_buf, 0, sizeof dly_buf); memset(cho_buf, 0, sizeof cho_buf);
+    for (b = 0; b < 400u; b++) mix_block(o, CTL);
     for (k = 0; k < 3u; k++) {
-        uint64_t e = 0;
-        int lane = 0;
         trk_note_on(t, N[k], 100);
         for (b = 0; b < 16u; b++) {
-            memset(o, 0, sizeof o);
             mix_block(o, CTL);
             for (i = 0; i < 2u * CTL; i++)
-                e += (uint64_t)(o[i] < 0 ? -o[i] : o[i]);
-            for (i = 0; i < NVOICE; i++)
-                lane |= t->v[i].active && t->v[i].note == N[k] && (uint32_t)t->v[i].s[0] == L[k];
+                pk = abs(o[i]) > pk ? abs(o[i]) : pk;
         }
         trk_note_off(t, N[k]);
-        ok &= ENGINES[t->engine] == &ENG_DRUM && drum_lane(N[k]) == L[k] && lane && e > 0;
     }
+    for (i = 0; i < NVOICE; i++)
+        pk += t->v[i].active ? 100000 : 0;
     t->p[P_MUTE] = (int16_t)m;
     song.master_q12 = mq;
-    return (int)ok;
+    return pk <= 4;
 }
 
 /* sounds never touch the steps; the arp, the scale, the SLICER and the pattern parameters are the track's */
@@ -494,10 +492,10 @@ static int test_sound_loads(void)
     project_load(1);
     bad += check("a project load drops the copy and takes none", undo.trk == 0 && undo_depth == 0);
     ui_power_on();
-    bad += check("SAMPLE factory presets: 1.0's four (PIANO .. SAX), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's two",
-                 ENGINES[4]->npresets == 11u && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
+    bad += check("SAMPLE factory presets: 1.0's four (PIANO; FLUTE and SAX: TENOR RECORD's aliases), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's thirteen",
+                 ENGINES[4]->npresets == 22u && str_eq(ENGINES[4]->presets[12].name, "NOLA AHH") && str_eq(ENGINES[4]->presets[18].name, "BATTLE HORN") && str_eq(ENGINES[4]->presets[21].name, "GHOST MMM") && preset_hidden(ENGINES[4], 2) && str_eq(ENGINES[4]->presets[11].name, "COLD PARLOR") && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
                  str_eq(ENGINES[4]->presets[10].name, "MUSIC BOX") && str_eq(ENGINES[4]->presets[0].name, "PIANO") &&
-                 str_eq(ENGINES[4]->presets[3].name, "SAX") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
+                 str_eq(ENGINES[4]->presets[3].name, "TENOR RECORD") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
                  str_eq(ENGINES[4]->presets[8].name, "FOLK HARP") && preset_hidden(ENGINES[4], 4));
     {   /* TRANH (SET 1, preset 1) is gone: both are PIANO aliases, kept for old data, never offered */
         const param_desc_t *sd = &ENGINES[4]->edit[0];
@@ -514,14 +512,14 @@ static int test_sound_loads(void)
         apply_preset_to(TSEL, 1);
         bad += check("SAMPLE: old SET 1 / preset 1 (TRANH) play PIANO; browsing and knobs skip them",
                      SMP_SETS[1].z0 == SMP_SETS[0].z0 && SMP_SETS[1].nz == SMP_SETS[0].nz && pos == pos0 &&
-                     shown == 6u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's two) */
-                     str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 2 && enum_step(sd, 2, 1) == 0 &&
-                     enum_step(sd, 1, 2) == 2 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
+                     shown == 17u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's thirteen) */
+                     str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 5 && enum_step(sd, 5, 1) == 0 &&
+                     enum_step(sd, 1, 2) == 5 && enum_orig(sd, 2) == 10 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
                      enum_orig(&ENGINES[8]->edit[0], 1) == 0);
         bad += check("SAMPLE / GRAIN SET 4 (PERC, retired): a PIANO alias, knobs skip it, USR1..3 stay 5..7",
                      str_eq(sd->names[SMP_SET_PERC], "PIANO") && enum_orig(sd, SMP_SET_PERC) == 0 &&
-                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 3 && str_eq(sd->names[5], "USR1") &&
-                     str_eq(sd->names[7], "USR3") && sd->max == 13 &&
+                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 0 && enum_orig(sd, 3) == 10 &&   /* (3: SAX until GRAVEDRIFT 3; with 2, FLUTE, the RECORDER's alias since 4.1) */ str_eq(sd->names[5], "USR1") &&
+                     str_eq(sd->names[7], "USR3") && sd->max == 20 &&
                      enum_orig(&ENGINES[8]->edit[0], SMP_SET_PERC) == 0 && SMP_SETS[SMP_SET_PERC].z0 == SMP_SETS[0].z0);
     }
     host_legacy_sample_perc(t);                /* SAMPLE PERC (SET 4, retired after 1.0.2): every load gives DRUM */
@@ -537,7 +535,7 @@ static int test_sound_loads(void)
     bad += check("saved SAMPLE PERC project: a DRUM track (its kit), the rest of the sound and every step kept",
                  t->eng_req == ENGI_DRUM && t->preset == 0u && perc_kit(t) &&
                  !memcmp(t->p, before.p, P_E0 * sizeof t->p[0]) && !memcmp(t->step, before.step, sizeof t->step));
-    bad += check("  its GM hits play as drums (kick, snare, closed hat on their lanes)", gm_hits_play(t));
+    bad += check("  its hits are silent (GRAVEDRIFT 4), no voice hangs", gm_hits_silent(t));
     {   /* a user preset of SAMPLE PERC (UP_PUT from an older editor, or a bank read): DRUM, its kit */
         up_rec_t r;
         int16_t keep[P_COUNT];
@@ -556,7 +554,7 @@ static int test_sound_loads(void)
         up_load(7);
         bad += check("SAMPLE PERC user preset: loads as a DRUM track (its kit)", t->eng_req == ENGI_DRUM && perc_kit(t) &&
                      t->p[P_LEVEL] == keep[P_LEVEL]);
-        bad += check("  its GM hits play as drums", gm_hits_play(t));
+        bad += check("  its hits are silent", gm_hits_silent(t));
         memset(up_rec(7), 0, sizeof r);
     }
     set_engine_of(t, 0);
@@ -564,8 +562,8 @@ static int test_sound_loads(void)
     bad += check("factory preset 4 of another engine stays that engine's", t->eng_req == 0u && t->preset == 4u);
     set_engine_of(t, ENGI_SAMPLE);
     apply_preset_to(t, SMP_SET_PERC);             /* SAMPLE preset 4 (once PERC): the editor's PRESET, a favourite */
-    bad += check("SAMPLE preset 4 (once PERC): DRUM's kit", t->eng_req == ENGI_DRUM && t->preset == 0u && perc_kit(t) &&
-                 gm_hits_play(t));
+    bad += check("SAMPLE preset 4 (once PERC): a silent DRUM track", t->eng_req == ENGI_DRUM && t->preset == 0u && perc_kit(t) &&
+                 gm_hits_silent(t));
     ui_power_on();
     host_legacy_sample_perc(&trk[3]);
     my_steps(&trk[3]);
@@ -594,7 +592,7 @@ static int test_sound_loads(void)
                  trk[3].eng_req == ENGI_DRUM && trk[3].preset == 0u && perc_kit(&trk[3]) &&
                  trk[3].p[P_LEVEL] == 71 && trk[3].p[P_REV] == 43 && trk[3].p[P_SDIV] == 3 &&
                  !memcmp(trk[3].step, before.step, sizeof trk[3].step));
-    bad += check("  their GM hits play as drums", gm_hits_play(&trk[3]));
+    bad += check("  their hits are silent", gm_hits_silent(&trk[3]));
     bad += check("  its old drum channel (10, in id 24) loads as REVERB TYPE ROOM", song.g[G_RTYPE] == 0);
     bad += check("  its old drum level / send (ids 25, 26) load as TAPE / CRSH off", song.g[G_TAPE] == 0 && song.g[G_CRSH] == 0);
     {   /* GHOULBOX: a list's selected row: the sword and accent text, no THEME bar */
@@ -614,10 +612,10 @@ static int test_sound_loads(void)
         static uint16_t f0[12 * 30], f2[12 * 30];
         uint32_t i, diff = 0, ink = 0;
         cv_begin(12, 30, T_SURF);
-        torch_draw(0, 0, 0);
+        torch_draw(0, 0, 0, 0);
         memcpy(f0, cv_px, sizeof f0);
         cv_begin(12, 30, T_SURF);
-        torch_draw(0, 0, 2);
+        torch_draw(0, 0, 2, 0);
         memcpy(f2, cv_px, sizeof f2);
         for (i = 0; i < 12u * 30u; i++) {
             diff += f0[i] != f2[i];
@@ -625,8 +623,8 @@ static int test_sound_loads(void)
         }
         ui_power_on();
         ui.force = 1; ui_draw();
-        bad += check("torches: the flame flickers (frames differ), it burns (accent), HOME shows them",
-                     diff > 4u && ink > 10u && ui.torches == 1u && PANEL_X0 >= 24);
+        bad += check("torches (the moths): the wings move (frames differ), the two eyes (accent), HOME shows them",
+                     diff > 4u && ink == 2u && ui.torches == 1u && PANEL_X0 >= 24);
         go_title("PRESETS");
         ui.force = 1; ui_draw();
         bad += check("  a list page: no torches, the full width", ui.torches == 0u && PANEL_X0 == 10);
@@ -649,7 +647,7 @@ static int test_sound_loads(void)
                 int32_t tx = side ? TORCH_RX : TORCH_LX;
                 cv_begin(12, 30, T_SURF);
                 cv_stone(0, 0, 12, 30, tx, TORCH_Y);
-                torch_draw(0, 0, side ? ui.torch_f ^ 2u : ui.torch_f);
+                torch_draw(0, 0, side ? ui.torch_f ^ 2u : ui.torch_f, side);
                 for (y = 0; y < 30u; y++)
                     for (x = 0; x < 12u; x++)
                         n += host_screen[(Y_GRAPH + TORCH_Y + y) * 240u + (uint32_t)tx + x] != cv_px[y * 12u + x];
@@ -1368,9 +1366,9 @@ static int test_grid(void)
         t->seq_hold = 0;
         t->seq_n = 0;
         seq_step(t, &t->step[0], 0, div_samples((uint32_t)t->p[P_SDIV]), 0);
-        ok &= t->seq_n == 1u && t->seq_notes[0] == 36u;
+        ok &= t->seq_n == 0u;
         seq_release(t);
-        bad += check("a sound load keeps the grid; on ANALOG its hits play as their GM notes", ok);
+        bad += check("a sound load keeps the grid; on ANALOG its hits are not played (GRAVEDRIFT 4)", ok);
         hold(B_SAVE);                             /* undo the sound loads: DRUM again */
         set_engine_of(t, ENGI_DRUM);
         t->engine = t->eng_req;
@@ -1623,16 +1621,14 @@ static int test_display_preferences(void)
     memcpy(before, host_screen, sizeof before);
     settings.palette = 5; palette_set(5);
     press(B_OCTUP);
-    bad += check("COLOR OCT+ previews the next palette (PAPER, light) without closing the menu",
+    bad += check("COLOR OCT+ previews the next palette (PARCHMENT, light) without closing the menu",
                  settings.palette == 6 && T_BG == UI_PALETTES[6].bg && ux.light && ui.menu == 1 && !song.octave &&
                  memcmp(before, host_screen, sizeof before) && !memcmp(sounds, trk, sizeof sounds));
     turn(EN_K1, 1);
-    bad += check("COLOR KNOB 1 steps on to HI-CON, CRYPT (GHOULBOX, id 8), NIGHT, MONO (black and white), then wraps to GREY",
-                 settings.palette == 7 && (turn(EN_K1, 1), settings.palette == UI_CRYPT_INDEX) &&
-                 str_eq(UI_PALETTES[UI_CRYPT_INDEX].name, "CRYPT") && (turn(EN_K1, 1), settings.palette == 9u) &&
-                 T_BG == 0u && str_eq(UI_PALETTES[9].name, "NIGHT") && (turn(EN_K1, 1), settings.palette == UI_BW_INDEX) &&
-                 str_eq(UI_PALETTES[UI_BW_INDEX].name, "MONO") && T_BG == 0u && T_TEXT == 0xFFFFu &&
-                 (turn(EN_K1, 1), settings.palette == UI_GREY_INDEX) && str_eq(UI_PALETTES[UI_GREY_INDEX].name, "GREY"));
+    k = settings.palette == UI_BW_INDEX && str_eq(UI_PALETTES[UI_BW_INDEX].name, "VOID") && T_BG == 0u && T_TEXT == 0xFFFFu;
+    turn(EN_K1, 1);
+    bad += check("COLOR KNOB 1 steps on to VOID (black and white), then wraps to DRIFT: the eight, never the tests' GREY",
+                 k && NPALETTES == 8u && settings.palette == UI_DRIFT_INDEX && str_eq(UI_PALETTES[UI_DRIFT_INDEX].name, "DRIFT"));
     settings.lowcut = 2;
     ui.menu_sel = MI_LOWCUT;
     press(B_OCTUP);
@@ -1655,7 +1651,7 @@ static int test_display_preferences(void)
     k = ui.menu == 1 && settings.lowcut == 0u;         /* (OCT- at the first value: nothing, the menu stays) */
     press(B_HOME);
     bad += check("HOME leaves display preferences without changing musical state (OCT- no longer closes)",
-                 k && !ui.menu && settings.palette == UI_GREY_INDEX && !memcmp(sounds, trk, sizeof sounds));
+                 k && !ui.menu && settings.palette == UI_DRIFT_INDEX && !memcmp(sounds, trk, sizeof sounds));
     return bad;
 }
 
@@ -2646,6 +2642,7 @@ static int test_song_timeline(void)
  * NUDGE, 1.2: tests/fun10_test.c), the sound and the steps untouched; AUTOMATION, USER, PROJECT, PHRASES, SONG: the
  * selection, as KNOB 1; TOOLS: nothing; HOME, PRESETS and every other page: the next sound, the steps untouched, SAVE
  * held undoes it */
+static void tap_k(uint32_t k);
 static int test_presets_knob(void)
 {
     int bad = 0, cur_ok = 1, sel_ok = 1, snd_ok = 1, undo_ok = 1, tools_ok = 1, grid_ok;
@@ -2669,7 +2666,10 @@ static int test_presets_knob(void)
                            !memcmp(TSEL->p, before.p, sizeof before.p);
             int same_steps = !memcmp(TSEL->step, before.step, sizeof before.step);
             if (g == GR_ROLL) {
-                cur_ok &= ui.cursor == 1u && same_snd && same_steps && ui.page == i;
+                step_t want[NSTEP];                    /* (GRAVEDRIFT 3: the note's length) */
+                memcpy(want, before.step, sizeof want);
+                step_clear(&want[1]); want[1].time = ST_TIE;
+                cur_ok &= ui.cursor == 0u && same_snd && !memcmp(want, TSEL->step, sizeof want) && ui.page == i;
                 n_cur++;
             } else if (g == GR_USER) {
                 sel_ok &= ui.uslot == uslot + 1u && same_snd && same_steps;
@@ -2692,7 +2692,7 @@ static int test_presets_knob(void)
             }
         }
     }
-    bad += check("#92 PRESETS on STEP: the step cursor; the sound and the steps stay", cur_ok && n_cur == 1u);
+    bad += check("PRESETS on STEP (GRAVEDRIFT 3): the note a step longer; the cursor and the sound stay", cur_ok && n_cur == 1u);
     bad += check("#94 PRESETS on USER, PROJECT, PHRASES, SONG, AUTOMATION: the selection (KNOB 1's); nothing loaded", sel_ok);
     bad += check("#94 PRESETS on TOOLS does nothing", tools_ok);
     bad += check("#94 PRESETS elsewhere (EDIT, ENV, LFO, FX, SCL, ARP, MIXER, GLOBAL, ...): the next sound, the steps stay",
@@ -2709,6 +2709,49 @@ static int test_presets_knob(void)
     turn(EN_PRESET, -18);
     grid_ok &= ui.cursor == 31u;
     bad += check("#92 the DRUM grid: PRESETS moves the cursor (and the page), as KNOB 1; wraps", grid_ok);
+    {   /* GRAVEDRIFT 3: a note's length with PRESETS on STEP */
+        track_t *t;
+        step_t was[NSTEP];
+        int ok;
+        ui_power_on();
+        t = TSEL;
+        track_defaults_steps(t);
+        t->p[P_SLEN] = 16;
+        t->step[2] = (step_t){{60, 64, 67}, 3, ST_NOTE, SF_ACCENT, 100};
+        t->step[8] = (step_t){{62}, 1, ST_NOTE, 0, 90};
+        go_page(GR_ROLL); cursor_set(2); frame();
+        turn(EN_PRESET, 1); turn(EN_PRESET, 2);
+        ok = msg_is("LENGTH 4") && t->step[3].time == ST_TIE && t->step[5].time == ST_TIE && t->step[6].time == ST_REST &&
+             t->step[2].n == 3u && t->step[2].flags == SF_ACCENT && ui.cursor == 2u;
+        bad += check("  a chord stretched: 4 steps, the chord as it was", ok);
+        turn(EN_PRESET, 9);
+        ok = msg_is("NEXT NOTE") && t->step[7].time == ST_TIE && t->step[8].time == ST_NOTE && t->step[8].note[0] == 62 && t->step[8].vel == 90;
+        bad += check("  up to the next note, which stays", ok);
+        cursor_set(6); turn(EN_PRESET, -2);
+        ok = msg_is("LENGTH 4") && t->step[5].time == ST_TIE && t->step[6].time == ST_REST && t->step[7].time == ST_REST && ui.cursor == 5u;
+        turn(EN_PRESET, -20);
+        ok &= msg_is("LENGTH 1") && t->step[3].time == ST_REST && ui.cursor == 2u;   /* (the cursor stays on the note) */
+        turn(EN_PRESET, 3);
+        cursor_set(2); turn(EN_PRESET, -20);
+        ok &= msg_is("LENGTH 1") && t->step[2].time == ST_NOTE && t->step[2].n == 3u && t->step[3].time == ST_REST;
+        bad += check("  left: shorter, from any step of it; never less than the note", ok);
+        cursor_set(8); turn(EN_PRESET, 30);
+        ok = msg_is("END OF PATTERN") && t->step[15].time == ST_TIE && t->step[16].time == ST_REST && t->step[0].time == ST_REST;
+        bad += check("  up to the pattern's end, not past it", ok);
+        cursor_set(5); memcpy(was, t->step, sizeof was); turn(EN_PRESET, 1); turn(EN_PRESET, -1);
+        ok = msg_is("NO NOTE HERE") && !memcmp(was, t->step, sizeof was) && ui.cursor == 5u;
+        bad += check("  on an empty step with no note before it: nothing", ok);
+        track_defaults_steps(t); cursor_set(0); song.rec = 1u << song.sel; frame();
+        tap_k(7); ok = ui.cursor == 1u && t->step[0].n == 1u;
+        turn(EN_PRESET, 3); ok &= ui.cursor == 4u && t->step[3].time == ST_TIE;
+        tap_k(9); ok &= t->step[4].time == ST_NOTE && t->step[4].n == 1u && ui.cursor == 5u && t->step[3].time == ST_TIE;
+        bad += check("  step entry: a key, stretched, the next key right after it", ok);
+        song.rec = 0;
+        chain.running = 1; memcpy(was, t->step, sizeof was); turn(EN_PRESET, 1);
+        ok = msg_is("STOP TO EDIT") && !memcmp(was, t->step, sizeof was); chain.running = 0;
+        turn(EN_K1, -1); ok &= ui.cursor == 4u;
+        bad += check("  a song playing: STOP TO EDIT; KNOB 1 still moves the cursor", ok);
+    }
     ui_power_on();
     hold(B_HOME);
     i = ui.menu_sel;
@@ -2750,8 +2793,8 @@ static int test_page_cycles(void)
         ok &= f != FAM_SEQ || PAGES[i].graph == GR_ROLL || PAGES[i].graph == GR_EVENTS;
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
-              str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "DREAM") ||
-              str_eq(PAGES[i].title, "SCENES");   /* HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
+              str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "ANSWER") ||
+              str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "SCENES");   /* HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
         ok &= FAM_BTN[cur_fam()] == (f == FAM_TRK ? B_HOME : f == FAM_GLO ? B_GLO : f == FAM_SEQ ? B_SEQ :
@@ -2931,9 +2974,11 @@ static int test_product_ux(void)
     press(B_HOME);                                      /* (2.1: CLOCK > KEYS; 2.3: > DREAM > HOME) */
     ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
+    ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: > SCENES > HOME) */
+    press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");    /* (GRAVEDRIFT 3.2) */
     press(B_HOME);
     ok &= ui.home && !ui.menu;
     press(B_HOME);
@@ -2951,21 +2996,21 @@ static int test_product_ux(void)
         memcpy(song.g, g0, sizeof g0);
     }
     press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "DREAM");   /* (2.3: DREAM after KEYS) */
-    {   /* DREAM's knobs: EVOL DENS DRFT MOOD, nothing else */
+    ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");   /* (3.3: ANSWER after KEYS) */
+    {   /* ANSWER's knobs (GRAVEDRIFT 3.3): no global */
         int16_t g0[G_COUNT];
         memcpy(g0, song.g, sizeof g0);
         turn(EN_K1, 1); turn(EN_K2, 1); turn(EN_K3, -1); turn(EN_K4, 1);
-        ok &= song.g[G_DREAM] == g0[G_DREAM] + 1 && song.g[G_DDENS] == g0[G_DDENS] + 1 &&
-              song.g[G_DDRFT] == g0[G_DDRFT] - 1 && song.g[G_DMOOD] == g0[G_DMOOD] + 1 && song.g[G_BPM] == g0[G_BPM];
-        memcpy(song.g, g0, sizeof g0);
+        ok &= !memcmp(g0, song.g, sizeof g0);
     }
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: SCENES after DREAM) */
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
+    press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > SCENES > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
-                 "DREAM: EVOL DENS DRFT MOOD); elsewhere HOME", ok);
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > SCENES > HAUNT > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
+                 "ANSWER: none); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
     ui_power_on();
@@ -4105,11 +4150,11 @@ static int test_quick_layers(void)
     key_down(white(1)); key_up(white(1)); frame();
     ok &= TSEL->eng_req == ENGI_FM6;                    /* (G3: FM6, second in ENGINE_ORDER) */
     key_down(white(NENG_SHOWN - 1u)); key_up(white(NENG_SHOWN - 1u)); frame();
-    ok &= TSEL->eng_req == ENGI_DRUM;                   /* (the last key: DRUM, back in GHOULBOX 1.2) */
+    ok &= TSEL->eng_req == 11u;                         /* (the last key: NOISE; DRUM went with GRAVEDRIFT 4) */
     ok &= !memcmp(TSEL->step, before.step, sizeof before.step) && TSEL->p[P_SLEN] == before.p[P_SLEN] &&
           TSEL->p[P_SLCR] == SL_STUT;
     btn_up(B_EDIT); frame();
-    bad += check("EDIT + white key n: the n-th engine shown (FM6 2nd, DRUM last), while playing; steps, LEN, SLICER stay", ok);
+    bad += check("EDIT + white key n: the n-th engine shown (FM6 2nd, NOISE last), while playing; steps, LEN, SLICER stay", ok);
     hold(B_SAVE);
     bad += check("  SAVE held: UNDO back to before the layer's loads, the steps untouched",
                  TSEL->eng_req == 0u && TSEL->preset == before.preset && !memcmp(TSEL->step, before.step, sizeof before.step));
@@ -4146,16 +4191,16 @@ static int test_quick_layers(void)
         eng_list_pos(&tot);
         btn_down(B_EDIT); frame();
         c0 = eng_list_pos(&tot);                        /* (GHOULBOX 1.1: SAMPLE's kept presets are its four CC0 sets) */
-        ok = c0 == 0u && tot == 6u && TSEL->preset == 5u;
-        for (n = 0; n < 12u; n++) {                     /* round both ways: the four and Nola Drift's two, never the aliases (1, 4) */
-            turn(EN_K2, n < 6u ? 1 : -1);
+        ok = c0 == 0u && tot == 17u && TSEL->preset == 5u;
+        for (n = 0; n < 34u; n++) {                     /* round both ways: the four and Nola Drift's thirteen, never the aliases (1, 4) */
+            turn(EN_K2, n < 17u ? 1 : -1);
             seen |= 1u << TSEL->preset;
             alias |= TSEL->preset == 1u || TSEL->preset == 4u;
         }
         (void)c1; (void)c2;
-        ok &= !alias && seen == (0x3Fu << 5) && TSEL->eng_req == ENGI_SAMPLE;
+        ok &= !alias && seen == (0x1FFFFu << 5) && TSEL->eng_req == ENGI_SAMPLE;
         btn_up(B_EDIT); frame();
-        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's two both ways, never an alias", ok);
+        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's thirteen both ways, never an alias", ok);
     }
     song.playing = 0;
     lay_combo(B_EDIT, white(LY_INIT));
@@ -4643,14 +4688,14 @@ static int test_step_preview_chord_entry(void)
     blocks(div_samples(2) / CTL + 2u);
     ok &= !gated(t, 128u);
     bad += check("STEP PREVIEW ON: KNOB 1 to a step sounds it once on the track (a chord whole; chance not rolled), a 1/16 at GATE", ok);
-    turn(EN_PRESET, 1);
+    turn(EN_K1, 1);
     blocks(1);
     ok = ui.cursor == 4u && gated(t, 67) == 1u;
     blocks(div_samples(2) / CTL + 2u);
     turn(EN_K1, -3);                                    /* (an empty step: nothing) */
     blocks(1);
     ok &= ui.cursor == 1u && !gated(t, 128u);
-    bad += check("STEP PREVIEW: PRESETS moves the cursor too and sounds it; an empty step sounds nothing", ok);
+    bad += check("STEP PREVIEW: the next step too; an empty step sounds nothing", ok);
     ok = !memcmp(before, t->step, sizeof before) && song.rec == rec0 && motion.count == mc0 && !song.playing;
     bad += check("STEP PREVIEW never writes: the steps, the arming and the motion as they were", ok);
     song.playing = 1;
@@ -5108,9 +5153,9 @@ static int test_fm4_retired(void)
         if (e < NENGINES)
             seen |= 1u << e;
     }
-    all &= ~(1u << ENGI_SLICE);   /* (GHOULBOX: not offered) */
-    bad += check("PRESETS: the list holds every engine's presets but DIGITAL's and SLICE's",
-                 seen == all && NENG_SHOWN == NENGINES - 2u);
+    all &= ~(1u << ENGI_SLICE | 1u << ENGI_DRUM);   /* (not offered) */
+    bad += check("PRESETS: the list holds every engine's presets but DIGITAL's, SLICE's and DRUM's",
+                 seen == all && NENG_SHOWN == NENGINES - 3u);
     go_page(GR_BROWSE);
     set_engine_of(TSEL, 0);
     for (i = 0, seen = 0; i < NENG_SHOWN; i++) {
@@ -5119,10 +5164,10 @@ static int test_fm4_retired(void)
     }
     bad += check("PRESETS KNOB 2: the engines in order, DIGITAL skipped, back to the first",
                  seen == all && TSEL->eng_req == 0u && eng_step(0, 1) == ENGI_FM6 && eng_step(ENGI_FM6, 1) == 2u &&
-                 eng_step(ENGI_FM6, -1) == 0u && eng_step(0, -1) == ENGI_DRUM);
+                 eng_step(ENGI_FM6, -1) == 0u && eng_step(0, -1) == 11u);
     {   /* the display order (engines.c ENGINE_ORDER): every engine one can pick once; the PRESETS list follows it */
         static const char *const ORDER[] = {"ANALOG", "FM6", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN",
-                                            "PHYS", "GURDY", "NOISE", "DRUM"};
+                                            "PHYS", "GURDY", "LUNG", "BONE", "GLASS", "NOISE"};
         uint32_t last = 0xFFu, r = 0, n = 0;
         ok = NENG_SHOWN == NELEM(ORDER);
         for (i = 0; ok && i < NENG_SHOWN; i++)
@@ -9215,12 +9260,13 @@ static int test_home_tracks(void)
     press(B_HOME); ok = !ui.home && cur_page()->graph == GR_TRK;
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "CLOCK");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
-    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4) */
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > SCENES > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > SCENES > HAUNT > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();
@@ -9449,57 +9495,6 @@ static int test_edit_quick_actions(void)
     }
     bad += check("  not saved: a sound load into the track and a project load clear them", ok);
 
-    /* the sound: KICK muted = the beat without its kicks, bit for bit; unmuted: bit for bit as never muted */
-    ui_power_on();
-    track_select(3); go_home(); frame();
-    song.master_q12 = 4096;
-    for (i = 0; i < 256u && (trk[3].xf_on || trk[3].eng_req != trk[3].engine); i++)
-        mix_block(o, CTL);
-    h_all = qa_beat(0xFFu, &e_all);
-    h_nokick = qa_beat(0xFEu, &e_nokick);
-    drum_mute[3] = 1u;
-    h_mute = qa_beat(0xFFu, &e_mute);
-    drum_mute[3] = 0u;
-    h_again = qa_beat(0xFFu, &e_again);
-    ok = h_mute == h_nokick && h_all != h_mute && h_again == h_all && e_mute == e_nokick && e_all > e_mute;
-    {   /* the kick struck alone: its energy, none muted */
-        double ek, ekm;
-        (void)qa_beat(1u, &ek);
-        drum_mute[3] = 1u;
-        (void)qa_beat(1u, &ekm);
-        drum_mute[3] = 0u;
-        ok &= ek > 0.0 && ekm == 0.0;
-        printf("    low band energy: the beat %.4g, KICK muted %.4g (%.1f dB); the kicks alone %.4g, muted %.4g\n", e_all,
-               e_mute, 10.0 * log10(e_mute / e_all), ek, ekm);
-    }
-    bad += check("  KICK muted: the beat as with no kick struck, the kicks alone silent; unmuted: as before (bit for bit)", ok);
-    drum_mute[3] = 0xFFu;
-    (void)qa_beat(0xFFu, &e_mute);
-    drum_mute[3] = 0u;
-    bad += check("  every lane muted: silent", e_mute == 0.0);
-    {   /* muted mid-ring and unmuted: the lane rang on unheard (its voice, its state), as never muted after */
-        static const uint8_t NOTE2[2] = {36, 46};
-        uint64_t hm = 0, hu = 0;
-        uint32_t r, j, k;
-        for (r = 0; r < 2u; r++) {
-            uint64_t h = 1469598103934665603ull;
-            for (k = 0; k < NPART; k++)
-                memset(trk[k].v, 0, sizeof trk[k].v);
-            memset(eng_mem, 0, sizeof eng_mem);
-            for (j = 0; j < 2u; j++)
-                trk_note_on(&trk[3], NOTE2[j], 100);
-            for (j = 0; j < 64u; j++) {
-                drum_mute[3] = (uint8_t)(r && j >= 8u && j < 24u ? 16u : 0u);   /* (HATOP muted 8 .. 23) */
-                track_render(&trk[3], o, CTL);
-                if (j >= 24u)
-                    for (k = 0; k < CTL; k++)
-                        h = (h ^ (uint32_t)o[k]) * 1099511628211ull;
-            }
-            *(r ? &hm : &hu) = h;
-        }
-        drum_mute[3] = 0;
-        bad += check("  HATOP muted mid-ring, unmuted: it sounds on bit for bit as if never muted (a channel mute)", hm == hu);
-    }
     ui_power_on();
     return bad;
 }
@@ -9508,8 +9503,8 @@ static int test_edit_quick_actions(void)
  * DRUM, SLICE): not browsed, not picked, but every stored number still loads its sound */
 static int test_hidden_presets(void)
 {
-    static const char *const KEEP[] = {"CRYPT PAD", "MONKS", "HURDY GURDY", "FRENCH HORN", "SOFT PAD", "FULL ORGAN",
-                                       "CLOUD PAD", "LUTE", "CAVE WIND", "PAD", "BELL"};
+    static const char *const KEEP[] = {"CRYPT PAD", "MONKS", "HURDY GURDY", "FRENCH HORN", "VELVET GRAVE", "FULL ORGAN",
+                                       "FOG VEIL", "LUTE", "CAVE WIND", "PAD", "BELL"};
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, shown = 0;
     ui_power_on();
@@ -9519,40 +9514,40 @@ static int test_hidden_presets(void)
             ;
         if (k == en->npresets) { printf("  no %s preset %s\n", en->name, GB_HIDDEN[i].name); ok = 0; }
     }
-    bad += check("hidden presets: 54 names (PIANO covers SAMPLE's two), each one a real preset",
-                 ok && NELEM(GB_HIDDEN) == 54u);
+    bad += check("hidden presets: 46 names (PIANO covers SAMPLE's two), each one a real preset",
+                 ok && NELEM(GB_HIDDEN) == 46u);
     preset_all_pos(&total);
-    ok = total == 61u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE) */
+    ok = total == 92u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS) */
     for (i = 0; i < total; i++) {
         e = preset_all_at(i, &k);
         ok &= e < NENGINES && !preset_hidden(ENGINES[e], k);
         for (uint32_t j = 0; j < NELEM(KEEP); j++)
             shown += str_eq(ENGINES[e]->presets[k].name, KEEP[j]);
     }
-    bad += check("hidden presets: the PRESETS list holds the 61 kept, none hidden", ok && shown >= NELEM(KEEP));
-    ok = NENG_SHOWN == 13u + FELUCCA_FM4 && eng_ok(ENGI_SLICE);
+    bad += check("hidden presets: the PRESETS list holds the 92 kept, none hidden", ok && shown >= NELEM(KEEP));
+    ok = NENG_SHOWN == 15u + FELUCCA_FM4 && !eng_ok(ENGI_SLICE) && !eng_ok(ENGI_DRUM);
     for (i = 0, k = 0; i < NENG_SHOWN; i++) {
-        ok &= eng_vis(i) != ENGI_SLICE;
+        ok &= eng_vis(i) != ENGI_SLICE && eng_vis(i) != ENGI_DRUM;
         k |= eng_vis(i) == ENGI_SAMPLE;
     }
-    bad += check("hidden engines: SLICE not offered, still playable; SAMPLE (1.1) and DRUM (1.2) offered again (13 engines)", ok && k);
+    bad += check("hidden engines: SLICE and DRUM not offered; SAMPLE is (15 engines; LUNG, BONE and GLASS among them)", ok && k);
     select_engine(ENGI_SAMPLE);
     bad += check("1.1: picking SAMPLE loads BOWED PSALT (its first kept preset), SET 8",
                  str_eq(ENGINES[ENGI_SAMPLE]->presets[TSEL->preset].name, "BOWED PSALT") && TSEL->p[P_E0] == 8);
     {
         const param_desc_t *sd = &ENGINES[ENGI_SAMPLE]->edit[0];
-        int32_t v = 8, seen[8], n;
-        for (n = 0; n < 8; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
-        bad += check("1.1: the SET knob from PSALTERY: RENORGAN RECORDER FOLKHARP SCALEPIANO MUSICBOX USR1 USR2 USR3",
-                     seen[0] == 9 && seen[1] == 10 && seen[2] == 11 && seen[3] == 12 && seen[4] == 13 && seen[5] == 5 && seen[6] == 6 && seen[7] == 7);
+        int32_t v = 8, seen[15], n;
+        for (n = 0; n < 15; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
+        bad += check("1.1: the SET knob from PSALTERY: RENORGAN RECORDER FOLKHARP SCALEPIANO MUSICBOX, her voice and the horns, USR1 USR2 USR3",
+                     seen[0] == 9 && seen[1] == 10 && seen[2] == 11 && seen[3] == 12 && seen[4] == 13 && seen[5] == 14 && seen[11] == 20 && seen[12] == 5 && seen[13] == 6 && seen[14] == 7);
         for (k = 0; k < ENGINES[ENGI_GURDY]->npresets && !str_eq(ENGINES[ENGI_GURDY]->presets[k].name, "BAGPIPE"); k++)
             ;
         bad += check("1.1: GURDY has BAGPIPE, browsable", k < ENGINES[ENGI_GURDY]->npresets && !preset_hidden(ENGINES[ENGI_GURDY], k));
         {   /* review: an old GRAIN sound on SRC 1 or 4 (aliases, at the order's end): a turn either way leaves it */
             const param_desc_t *gd = &ENGINES[8]->edit[0];
-            bad += check("1.1: GRAIN SRC on an alias (1, 4): turning right or left moves to a real set",
-                         param_turn(gd, 1, 1) == 3 && param_turn(gd, 4, 1) == 3 && param_turn(gd, 1, -1) == 3 &&
-                         param_turn(gd, 4, -1) == 3);
+            bad += check("1.1: GRAIN SRC on an alias (1 .. 4): turning right or left moves to a real set",
+                         param_turn(gd, 1, 1) == 0 && param_turn(gd, 4, 1) == 0 && param_turn(gd, 1, -1) == 0 &&
+                         param_turn(gd, 4, -1) == 0 && param_turn(gd, 3, 1) == 0 && param_turn(gd, 3, -1) == 0 && param_turn(gd, 2, 1) == 0);
         }
         {   /* 1.2: LOW DRONE (VOICE) and SHAWM (TRIO), browsable */
             uint32_t a2, b2;
@@ -9563,31 +9558,17 @@ static int test_hidden_presets(void)
             bad += check("1.2: VOICE has LOW DRONE, TRIO has SHAWM, both browsable", a2 < ENGINES[5]->npresets &&
                          b2 < ENGINES[6]->npresets && !preset_hidden(ENGINES[5], a2) && !preset_hidden(ENGINES[6], b2));
         }
-        {   /* 1.2: the CRYPT drum kit: DRUM offered again with CRYPT KIT and TOMB DRUMS, on TOMBBEAT (pattern 22) */
-            uint32_t c2, t2, e2, sh = 0;
-            for (c2 = 0; c2 < ENGINES[ENGI_DRUM]->npresets && !str_eq(ENGINES[ENGI_DRUM]->presets[c2].name, "CRYPT KIT"); c2++)
-                ;
-            for (t2 = 0; t2 < ENGINES[ENGI_DRUM]->npresets && !str_eq(ENGINES[ENGI_DRUM]->presets[t2].name, "TOMB DRUMS"); t2++)
-                ;
-            for (e2 = 0; e2 < NENG_SHOWN; e2++)
-                sh |= eng_vis(e2) == ENGI_DRUM;
-            bad += check("1.2: DRUM offered with CRYPT KIT and TOMB DRUMS (KIT CRYPT), suggesting TOMBBEAT (22)", sh &&
-                         c2 < ENGINES[ENGI_DRUM]->npresets && t2 < ENGINES[ENGI_DRUM]->npresets &&
-                         !preset_hidden(ENGINES[ENGI_DRUM], c2) && !preset_hidden(ENGINES[ENGI_DRUM], t2) &&
-                         ENGINES[ENGI_DRUM]->presets[c2].e[0] == DK_CRYPT && ENGINES[ENGI_DRUM]->presets[c2].pat == 22u &&
-                         NPATTERNS == 22u && str_eq(PATTERNS[21].name, "TOMBBEAT"));
-        }
         bad += check("1.2: patterns 18..21 MARCH LAMENT ARPEGGIO ANTIPHON, after 1.0's (none renumbered)", NPATTERNS >= 21u &&
                      str_eq(PATTERNS[13].name, "DIRGE") && str_eq(PATTERNS[16].name, "PEDAL") && str_eq(PATTERNS[17].name, "MARCH") &&
                      str_eq(PATTERNS[18].name, "LAMENT") && str_eq(PATTERNS[19].name, "ARPEGGIO") && str_eq(PATTERNS[20].name, "ANTIPHON"));
-        bad += check("1.1: the SET knob never stops on an alias (1, 4)", param_turn(sd, 3, 1) == 3 && param_turn(sd, 3, 2) == 3 &&
-                     param_turn(sd, 0, 1) == 2 && param_turn(sd, 2, -1) == 0);
+        bad += check("1.1: the SET knob never stops on an alias (1 .. 4)", param_turn(sd, 0, 1) == 0 && param_turn(sd, 0, 2) == 0 &&
+                     param_turn(sd, 7, 1) == 0 && param_turn(sd, 0, -1) == 7);
     }
     select_engine(0);
-    ok = TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "SOFT PAD");
+    ok = TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "VELVET GRAVE");
     select_engine(ENGI_FM6);
     ok &= str_eq(ENGINES[ENGI_FM6]->presets[TSEL->preset].name, "BELL");
-    bad += check("hidden presets: picking an engine loads its first kept preset (ANALOG SOFT PAD, FM6 BELL)", ok);
+    bad += check("hidden presets: picking an engine loads its first kept preset (ANALOG VELVET GRAVE, FM6 BELL)", ok);
     set_engine(0);
     apply_preset(0);                                        /* (a stored ANALOG 0: an old project, a user preset) */
     bad += check("hidden presets: a stored hidden preset still loads its sound (ANALOG 0 SAW LEAD)",
@@ -9597,19 +9578,19 @@ static int test_hidden_presets(void)
     ok = TSEL->preset == 3u;                                /* PWM STR */
     apply_preset(4);
     turn(EN_PRESET, 1);
-    ok &= TSEL->preset == 7u;                               /* SUB BASS */
+    ok &= TSEL->preset == 6u;                               /* SLOW POISON */
     set_engine_of(TSEL, ENGI_SLICE);                        /* (an old project's SLICE track: still not offered) */
     turn(EN_PRESET, 1);
-    ok &= TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "SOFT PAD");
+    ok &= TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "VELVET GRAVE");
     bad += check("hidden presets: from a retired sound or engine, browsing steps to the kept one beside it", ok);
-    set_engine_of(TSEL, 0);                                 /* SOFT PAD */
+    set_engine_of(TSEL, 0);                                 /* VELVET GRAVE */
     eng_list_step(1);
     ok = TSEL->preset == 3u;                                /* EDIT KNOB 2: PWM STR, the next kept */
     eng_list_step(-1);
     ok &= TSEL->preset == 1u;
     apply_preset(4);                                        /* ACID (retired) */
     eng_list_step(1);
-    ok &= TSEL->preset == 7u;                               /* SUB BASS */
+    ok &= TSEL->preset == 6u;                               /* SLOW POISON */
     for (i = 0; i < 40u; i++) {                             /* round the engine: never a retired one */
         eng_list_step(1);
         ok &= !preset_hidden(ENGINES[0], TSEL->preset);
@@ -9639,17 +9620,19 @@ static int test_sample_values(void)
 static int test_scenes(void)
 {
     static const char *const WANT[GB_NSCENE][NTRK] = {
-        {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
-        {"LOW DRONE", "CRYPT CHOIR", "CAVE WIND", "TOMB DRUMS"},
-        {"DANCE GURDY", "DUNGEON HARP", "LUTE", "CRYPT KIT"},
+        {"PORCELAIN", "BLACK VESPER", "PARLOR", "LONELY BONE"},   /* (GRAVEDRIFT 4) */
+        {"LOW DRONE", "CRYPT CHOIR", "CAVE WIND", "BONE BREATH"},
+        {"DANCE GURDY", "DUNGEON HARP", "LUTE", "CARNIVAL"},
         {"CATHEDRAL", "MONKS", "TENOR RECORD", "VIELLE"},
+        {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
         {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
     };
     static const char *const PAT[GB_NSCENE][NTRK] = {
-        {"BALLAD", "DIRGE", "CHANT", "PEDAL"}, {"PEDAL", "DIRGE", "PEDAL", "TOMBBEAT"},
-        {"BALLAD", "ARPEGGIO", "MARCH", "TOMBBEAT"}, {"DIRGE", "CHANT", "LAMENT", "ANTIPHON"}, {0, 0, 0, 0},
+        {0, 0, 0, 0}, {"PEDAL", "DIRGE", "PEDAL", 0},
+        {"BALLAD", "ARPEGGIO", "MARCH", 0}, {"DIRGE", "CHANT", "LAMENT", "ANTIPHON"}, {0, 0, 0, 0},
+        {"BALLAD", "DIRGE", "CHANT", "PEDAL"},
     };
-    static const int16_t BPM[GB_NSCENE] = {72, 60, 96, 66, 72};
+    static const int16_t BPM[GB_NSCENE] = {72, 60, 96, 66, 72, 72};
     int bad = 0, ok = 1;
     uint32_t s, i, k, row = MI_SCENE;
     for (s = 0; s < GB_NSCENE; s++) {
@@ -9667,20 +9650,20 @@ static int test_scenes(void)
                     ok &= !t->step[k].n && !t->step[k].hit;
         }
     }
-    bad += check("1.3 SCENE: DUNGEON CRYPT TAVERN CHAPEL BLANK load their sounds, patterns (BLANK: none), tempo, HALL", ok);
+    bad += check("1.3 SCENE: DRIFT CRYPT TAVERN CHAPEL BLANK DUNGEON load their sounds, patterns (BLANK: none), tempo, HALL", ok);
     ui_power_on();
     ok = MI_TAB[row] == MTAB_SYSTEM && MI_TAB[row + 1u] == MTAB_SYSTEM && row + 1u == MI_SLEEP &&   /* (2.4: SLEEP after it) */
          menu_n(row) == GB_NSCENE && str_eq(MI_NAME[row], "SCENE") && menu_get(row) == 0 &&
-         str_eq(menu_vname(row, 0), "DUNGEON") && str_eq(menu_vname(row, 4), "BLANK");
+         str_eq(menu_vname(row, 0), "DRIFT") && str_eq(menu_vname(row, 4), "BLANK") && str_eq(menu_vname(row, 5), "DUNGEON");
     menu_put(row, 2);
     ok &= menu_get(row) == 2 && ui_scene == 2 && menu_step(row, 1) == 3 && menu_step(row, -1) == 1;
-    menu_put(row, 4);
-    ok &= menu_step(row, 1) == 4;                              /* (stops at the end) */
+    menu_put(row, 5);
+    ok &= menu_step(row, 1) == 5;                              /* (stops at the end) */
     ui_scene = 200;                                            /* a value from a later version: DUNGEON */
     ok &= menu_get(row) == 0;
     gb_scene_load(ui_scene);
-    ok &= !strcmp(ENGINES[trk[0].engine]->presets[trk[0].preset].name, "HURDY GURDY") && song.g[G_BPM] == 72;
-    bad += check("1.3 SCENE: MENU > SYSTEM row (5 names, stops at the ends); a later version's value plays DUNGEON", ok);
+    ok &= !strcmp(ENGINES[trk[0].engine]->presets[trk[0].preset].name, "PORCELAIN") && song.g[G_BPM] == 72;
+    bad += check("1.3 SCENE: MENU > SYSTEM row (6 names, stops at the ends); a later version's value plays DRIFT", ok);
     {   /* the row redraws at once when its value changes (ui_menu.c: the menu signature holds ui_scene) */
         static uint16_t before[240 * 240];
         ui_power_on();

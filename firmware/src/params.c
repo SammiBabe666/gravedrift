@@ -53,7 +53,7 @@ static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN",
                                      "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "DEPTH"};
 static const char *const N_ENGNAME[] = {"ANALOG", FELUCCA_FM4 ? "DIGITAL" : "-", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS",
                                              "DRUM", "NOISE", "FM6",
-                                             FELUCCA_SLICE ? "SLICE" : "-", "GURDY",
+                                             FELUCCA_SLICE ? "SLICE" : "-", "GURDY", "LUNG", "BONE", "GLASS",
 };
 
 #define PD(l, f, mn, mx, df) {l, f, mn, mx, df, 0, 0}
@@ -189,7 +189,7 @@ static const param_desc_t GP[G_COUNT] = {
     [G_KTRK] = PE("TRK", N_KTRK, 3),               /* (T4: every scene's drone or drums) */
     [G_KSPLIT] = PE("SPLT", N_KSPLIT, 4),          /* (C4: F3..B3 below, seven keys) */
     [G_KOCT] = PE("OCT", N_KOCT, 2),               /* (0) */
-    [G_DREAM] = PE("EVOL", N_ONOFF, 0),            /* GHOULBOX 2.3: HOME > DREAM (dream.c) */
+    [G_BLOOM] = PD("BLOOM", F_PCT, 0, 127, 0),     /* GRAVEDRIFT 4: the breathing room (bloom.c); it was DREAM's EVOL */
     [G_DDENS] = PD("DENS", F_INT, 1, 8, 4),
     [G_DDRFT] = PD("DRFT", F_INT, 1, 8, 6),        /* (a change every 3 passes: ~80 s at 72 BPM) */
     [G_DMOOD] = PE("MOOD", N_DMOOD, 0),
@@ -221,7 +221,7 @@ static int32_t enum_orig(const param_desc_t *d, int32_t v)
 {
     if (d->names == N_DRUM_KIT)
         return v >= 0 && v < DK_COUNT ? (int32_t)DK_PLAYS[v] : v;
-    return d->names == SMP_ALL_NAMES && v >= 0 && v < (int32_t)SMP_USR_V0 ? SMP_SET_ORIG[v] : v;   /* (the aliases: 0..4) */
+    return d->names == SMP_ALL_NAMES && v >= 0 && v < (int32_t)SMP_USR_V0 ? SMP_SET_ORIG[v] + (SMP_SET_ORIG[v] < SMP_USR_V0 ? 0 : SMP_USER_SLOTS) : v;   /* (the aliases: 0..4) */
 }
 
 /* a stored value as the parameter takes it (projects, user presets, motion): inside d's range, and a retired
@@ -413,7 +413,7 @@ enum { FAM_HOME, FAM_ENV, FAM_LFO, FAM_FX, FAM_SCL, FAM_EDIT, FAM_GLO, FAM_SAVE,
 enum { SC_TRACK, SC_GLOBAL, SC_ENGINE, SC_STEP, SC_TRK };   /* SC_TRK: the TRACKS page (ui_input.c tracks_edit) */
 enum { GR_NONE, GR_ADSR, GR_LFO, GR_STEPS, GR_ARP, GR_SCALE, GR_FX, GR_ROLL, GR_BROWSE, GR_SLOTS, GR_USER, GR_TRK,
        GR_SLCR, GR_MOD, GR_PATS, GR_SONG, GR_TOOLS, GR_CHORD, GR_SLICES, GR_EVENTS,
-       GR_FMOP, GR_FMOP2, GR_FMENV, GR_SCENES, GR_BANKS };   /* (GR_SCENES: GHOULBOX 2.4's HOME > SCENES) */   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
+       GR_FMOP, GR_FMOP2, GR_FMENV, GR_SCENES, GR_BANKS, GR_HAUNT, GR_ANSWER };   /* (GR_SCENES: GHOULBOX 2.4's HOME > SCENES) */   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
 
 typedef struct {
     const char *title;
@@ -431,7 +431,7 @@ static const page_t PAGES[] = {
     {"FX", FAM_FX, SC_TRACK, GR_FX, {P_DIST, P_CHOR, P_DLY, P_REV}},
     {"SLICER", FAM_FX, SC_TRACK, GR_SLCR, {P_SLCR, P_SLPAT, P_SLRATE, P_SLDEPTH}},
     {"DLY", FAM_FX, SC_GLOBAL, GR_NONE, {G_DTIME, G_DFDBK, G_DCOLOR, G_DMIX}},
-    {"REVERB", FAM_FX, SC_GLOBAL, GR_NONE, {G_RTYPE, G_RSIZE, G_RDAMP, 0xFF}},   /* TYPE: ROOM / SPRING / HALL */
+    {"REVERB", FAM_FX, SC_GLOBAL, GR_NONE, {G_RTYPE, G_RSIZE, G_RDAMP, G_BLOOM}},   /* TYPE: ROOM / SPRING / HALL; BLOOM: bloom.c */
     {"CHORUS", FAM_FX, SC_GLOBAL, GR_NONE, {G_CRATE, G_CDEPTH, 0xFF, 0xFF}},
     {"TAPE", FAM_FX, SC_GLOBAL, GR_NONE, {G_TAPE, G_CRSH, G_AMB, G_CRKL}},          /* GHOULBOX (tape.c, ambience.c) */
     {"SCL", FAM_SCL, SC_TRACK, GR_SCALE, {P_ROOT, P_SCALE, P_QUANT, P_TRANS}},
@@ -472,10 +472,12 @@ static const page_t PAGES[] = {
     {"MIXER", FAM_TRK, SC_TRK, GR_TRK, {0, 1, 2, 3}},
     {"CLOCK", FAM_TRK, SC_GLOBAL, GR_NONE, {G_BPM, G_SWING, G_CLOCK, 0xFF}},
     {"KEYS", FAM_TRK, SC_GLOBAL, GR_NONE, {G_KMODE, G_KTRK, G_KSPLIT, G_KOCT}},   /* GHOULBOX 2.1: CLOCK tapped again */
-    {"DREAM", FAM_TRK, SC_GLOBAL, GR_NONE, {G_DREAM, G_DDENS, G_DDRFT, G_DMOOD}},   /* GHOULBOX 2.3: KEYS tapped again;
-                                                                                    * a key composes (dream.c) */
-    {"SCENES", FAM_TRK, SC_GLOBAL, GR_SCENES, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GHOULBOX 2.4: DREAM tapped again; a key
+    {"ANSWER", FAM_TRK, SC_GLOBAL, GR_ANSWER, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 3.3 (DREAM's place): KEYS tapped again;
+                                                                           * a key answers a phrase (answer_ui.c) */
+    {"SCENES", FAM_TRK, SC_GLOBAL, GR_SCENES, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GHOULBOX 2.4: ANSWER tapped again; a key
                                                                            * switches the scene live (scenes.c) */
+    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: SCENES tapped again
+                                                                           * (haunt.c) */
 #if GB_BANKS
     {"BANKS", FAM_SEQ, SC_GLOBAL, GR_BANKS, {0xFF, 0xFF, 0xFF, 0xFF}},     /* PATTERN BANKS: AUTOMATION tapped again; a
                                                                            * key switches the pattern (bank_ui.c) */

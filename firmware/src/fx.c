@@ -363,9 +363,9 @@ static int32_t hall_decay(int32_t size)
 
 static __attribute__((noinline)) void rev_hall(const int32_t *rev_in, int32_t *out, uint32_t n)
 {
-    uint32_t i, s = (uint32_t)song.g[G_RSIZE], p = fx.hl_p;
+    uint32_t i, s = bloom.rsize, p = fx.hl_p;
     uint32_t pd = 1u + ((s * (HL_D[H_PRE] - 1u)) >> 7);   /* pre-delay: 0 .. 63 ms */
-    int32_t g = hall_decay((int32_t)s), kd = 32767 - song.g[G_RDAMP] * 220;   /* damping: open .. ~1 kHz */
+    int32_t g = hall_decay((int32_t)s), kd = 32767 - bloom.rdamp * 220;   /* damping: open .. ~1 kHz */
     int32_t m = (osc_sine(fx.hl_ph) * HL_EXC) >> 7, m2 = (osc_sine(fx.hl_ph + 0x40000000u) * HL_EXC) >> 7;
     int32_t dl = (int32_t)(HL_AL << 8) + m, dr = (int32_t)(HL_AR << 8) + m2, lpl = fx.hl_lpl, lpr = fx.hl_lpr;
     fx.hl_ph += LFO_INC[20];                            /* ~0.5 Hz, stepped per block */
@@ -464,7 +464,7 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
         y += mulq15(x << 1, dmix);
         wet[i] = y;
     }
-    rt = song.g[G_RTYPE] >= 0 && song.g[G_RTYPE] <= 2 ? song.g[G_RTYPE] : 0;
+    rt = bloom.rtype;
     if (rt != fx.rtype) {                               /* the model changed: the old one's block fades out, */
         int32_t *t = part_buf, g = 65536, d = 65536 / (int32_t)n;   /* its buffers are cleared, the new */
         for (i = 0; i < n; i++)                                     /* one starts from silence */
@@ -478,6 +478,14 @@ static void fx_buses(const int32_t *cho_in, const int32_t *dly_in, const int32_t
         fx.rtype = (uint8_t)rt;
         return;
     }
+    if (bloom.b) {                                      /* BLOOM: the room alone, through its compressor */
+        for (i = 0; i < n; i++)
+            part_buf[i] = 0;
+        rev_run((uint32_t)rt, rev_in, part_buf, n);
+        bloom_block(part_buf, wet, n);
+        return;
+    }
+    bloom.g = 4096;
     rev_run((uint32_t)rt, rev_in, wet, n);
 }
 
@@ -630,6 +638,7 @@ static void mix_block(int32_t *out, uint32_t n)
     amb_block(mix_l, mix_r, send_r, n);                 /* GHOULBOX: the ambience, with the tracks (no track's) */
     if (perf)
         perf_pre(mix_l, mix_r, send_d, send_r, n);
+    bloom_begin();
     fx_buses(send_c, send_d, send_r, wet, n);
     if (scope_mix)
         scope_take_mix(n);

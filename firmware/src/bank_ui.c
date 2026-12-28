@@ -37,10 +37,13 @@ static uint32_t bank_sig(void)
 /* the live sequences are something else now (a project, a scene, DREAM): no pattern's, not saved in one */
 static void bank_forget(void)
 {
+    haunt_forget();                                /* GRAVEDRIFT 3.2: other music, no ghosts of the old */
     pb.armed = PB_IDLE;
     pb.cur = pb.next = PB_NONE;
     bk_sig = 0;
 }
+/* the start-up piece plays: that is pattern A01, while nothing is saved there (bank_store.c gives it: bank_stored) */
+static int bank_stored(uint32_t id);
 static void bank_name(char *b, uint32_t id)            /* "A01" */
 {
     b[0] = (char)('A' + id / PB_PATS);
@@ -188,7 +191,7 @@ static void bank_put(uint32_t id, int erase)
     }
     if (!erase)
         pb_capture(&chain.source[0]);
-    rc = bank_write(id, erase ? 0 : &chain.source[0]);
+    rc = erase && !bank_stored(id) ? 0u : bank_write(id, erase ? 0 : &chain.source[0]);   /* (A01 as it came: nothing there) */
     if (rc) {
         ui_message(rc == 2u ? "PATTERN TOO FULL" : "SAVE ERROR");
         return;
@@ -203,7 +206,7 @@ static void bank_put(uint32_t id, int erase)
         bk_sig = bank_sig();
         bk_edited = 0;
     }
-    bank_say(id, erase ? " ERASED" : " SAVED");
+    bank_say(id, erase ? id ? " ERASED" : " AS IT CAME" : " SAVED");
     ui.force = 1;
 }
 static void bank_act(uint32_t c)                      /* OCT+: column 2 ERASE, 3 SAVE */
@@ -234,7 +237,7 @@ static void bank_tick(void)
         bk_sig = bk_from_keep ? 0u : bank_sig();      /* (unsaved work is unsaved again) */
         bk_edited = !bk_sig;
         bk_from_keep = 0;
-        dream_forget();
+        seq_heard_forget();
         undo.trk = 0;                                 /* (the undo copy is another pattern's) */
         if (pb.cur < PB_N) {
             uint32_t i;

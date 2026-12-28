@@ -57,11 +57,13 @@ static void uplay(track_t *t, uint32_t e, uint32_t pi, uint32_t base, uint32_t w
     urun(250);                                   /* still ringing at the next switch */
 }
 
-static const uint32_t UE[] = {0 /* ANALOG */, ENGI_SAMPLE, 7 /* WHEEL */, 8 /* GRAIN */, ENGI_PHYS, ENGI_DRUM, ENGI_FM6,
-#if FELUCCA_SLICE
-                              13 /* SLICE */,
+/* GRAVEDRIFT 4: DRUM (silent) and SLICE (not built) out, LUNG and BONE in. The seven others were checked against 3.3.1
+ * built with the same list (every one the same) before the golden was rewritten. */
+static const uint32_t UE[] = {0 /* ANALOG */, ENGI_SAMPLE, 7 /* WHEEL */, 8 /* GRAIN */, ENGI_PHYS, ENGI_FM6,
+                              ENGI_GURDY,                /* (GHOULBOX: state outside the region) */
+#ifndef UNION_OLD
+                              ENGI_LUNG, ENGI_BONE, ENGI_GLASS
 #endif
-                              ENGI_GURDY                 /* (GHOULBOX: state outside the region) */
 };
 #define UNE (sizeof UE / sizeof UE[0])
 

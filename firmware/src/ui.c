@@ -104,7 +104,7 @@ static void rp_put(uint32_t f, uint32_t v)
  * 0 in older ones = FLAT; 2, the retired PIXEL (1.0.1), reads as LINE; anything else unknown as FLAT (settings_persist.c). gfx.c draws from its copy, ux.style
  * (ui_draw.c style_apply) */
 #define ui_style (favorites.factory[15][29])
-#define ui_scene (favorites.factory[15][27])   /* 1.3: MENU > SYSTEM > SCENE (engines.c GB_SCENES; 0 = DUNGEON) */
+#define ui_scene (favorites.factory[15][27])   /* 1.3: MENU > SYSTEM > SCENE (engines.c GB_SCENES; 0 = DRIFT) */
 static void draw_gaps(uint32_t y, uint32_t h);        /* (ui_draw.c) */
 
 static uint8_t sync_reload;                  /* engine / preset / project / user preset loaded: editor RELOAD push */
@@ -191,9 +191,9 @@ static struct {
 } ui;
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
-       CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_DREAM,
-       CF_BANK_OVR, CF_BANK_ERASE };   /* CF_DREAM (2.3):
-                                   * DREAM over the four tracks' steps (confirm_trk: the key) */   /* ui.confirm: TOOLS' clears;
+       CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ANSWER,
+       CF_BANK_OVR, CF_BANK_ERASE };   /* CF_ANSWER (3.3):
+                                   * an answer over steps that are there (confirm_trk: the phrase's length) */   /* ui.confirm: TOOLS' clears;
                                    * SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE */
 
@@ -221,6 +221,8 @@ static const uint8_t SCR_DEC[8] = {0, 2, 1, 0, 3, 0, 0, 4};   /* .. and back (3:
 #define SCR_EAT_MS 300u
 static const uint8_t SCR_MIN[5] = {0, 5, 15, 30, 60};  /* NEVER, minutes */
 enum { SCR_ON, SCR_OFF, SCR_WAKE, SCR_SLPOUT, SCR_SHOW };
+static int lowway_frame(uint32_t idle);
+static void lowway_end(void);
 static struct {
     uint8_t st;                  /* SCR_*: SCR_WAKE asked, SCR_SLPOUT sent, SCR_SHOW the frame that redraws */
     uint8_t eat;                 /* the wake gesture: panel input swallowed (ui_input) */
@@ -249,6 +251,7 @@ static void scr_wake_now(void)                         /* main.c: the crash scre
         lcd_wake_now();
     scrn.st = SCR_ON;
     scrn.idle = fm1_ms;
+    lowway_end();
 }
 /* ui_input, every pass: 1 = the pass is swallowed (the screen dark or waking, or the wake gesture going on) */
 static int scr_input(uint32_t pressed, uint32_t notes)
@@ -285,7 +288,8 @@ static int scr_frame(void)
     switch (scrn.st) {
     case SCR_ON:
         if (!lim || (int32_t)(fm1_ms - scrn.idle) < (int32_t)lim)   /* (signed: robust to a wrap) */
-            return 1;
+            return !lowway_frame(fm1_ms - scrn.idle);   /* GRAVEDRIFT 3.2: the Low Way screen (lowway.c) */
+        lowway_end();
         lcd_power(0);
         scrn.st = SCR_OFF;
         scrn.t = fm1_ms;
@@ -325,6 +329,7 @@ static void scr_shown(void)                            /* after the frame: the r
 
 static const page_t *page_over;   /* a quick layer's own four knobs (ui_layer.c), while it edits or draws them */
 static const page_t *cur_page(void) { return page_over ? page_over : &PAGES[ui.page]; }
+#include "haunt_ui.c"                   /* GRAVEDRIFT 3.2: deleted notes leave ghosts; HOME > HAUNT */
 
 /* MENU > LARGE (#15, Discussion #80: what KNOB 1..4 do, in bigger type). Per page type:
  *   LK_TALL  HOME and the value pages (EDIT ENV LFO MOD FX SLICER SCL CHORD ARP VOICE, MIXER, CLOCK,
@@ -348,7 +353,7 @@ static uint32_t large_kind(void)
         return home_tracks() ? LK_LABEL : LK_TALL;      /* a list page; the rows' names in M: draw_home_tracks) */
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS ? LK_LABEL : LK_TALL;
+           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height */
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : CARD_H; }
@@ -483,8 +488,10 @@ static void page_entered(void)
     ui.hot_t = 0;                                /* clear the previous page's emphasis */
     ui.act = pg->graph == GR_USER || pg->graph == GR_BANKS ? 4u : 0u;     /* the save screen is ready for OCT+ */
     ui.force = 1;
-    if (!ui.home && pg->scope == SC_GLOBAL && pg->id[0] == G_DREAM)
-        ui_message("A KEY: DREAM IN IT");        /* GHOULBOX 2.3: DREAM's keys */
+    if (!ui.home && pg->graph == GR_ANSWER) {
+        ui.act = 4u;                             /* KEEP is ready for OCT+ */
+        ui_message("PRESS A KEY");
+    }
 }
 
 static int step_on(const step_t *st) { return st->time == ST_NOTE && (st->n || st->hit); }
@@ -510,11 +517,7 @@ static int grid_on(void) { return !ui.home && !ui.menu && !ui.confirm && cur_pag
 /* GLO > SONG (1.2): the white keys A B C D (A3 B3 C4 D4, white places 2..5: seq.c song_key) set the selected cell's slot;
  * they do not sound there, the other keys play as anywhere (seq.c keyboard_block: song.grid 3) */
 static int song_keys_on(void) { return !ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->graph == GR_SONG; }
-/* GHOULBOX 2.3: HOME > DREAM, its keys compose (dream.c dream_keys) */
-static int dream_keys_on(void)
-{
-    return !ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->scope == SC_GLOBAL && cur_page()->id[0] == G_DREAM;
-}
+static int answer_keys_on(void);                 /* (answer_ui.c) */
 
 /* black key place p (seq.c key_place) held, 0 = not */
 static int black_held(uint32_t p)
@@ -824,12 +827,11 @@ static void load_begin(track_t *t, uint32_t what)
     load_motion_hold(t, what);
 }
 
-static void dream_forget(void);                   /* (dream.c, below) */
 static void load_end(track_t *t)
 {
     if (--undo_depth)
         return;
-    dream_forget();                               /* GHOULBOX 2.3.1: DREAM's parts follow the sounds now there */
+    seq_heard_forget();                               /* (FREEZE: new steps) */
     if (load_mo & 1u) {                           /* a sound load: the motion on the common parameters stays */
         (void)motion_sound_loaded(t, load_from, t->eng_req);
         if ((load_mo & 2u) && motion_count(t))
@@ -935,6 +937,7 @@ static void undo_swap(void)
             }
     }
     if (undo.what & UNDO_PAT) {
+        haunt_same();                             /* (GRAVEDRIFT 3.2: what the undo takes leaves no ghost) */
         uint32_t ps = pat_sig[trk_index(t)];
         uint8_t pn = pat_last[trk_index(t)];
         pat_sig[trk_index(t)] = undo.pat;
@@ -1047,6 +1050,7 @@ static void pat_label(uint32_t n, char *tag, char *name)   /* tag: 4 bytes ("01"
 static void pat_load(track_t *t, uint32_t n)
 {
     load_begin(t, UNDO_PAT);
+    haunt_new(trk_index(t));                        /* (GRAVEDRIFT 3.2: a phrase loaded is no delete) */
     if (n < NPATTERNS)
         load_pat16(t, PATTERNS[n].note, PATTERNS[n].flags);
     else
@@ -1295,7 +1299,7 @@ static void gb_scene_apply(uint32_t s, int live)       /* live (GHOULBOX 2.4, HO
             load_pat16(t, PATTERNS[p[2] - 1u].note, PATTERNS[p[2] - 1u].flags);
         pat_sig[i] = steps_sig(t);            /* a default pattern, not the user's */
         pat_last[i] = p[2];
-        t->p[P_SDIV] = 1;                     /* 1/8, a slow scene */
+        t->p[P_SDIV] = 1;                       /* 1/8, a slow scene */
     }
     undo_depth--;
     song.g[G_BPM] = GB_SCENES[s].bpm;
@@ -1562,11 +1566,12 @@ static void track_select(uint32_t i)
 
 #include "ui_slice.c"                             /* EDIT > SLICES: SLICE's slices by hand (an action page too) */
 #include "ui_events.c"                            /* SEQ > AUTOMATION: locks, events, CHANCE, RATCH as a list (an action page) */
-#include "dream.c"                                 /* GHOULBOX 2.3: HOME > DREAM, generative ambient */
 #include "sleep.c"                                 /* GHOULBOX 2.4: MENU > SYSTEM > SLEEP */
+#include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
 #include "scenes.c"                                /* GHOULBOX 2.4: HOME > SCENES, a live scene switch */
 static void confirm_open(uint32_t kind, uint32_t trk);
 #include "bank_ui.c"                               /* PATTERN BANKS: SEQ > BANKS, program changes */
+#include "answer_ui.c"                             /* GRAVEDRIFT 3.3: HOME > ANSWER, variations of a phrase */
 
 /* ---------------------------------------------------- action pages --- */
 /* Pages whose purpose is an action (SAVE > USER, PHRASES, PROJECT, TOOLS, EDIT > SLICES, SEQ > AUTOMATION): the knobs pick,
@@ -1588,6 +1593,8 @@ static uint32_t act_cols(void)                   /* the columns that are actions
         return 2u;                               /* LOAD */
     if (pg->graph == GR_BANKS)
         return 12u;                              /* ERASE SAVE */
+    if (pg->graph == GR_ANSWER)
+        return 8u;                               /* KEEP */
     if (pg->graph == GR_USER)
         return 14u;                              /* LOAD ERASE SAVE */
     if (pg->graph == GR_SLICES)
@@ -1644,6 +1651,8 @@ static int act_ready(void)
         return song.playing || chain_busy() || chain_config.count;
     if (cur_page()->graph == GR_PATS)
         return pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s];
+    if (cur_page()->graph == GR_ANSWER)
+        return aw.have != 0u;
     if (cur_page()->graph == GR_BANKS)
         return !song.playing && (c == 3u || bank_used(bk_sel));
     if (cur_page()->graph == GR_USER)

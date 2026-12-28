@@ -35,7 +35,7 @@ static void gb_scene(void)
 static void shot(const char *dir, const char *name)
 {
     uint32_t k;
-    pal(UI_CRYPT_INDEX);                           /* (ui_power_on put the test's palette back) */
+    pal(UI_DRIFT_INDEX);                           /* (ui_power_on put the test's palette back) */
     ui.force = 1;
     for (k = 0; k < 8u; k++) { ui.hot_t = 0; ui.bpm_t = 0; ui_draw(); }
     write_ppm(dir, "CRYPT", name);
@@ -49,9 +49,9 @@ int main(int argc, char **argv)
     if (system(cmd))
         return 1;
     rep = fopen("/dev/null", "w");                 /* (ui_render's lint hooks report here) */
-    pal(UI_CRYPT_INDEX);
+    pal(UI_DRIFT_INDEX);
     lcd_fill(0, 0, 240, 240, T_BG);                /* the boot splash, as main.c fm1_main draws it */
-    draw_art_box(34, GB_SKULL_W, GB_SKULL_H, GB_SKULL, T_TEXT);
+    draw_art_box(34, GB_MOTH_W, GB_MOTH_H, GB_MOTH, T_TEXT);
     draw_art_box(100, GB_LOGO_W, GB_LOGO_H, GB_LOGO, T_THEME);
     draw_text_box(0, 166, 240, &AF_S, "DUNGEON SYNTH", T_MID, 1);
     write_ppm(dir, "CRYPT", "boot");

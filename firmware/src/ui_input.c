@@ -76,7 +76,7 @@ static int mom_turn(uint32_t k, int32_t s)
     } else {
         if (act_cols() || lock_held() || !(pg->scope == SC_TRACK || pg->scope == SC_ENGINE || pg->scope == SC_GLOBAL) ||
             pg->graph == GR_EVENTS || pg->graph == GR_SONG || pg->graph == GR_BROWSE || pg->graph == GR_USER ||
-            pg->graph == GR_PATS || pg->graph == GR_BANKS || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
+            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
             return 0;
         d = page_desc(pg, k, &vp);
     }
@@ -587,7 +587,7 @@ static void confirm_open(uint32_t kind, uint32_t trk)
 }
 
 /* MENU > CONTROL > STEP PREVIEW ON (1.2, Discussion #169): on SEQ > STEP (the roll and the DRUM grid) with the transport
- * stopped, a move of the cursor by a knob (KNOB 1, PRESETS) or the grid's page keys sounds the step it lands on once,
+ * stopped, a move of the cursor by a knob (KNOB 1; PRESETS on the grid) or the grid's page keys sounds the step it lands on once,
  * on the selected track (seq.c seq_audition). Not while playing, counting in or in a song; step recording moving on
  * after its keys (seq_entry) does not; a grid key on a step neither (it edits the step, a lane key plays the lane).
  * OFF (the default): the cursor moves silently, as before */
@@ -889,6 +889,14 @@ static void edit_param(uint32_t slot, int32_t steps)
         bank_knob(slot, steps);
         return;
     }
+    if (pg->graph == GR_ANSWER) {                         /* KNOB 1 the phrase's steps, 3 where a keep goes (4: OCT+) */
+        answer_knob(slot, steps);
+        return;
+    }
+    if (pg->graph == GR_HAUNT) {                          /* KNOB 1 HAUNT, 2 REST, 3 the Low Way screen */
+        haunt_knob(slot, steps);
+        return;
+    }
     if (pg->graph == GR_USER) {                           /* KNOB 1 the slot */
         if (slot == 0u)
             ui.uslot = (uint8_t)clamp((int32_t)ui.uslot + steps, 0, UP_SLOTS - 1);
@@ -956,6 +964,10 @@ static void act_do(void)
         return;
     }
 #endif
+    if (cur_page()->graph == GR_ANSWER) {
+        answer_keep();
+        return;
+    }
     if (cur_page()->graph == GR_BANKS) {
         bank_act(c);
         return;
@@ -1066,7 +1078,7 @@ static void step_toggle(const track_t *t, step_t *st, const uint8_t *ch, uint32_
  * keys moves on one step (wrapping inside LEN). With CHRD on a key writes what it sounds, as live recording does:
  * POLY its chord, MONO the chord's root. MENU > CONTROL > CHORD ENTRY ADD (1.2, #155): each key adds its notes to
  * the cursor step or takes them out (step_toggle), one after another with one hand, and letting go moves nothing: the
- * cursor moves by KNOB 1 (STEP) or PRESETS only, as it always could (EDIT still clears the step and moves on) */
+ * cursor moves by KNOB 1 (STEP) only, as it always could (EDIT still clears the step and moves on) */
 static void seq_entry(uint32_t pressed)
 {
     track_t *t = TSEL;
@@ -1118,9 +1130,60 @@ static void seq_entry(uint32_t pressed)
  *     PHRASES, PROJECT, SONG: as their KNOB 1 (the SEQ pages: a sound load there would drop the track's motion: never).
  *     1.2: with PATTERN, CHANCE and the old AUTOMATION gone, KNOB 1 is the cursor or the row on every SEQ page, so
  *     the PRESETS knob is no longer a second cursor where KNOB 1 was something else; TOOLS and SLICES: nothing
+ *     GRAVEDRIFT 3: STEP's roll (not the DRUM grid): the note's length (note_len_turn); KNOB 1 moves the cursor
  *   HOME, PRESETS and every other page (EDIT, ENV, LFO, FX, SCL, ARP, MIXER, CLOCK, ...): the selected track's
  *     sound, one list over every engine, then the used user presets (preset_step). A sound load keeps the steps
  *     (SAVE held undoes it). Up to 1.0.3 it did that on HOME and PRESETS only */
+/* GRAVEDRIFT 3: a click right: the note under the cursor (or a TIE of it, or the note that ends just before an empty step
+ * the cursor is on: the one just entered) one step longer, a TIE into the empty step after it; left: one shorter. Up to
+ * the next note or the pattern's end: nothing is ever written over */
+static void note_len_turn(int32_t s)
+{
+    track_t *t = TSEL;
+    uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), at = ui.cursor < len ? ui.cursor : len - 1u, end, after;
+    int32_t dir = s > 0 ? 1 : -1;
+    char b[12];
+    if (chain_busy()) {
+        ui_message("STOP TO EDIT");
+        return;
+    }
+    after = t->step[at].time == ST_REST || (t->step[at].time == ST_NOTE && !step_on(&t->step[at]));
+    if (after && at)
+        at--;
+    while (at && t->step[at].time == ST_TIE)
+        at--;
+    if (!step_on(&t->step[at])) {
+        ui_message("NO NOTE HERE");
+        return;
+    }
+    for (end = at + 1u; end < len && t->step[end].time == ST_TIE; end++)
+        ;
+    for (; s; s -= dir) {
+        if (dir > 0) {
+            if (end >= len || step_on(&t->step[end])) {
+                ui_message(end >= len ? "END OF PATTERN" : "NEXT NOTE");
+                break;
+            }
+            step_clear(&t->step[end]);
+            t->step[end++].time = ST_TIE;
+        } else {
+            if (end == at + 1u) {
+                s = 0;                                    /* (one step: as short as it goes) */
+                break;
+            }
+            step_clear(&t->step[--end]);
+        }
+    }
+    if (after)                                            /* (still just past it: the next key goes there) */
+        cursor_set((int32_t)(end < len ? end : len - 1u));
+    else if (ui.cursor >= end)                            /* (shortened past the cursor: it stays on the note) */
+        cursor_set((int32_t)end - 1);
+    if (s)
+        return;
+    fmt_int(b, (int32_t)(end - at));
+    ui_say("LENGTH ", b);
+}
+
 static void presets_turn(int32_t s)
 {
     const page_t *pg = cur_page();
@@ -1136,6 +1199,8 @@ static void presets_turn(int32_t s)
         ui.hot_t = 40;
     } else if (ui.home || g == GR_BROWSE) {
         preset_step(s);
+    } else if (g == GR_ROLL && !drum_track(TSEL)) {       /* STEP: the note's length */
+        note_len_turn(s);
     } else if (g == GR_ROLL || g == GR_USER || g == GR_SLOTS || g == GR_PATS || g == GR_SONG || g == GR_EVENTS) {
         edit_param(0, s);                                 /* KNOB 1's (STEP: STOP TO EDIT while a song plays) */
         ui.hot_col = 0;
@@ -1419,7 +1484,6 @@ static void ui_input(void)
 {
     midi_cc_apply();                                  /* GHOULBOX: MIDI CCs, in the main loop */
     crank_idle(fm1_in.frames);                        /* GHOULBOX: the crank slows and stops (every pass) */
-    dream_tick();                                     /* GHOULBOX 2.3: DREAM's EVOL (every pass) */
     uint32_t pressed = fm1_input_edges(0), notes = fm1_input_note_edges(), now = fm1_ticks(), id, b, k;
     uint32_t home, rec, save;
     uint32_t oct;
@@ -1444,6 +1508,8 @@ static void ui_input(void)
         int eaten = scr_input(pressed, notes);          /* MENU > SCREEN OFF: dark, or the wake gesture: swallowed */
         sleep_tick();                                   /* (GHOULBOX 2.4: SLEEP, the panel's idle time just updated) */
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
+        haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
+        answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
         scene_tick();                                   /* (GHOULBOX 2.4: a SCENES switch, once faded out) */
         if (eaten)
             return;                                     /* (before the buttons' timers: no tap or hold after it) */
@@ -1559,6 +1625,8 @@ static void ui_input(void)
         ui_message("STOP TO UNDO");
     else if (save == BT_HOLD && bank_keys_on())
         bank_back();                                     /* (on BANKS: the unsaved steps a switch replaced) */
+    else if (save == BT_HOLD && answer_back())
+        ;                                                /* (on ANSWER: the pattern the last one went to) */
     else if (save == BT_HOLD)                                /* SAVE held: undo the last sound load */
         undo_swap();
     else if (save == BT_TAP && !ui.confirm)             /* SAVE acts on release (a hold is the undo) */
@@ -1590,9 +1658,8 @@ static void ui_input(void)
                 }
             } else if (kind == CF_CLEAR_SONG) {
                 if (!chain_busy()) { chain_defaults(&chain_config); ui.song_row = 0; ui_message("SONG CLEARED"); }
-            } else if (kind == CF_DREAM) {               /* GHOULBOX 2.3 */
-                dream.asked = 1;
-                dream_go(ui.confirm_trk);
+            } else if (kind == CF_ANSWER) {              /* GRAVEDRIFT 3.3 */
+                answer_put();
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
                 bank_put(ui.confirm_trk, kind == CF_BANK_ERASE);
             } else if (kind == CF_INIT_SOUND) {
@@ -1687,8 +1754,8 @@ static void ui_input(void)
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */
     if (song.grid == 3u) {
         song_keys(notes);
-    } else if (song.grid == 4u) {                       /* GHOULBOX 2.3: DREAM, a key composes */
-        dream_keys(notes);
+    } else if (song.grid == 4u) {                       /* GRAVEDRIFT 3.3: ANSWER, a key answers */
+        answer_keys(notes);
     } else if (song.grid == 5u) {                       /* GHOULBOX 2.4: SCENES, a key switches */
         scene_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
@@ -1746,7 +1813,7 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
-            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

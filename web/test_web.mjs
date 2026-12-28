@@ -52,7 +52,7 @@ async function editorMock() {
   inp.onmidimessage = (e) => link.receive(e.data);
   const rq = async (r, o) => link.request(r, o);
   const info = E.parse[E.CMD.INFO](await rq(E.req.info()));
-  ok(info.nengines === 15 && info.engines[1] === "-" && info.engines[12] === "FM6" && info.engines[13] === "SLICE" && info.engines[14] === "GURDY"
+  ok(info.nengines === 18 && info.engines[15] === "LUNG" && info.engines[16] === "BONE" && info.engines[17] === "GLASS" && info.engines[1] === "-" && info.engines[12] === "FM6" && info.engines[13] === "-" && info.engines[14] === "GURDY"
  && info.engines[5] === "VOICE" && info.engines[6] === "TRIO" && info.engines[7] === "WHEEL" && info.engines[8] === "GRAIN" && info.engines[9] === "PHYS" && info.engines[10] === "DRUM" && info.engines[11] === "NOISE" && info.pcount === 113 && info.pe0 === 105 && info.engines[4] === "SAMPLE",
     "editor: INFO");
   let descs = 0;
@@ -131,7 +131,7 @@ async function editorMock() {
   const names = [];
   for (let e = 0; e < info.nengines; e++) names.push(E.parse[E.CMD.NAMES](await rq(E.req.names(e))).names);
   let prefs = await E.readDevicePreferences(rq, info, names);
-  ok(info.uiCaps === 9 && prefs.palettes.length === 10 && prefs.palettes[0] === "GREY" && prefs.palettes.includes("HI-CON") && prefs.palettes[8] === "NIGHT" && prefs.palettes[9] === "MONO",
+  ok(info.uiCaps === 9 && prefs.palettes.length === 8 && prefs.palettes[0] === "DRIFT" && prefs.palettes.includes("GLYPH") && prefs.palettes[6] === "PARCHMENT" && prefs.palettes[7] === "VOID",
      "editor: preference capabilities (palette, favorites) and palette names");
   const pal = E.parse[E.CMD.UI_SET](await rq(E.req.uiSet(0, 2)));
   ok(pal.rc === 0 && pal.palette === 2, "editor: display preference 0 (palette) round trip");
@@ -157,16 +157,16 @@ async function editorMock() {
   ok(!prefs.favorites[info.nengines][31] && !E.devicePresetRows(info, names, prefs).some((r) => r.user), "editor: erased slot disappears and loses star");
   {   /* the lists in the device's order (engines.c ENGINE_ORDER): FM6 second, DRUM last, "-" never; the numbers stay */
     const shown = E.engineOrder(info.engines).map((i) => info.engines[i]);
-    ok(shown.join() === "ANALOG,FM6,PHASE,LOFI,SAMPLE,VOICE,TRIO,WHEEL,GRAIN,PHYS,GURDY,NOISE,DRUM" &&
-       E.engineOrder(info.engines)[1] === 12 && E.engineOrder(info.engines)[10] === 14 && E.engineOrder(info.engines)[12] === 10,
-       "editor: engines listed FM6 second, DRUM last; SLICE not offered (indices kept)");
+    ok(shown.join() === "ANALOG,FM6,PHASE,LOFI,SAMPLE,VOICE,TRIO,WHEEL,GRAIN,PHYS,GURDY,LUNG,BONE,GLASS,NOISE" &&
+       E.engineOrder(info.engines)[1] === 12 && E.engineOrder(info.engines)[10] === 14 && E.engineOrder(info.engines)[14] === 11,
+       "editor: engines listed FM6 second, NOISE last; SLICE and DRUM not offered (indices kept)");
     ok(E.engineOrder(["ANALOG", "X", "-", "NOISE", "FM6"]).join() === "0,4,3,1", "editor: an unknown engine follows the known ones");
-    ok(E.engineOrder(["ANALOG", "DRUM", "SAMPLE", "SLICE"]).join() === "0,2,1", "editor: the engine GHOULBOX retired (SLICE) is not listed");
-    m.state.favorites[10][0] = m.state.favorites[12][0] = true;
+    ok(E.engineOrder(["ANALOG", "DRUM", "SAMPLE", "SLICE"]).join() === "0,2", "editor: the retired engines (SLICE, DRUM) are not listed");
+    m.state.favorites[11][0] = m.state.favorites[12][0] = true;
     await rq(E.req.uiSet(3, 0));
     prefs = await E.readDevicePreferences(rq, info, names, prefs);
     const rows = E.devicePresetRows(info, names, prefs).filter((r) => !r.user), eng = [...new Set(rows.map((r) => r.engine))];
-    ok(eng[0] === 0 && eng[1] === 12 && eng[eng.length - 1] === 10 && !rows.some((r) => (E.PRESET_HIDDEN[info.engines[r.engine]] || []).includes(r.name)),
+    ok(eng[0] === 0 && eng[1] === 12 && eng[eng.length - 1] === 11 && !rows.some((r) => (E.PRESET_HIDDEN[info.engines[r.engine]] || []).includes(r.name)),
        "editor: device presets in the device's engine order, the retired ones left out");
   }
   const none = await E.readDevicePreferences(() => { throw new Error("unexpected request"); }, { uiCaps: 0 }, []);
@@ -280,9 +280,9 @@ async function editorMock() {
        d27.label === "AMB" && d28.label === "CRKL" && d27.def === 0 && d28.def === 40 && info.gcount === 37 &&
        d29.label === "MODE" && eq(d29.names, ["OFF", "LAYER", "SPLIT"]) && d29.def === 0 && d30.label === "TRK" && d30.def === 3 &&
        d31.label === "SPLT" && d31.names.length === 24 && d31.names[d31.def] === "C4" && d32.label === "OCT" && d32.names[d32.def] === "0" &&
-       d33.label === "EVOL" && d33.def === 0 && d34.label === "DENS" && d34.min === 1 && d34.max === 8 && d34.def === 4 &&
+       d33.label === "BLOOM" && d33.def === 0 && d33.max === 127 && d34.label === "DENS" && d34.min === 1 && d34.max === 8 && d34.def === 4 &&
        d35.label === "DRFT" && d35.def === 6 && d36.label === "MOOD" && eq(d36.names, ["MIN", "DOR", "PHRY", "HARM", "MAJ", "MIX"]),
-      "editor: REVERB TYPE (24); TAPE / CRSH (25, 26); GHOULBOX's AMB / CRKL (27, 28), 2.1's KEYS (29..32), 2.3's DREAM (33..36)");
+      "editor: REVERB TYPE (24); TAPE / CRSH (25, 26); GHOULBOX's AMB / CRKL (27, 28), 2.1's KEYS (29..32), GRAVEDRIFT 4's BLOOM (33)");
   }
   const st = E.parse[E.CMD.STEP_SET](await rq(E.req.stepSet(5, { n: 2, notes: [60, 64], time: 0, flags: 1, vel: 100 })));
   ok(st.n === 2 && st.notes[1] === 64 && st.vel === 100, "editor: STEP_SET");
@@ -313,12 +313,12 @@ async function editorSamplePresets() {
   const names = E.parse[C.NAMES](await rq(E.req.names(4)));
   await rq(E.req.preset(4, 0));
   const set = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
-  ok(eq(names.names, ["PIANO", "PIANO", "FLUTE", "SAX", "PIANO", "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "SCALE PIANO", "MUSIC BOX"])
-    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "FLUTE", "SAX"]) && set.names[4] === "PIANO"
-    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX"]),
-    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them");
-  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 2 && E.aliasOf(set.names, 5) === 5 &&
-     E.aliasOf(set.names, 4) === 0, "SAMPLE: an entry named like an earlier one is an alias of it");
+  ok(eq(names.names, ["PIANO", "PIANO", "TENOR RECORD", "TENOR RECORD", "PIANO", "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "SCALE PIANO", "MUSIC BOX", "COLD PARLOR", "NOLA AHH", "NOLA OHH", "NOLA MMM", "NOLA BREATH", "OLD HORN", "HUNTING HORN", "BATTLE HORN", "GHOST AHH", "GHOST OHH", "GHOST MMM"])
+    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "RECORDER", "RECORDER"]) && set.names[4] === "PIANO"
+    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX", "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"]),
+    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them; FLUTE and SAX the recorder's");
+  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 7 && E.aliasOf(set.names, 5) === 5 &&
+     E.aliasOf(set.names, 4) === 0 && E.aliasOf(set.names, 3) === 10 && E.aliasOf(names.names, 3) === 7, "SAMPLE: an entry named like an earlier one is an alias of it");
   const alias = E.parse[C.PRESET](await rq(E.req.preset(4, 1)));
   const setAlias = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 1)));
   const setPerc = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 4)));
@@ -375,8 +375,8 @@ function mockTables() {
     const m0 = E.makeMockDevice({ auto: false }), ph = m0.tables.ENG[9], dr = m0.tables.ENG[10];
     m0.stop();
     ok(ph.name === "PHYS" && ph.edit[0].names.join() === "MODAL,STRNG,MEMB,SYMP" && ph.edit[0].max === 3 &&
-       ph.presets.length === 13 && !ph.presets.some((p) => p.name === "RAIN" || p.name === "DRUM KIT"),
-       "editor: PHYS models MODAL STRNG MEMB SYMP (no DUST, no DRUM), 13 presets (4 GHOULBOX)");
+       ph.presets.length === 14 && !ph.presets.some((p) => p.name === "RAIN" || p.name === "DRUM KIT"),
+       "editor: PHYS models MODAL STRNG MEMB SYMP (no DUST, no DRUM), 14 presets (4 GHOULBOX, 1 Nola Drift)");
     ok(dr.name === "DRUM" && dr.edit.map((d) => d.label).join() === "KIT,TUNE,TONE,DECY,SNAP,ACC,KICK,DRV" &&
        dr.presets.length === 3 && dr.presets[0].pat === 12 && dr.presets[1].pat === 22 && dr.presets[2].pat === 22,
        "editor: DRUM engine 10 (KIT TUNE TONE DECY SNAP ACC KICK DRV): DRUM KIT on BEAT; GHOULBOX's CRYPT KIT, TOMB DRUMS on TOMBBEAT");
@@ -397,7 +397,7 @@ function mockTables() {
   cmp("engines", T.ENG.map((e) => e.name), fw.ENG.map((e) => e.name));
   cmp("engine order (ENGINE_ORDER)", E.ENGINE_ORDER.filter((n) => fw.ENG.some((e) => e.name === n)), fw.ORDER);
   cmp("retired presets (GB_HIDDEN)", Object.entries(E.PRESET_HIDDEN).flatMap(([e, ns]) => ns.map((n) => [e, n])), fw.HIDDEN);
-  cmp("retired engines", E.ENGINE_HIDDEN.slice().sort(), fw.ENG.map((e) => e.name).filter((n) => n !== "-" && !fw.ORDER.includes(n) && n !== "DIGITAL").sort());
+  cmp("retired engines", E.ENGINE_HIDDEN.filter((n) => fw.ENG.some((e) => e.name === n)).sort(), fw.ENG.map((e) => e.name).filter((n) => n !== "-" && !fw.ORDER.includes(n) && n !== "DIGITAL").sort());
   fw.ENG.forEach((fe, i) => {
     const me = T.ENG[i];
     if (!me) return;
@@ -437,7 +437,8 @@ function mockTables() {
   /* #48: every list's order in the editor == the order the device's knobs step it (descdump SHOWN: param_turn);
      the note divisions longest first, with the triplets by their length */
   const shown = (d) => E.enumShown(d).filter((v) => E.aliasOf(d.names, v - d.min) === v - d.min).map((v) => d.names[v - d.min]);
-  const sd = (fw.SHOWN || []).filter(([sc, i, names]) => JSON.stringify(shown((sc ? T.GP : T.TP)[i])) !== JSON.stringify(names));
+  const named = (l) => l.filter((n) => n !== "-");   /* (the empty engine places: two since GRAVEDRIFT 4, never offered) */
+  const sd = (fw.SHOWN || []).filter(([sc, i, names]) => JSON.stringify(named(shown((sc ? T.GP : T.TP)[i]))) !== JSON.stringify(named(names)));
   sd.slice(0, 5).forEach((x) => console.log("  SHOWN " + JSON.stringify(x) + " editor " + JSON.stringify(shown((x[0] ? T.GP : T.TP)[x[1]]))));
   ok(fw.SHOWN && fw.SHOWN.length > 20 && !sd.length, `editor: enum lists in the device's knob order (${fw.SHOWN ? fw.SHOWN.length : 0} lists)`);
   const div = T.TP.find((d) => d.label === "DIV"), slr = T.TP.filter((d) => d.label === "RATE" && d.fmt === E.F.ENUM);
@@ -702,7 +703,7 @@ async function editorLibrarian() {
   ok(file.format === "felucca-library" && file.version === 1 && file.pCount === 113 && file.paramLabels.length === 113 && file.paramLabels[81] === "CHRD" && file.paramLabels[82] === "VOIC" &&
     file.paramLabels[83] === "KICK" && file.paramLabels[90] === "BELL" && file.paramLabels.slice(91, 96).join() === "SYNC,TRIG,POL,QNTZ,SPRD" &&
     file.paramLabels.slice(96, 105).join() === "-,-#2,-#3,-#4,-#5,-#6,-#7,TEMP,RING" &&
-    file.engines.length === 15,
+    file.engines.length === 18,
     "library file: versioned, with P_COUNT, labels and engines");
   const back = E.readLibraryFile(file, ctx);
   ok(back.patches.length === 2 && !back.skipped && eq(back.patches[0].p, cap.p) && eq(back.patches[1].p, bass.p)
@@ -1386,7 +1387,7 @@ function fm6TabNoBank() {
     const p = ids(pe0, gc, 0), g = ids(pe0, gc, 1);
     const missP = all(pe0, (i) => (i >= 61 && i <= 80) || (i >= 96 && i <= 102)).filter((i) => !p.has(i));   /* (DIGITAL's
                                                          operator ENVs: a FELUCCA_FM4 firmware's; Felucca 1.5's seven: reserved) */
-    const missG = all(gc, (i) => [12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(i)).filter((i) => !g.has(i));   /* (MIDI
+    const missG = all(gc, (i) => [12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 34, 35, 36].includes(i)).filter((i) => !g.has(i));   /* (MIDI
                                                          SYNC CPU and the actions: G_SKIP's) */
     ok(L.knownLayout({ pcount: pc, pe0, gcount: gc }) && !missP.length && !missG.length,
       `editor groups: GHOULBOX ${what} (${pc}, ${pe0}, ${gc} globals) known, every parameter on a group` +

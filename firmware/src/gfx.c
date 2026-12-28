@@ -25,7 +25,7 @@ typedef struct { uint16_t off; uint8_t w; const char *label; } kc_t;
 #include "ui_fonts.h"                   /* AF_S 12 px / 400, AF_M 15 px / 500, AF_L 28 px / 600 */
 #include "ui_palettes.h"
 #include "ui_keycaps.h"                 /* KC_*: the keycaps / badges (tools/gen_aa_keycaps.py), KNOB_* arcs */
-#include "ghoulbox_art.h"               /* GB_LOGO, GB_LOGO_S, GB_SKULL (tools/gen_ghoulbox_art.py) */
+#include "ghoulbox_art.h"               /* GB_LOGO, GB_LOGO_S, GB_MOTH (tools/gen_ghoulbox_art.py) */
 #define ELLIPSIS '\x85'                 /* the ellipsis glyph of AF_S and AF_M */
 
 /* host tests hook in here (layout lint, draw cost); nothing in the firmware */
@@ -138,8 +138,8 @@ static uint32_t ux_luma(uint16_t c)        /* 0..255 */
 
 static void palette_set(uint32_t i)
 {
-    const ui_pal_t *p = &UI_PALETTES[i % NPALETTES];
-    i %= NPALETTES;
+    const ui_pal_t *p = &UI_PALETTES[i % (NPALETTES + 1u)];         /* (+ 1: GREY, the tests') */
+    i %= NPALETTES + 1u;
     ux.mono = i == UI_GREY_INDEX;
     ux.bg = p->bg; ux.surf = ux.style ? p->bg : p->surf; ux.text = p->text; ux.theme = p->theme; ux.accent = p->accent;
     ux.mid = ux_mix(p->bg, p->text, UI_MID_PCT);
@@ -166,14 +166,15 @@ static void palette_set(uint32_t i)
     ux.gen++;                                    /* the text ramps change with the coverage curve */
 }
 
-/* settings store a tagged id; ids below 20 are the palettes of earlier firmware */
+/* settings store a tagged id; ids below 20 are the palettes of earlier firmware, 64 .. 75 those until GRAVEDRIFT 4.0 */
 static uint32_t palette_from_stored(uint32_t v)
 {
     if (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES) return v - UI_PAL_TAG;
-    return v < 20u ? UI_PALETTE_MIGRATE[v] : UI_GREY_INDEX;
+    if (v >= UI_PAL_TAG_OLD && v - UI_PAL_TAG_OLD < sizeof UI_PALETTE_TAGGED) return UI_PALETTE_TAGGED[v - UI_PAL_TAG_OLD];
+    return v < 20u ? UI_PALETTE_MIGRATE[v] : UI_DRIFT_INDEX;
 }
 static uint32_t palette_to_stored(uint32_t i) { return UI_PAL_TAG + i % NPALETTES; }
-static int palette_stored_ok(uint32_t v) { return v < 20u || (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES); }
+static int palette_stored_ok(uint32_t v) { return v < 20u || (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES) || (v >= UI_PAL_TAG_OLD && v - UI_PAL_TAG_OLD < sizeof UI_PALETTE_TAGGED); }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 

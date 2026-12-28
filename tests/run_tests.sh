@@ -19,7 +19,6 @@
 #                   PNGs of GREY MONO GREEN PAPER NIGHT in build/ui_new (tests/ui_render.py), the findings in build/ui_new/report.txt;
 #                   FM6's 32 algorithm charts as drawn (no box overlapping, no route through a box or crossing another), again
 #                   on OPERATOR with each operator picked and its frequency text at its widest (1.2, #76);
-#                   DIGITAL's screens (its algorithm charts, OP ENV) with FELUCCA_FM4=1 too (build/ui_fm4: lint, GREY, MONO);
 #                   every frame of the rolling digits (lint, GREY, MONO), their filmstrips in build/ui_slot;
 #                   the alignment: every text / icon / keycap meant to be centred, or on its neighbours' line, by its
 #                   ink against its box (cells, chips, buttons, rows, knobs, the roll's strip, the keycaps' pills), every
@@ -109,10 +108,8 @@
 # PHYS (tests/phys_test.c): stability over the whole parameter and pitch range, the worst-case cost against
 #                   the heaviest factory preset, demos in build/phys_demo/; tests/phys_ref.cpp compares the
 #                   fixed-point models with DaisySP's float originals when DaisySP is there (DAISYSP=path).
-# DRUM (tests/drum_test.c): the drum voices (src/drum_voice.c): pitch, decay, centroid and level against
-#                   Felucca's targets, the controls' directions, no clipping, DC, retriggers, the hat choke, the
-#                   kick on a small speaker; the DRUM engine (src/eng_drum.c): its key map, the 8 lanes together,
-#                   one hit per lane, the choke between lanes; the cost per voice; demos in build/drum_demo/.
+# GRAVEDRIFT 4 (tests/four_test.c): BLOOM (its own values kept, a note leans the room back, the tail, thrown about), LUNG and
+#                   BONE FLUTE at every knob end, old drum tracks silent and kept, no notes at power-on.
 # NOISE (tests/noise_test.c): the engine (src/eng_noise.c): COLR's slope (white, pink, brown), the filter and the
 #                   register clock following the key, META periodic at the key, no DC, no clipping at the
 #                   corners, a note from silence the same twice, the cost per voice; demos in build/noise_demo/.
@@ -244,8 +241,12 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "HOME > KEYS (GHOULBOX 2.1): LAYER, SPLIT, OCT, release as started, the SEQ pages, saved with the project" "$OUT/keys_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/ring_test" tests/ring_test.c -lm
     run "RING (GHOULBOX 2.3): a GURDY's drones through the rests, what ends them, the presets, kept from stealing" "$OUT/ring_test"
-    $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/dream_test" tests/dream_test.c -lm
-    run "DREAM (GHOULBOX 2.3): the parts by sound, pieces in key, DENS, the keys and the dialog, EVOL, saved" "$OUT/dream_test"
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/four_test" tests/four_test.c -lm
+    run "GRAVEDRIFT 4: BLOOM, LUNG, BONE FLUTE, silent drum tracks, no starter" "$OUT/four_test"
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
+    run "ANSWER (GRAVEDRIFT 3.3): nothing written until kept, 4000 phrases, ties, scale, keep, undo, a pattern, playing, 7500 random moves" "$OUT/answer_test"
+    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/haunt_test" tests/haunt_test.c -lm
+    run "HAUNT and the Low Way screen (GRAVEDRIFT 3.2): a delete stays a delete, 0 is as without, quiet, gives way, REST; the screen's wake" "$OUT/haunt_test"
     $CC -O1 -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/digital_test" tests/digital_test.c -lm
     run "DIGITAL (retired, built here with FELUCCA_FM4=1): operator envelopes/levels" "$OUT/digital_test"
     $CC -O2 -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/fm4_test" tests/fm4_test.c -lm
@@ -274,12 +275,7 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "UI renders: layout lint (every screen and palette, every page, engine and column value), GREY gray, MONO neutral, alignment by ink (1 px fails), draw cost" \
         "$OUT/ui_render" build/ui_new build/ui_slot
     if python3 -c "import PIL" 2>/dev/null; then python3 tests/ui_render.py build/ui_new build/ui_slot; fi
-    $CC -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/ui_test_fm4" tests/ui_test.c -lm
-    run "UI built with FELUCCA_FM4=1 (DIGITAL, kept in the tree): its OP pages, EDIT cycle, algorithm charts" "$OUT/ui_test_fm4"
-    $CC -O1 -w -DFELUCCA_FM4=1 "-DFELUCCA_VERSION=\"$FV\"" -Ibuild/gen -Ifirmware/src -Itests -o "$OUT/ui_render_fm4" tests/ui_render.c -lm
-    mkdir -p build/ui_fm4/ppm build/ui_fm4_slot
-    run "UI renders with FELUCCA_FM4=1: DIGITAL's screens (EDIT, OP ENV, the 8 algorithm charts), lint, GREY gray, MONO neutral" \
-        "$OUT/ui_render_fm4" build/ui_fm4 build/ui_fm4_slot
+    # (the UI with FELUCCA_FM4=1 is not built any more: with GLASS, GRAVEDRIFT 4.1, a 16th engine has no white key left)
     $CC -w -Ibuild/gen -Ifirmware/src -o "$OUT/audio_test" tests/audio_test.c -lm
     run "audio: overload protection, bounded fades and DMA diagnostics" "$OUT/audio_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/click_test" tests/click_test.c -lm
@@ -348,16 +344,13 @@ if [ -f build/gen/felucca_tables.h ]; then
     else
         echo "== skip PHYS reference test (no DaisySP: set DAISYSP to a checkout)"
     fi
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/drum_test" tests/drum_test.c -lm
-    mkdir -p build/drum_demo
-    run "DRUM: voice targets, controls, no clipping, retrigger, hat choke, the kick on a small speaker, keys, 8 lanes, cost, demos" "$OUT/drum_test" build/drum_demo
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/noise_test" tests/noise_test.c -lm
     mkdir -p build/noise_demo
     run "NOISE: colour slopes, key-tracked filter and clock, META period, DC, clipping, retrigger, cost, demos" "$OUT/noise_test" build/noise_demo
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/fm6_test" tests/fm6_test.c -lm
     mkdir -p build/fm6_demo
     run "FM6: algorithms, envelopes, retrigger, DC, clipping, macros, patch formats, voices, cost, demos" "$OUT/fm6_test" build/fm6_demo
-    # SLICE is in the standard build (firmware/src/core.h): its test always runs (after #22 by andreahaku)
+    # SLICE is in the build with FELUCCA_SLICE=1 only (firmware/src/core.h, GRAVEDRIFT 4): its test runs then (after #22 by andreahaku)
     if grep -q '^#define SLC_BREAK_BPM ' build/gen/felucca_samples.h; then
         mkdir -p build/slice_demo
         python3 tests/slice_loop.py build/slice_demo/loop
@@ -366,8 +359,7 @@ if [ -f build/gen/felucca_tables.h ]; then
         run "SLICE: tables, onsets, reverse, keys, modes, MAN slices and their store, demos" "$OUT/slice_test" \
             build/slice_demo/loop build/slice_demo
     else
-        echo "== SLICE: build/ was made with FELUCCA_SLICE=0 (no BREAK); run ./build.sh without it first"
-        fail=1
+        echo "== SLICE: not in this build (GRAVEDRIFT 4): its test is skipped"
     fi
     # SAMPLE's PIANO (1.2): the lo-fi material, SLICE's own middle C, the 1.0 .. 1.1.5 PIANO as a user slot (PIANO HD)
     if grep -q '^    {"PIANO", 0, 2},' build/gen/felucca_samples.h; then

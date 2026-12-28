@@ -309,7 +309,7 @@ static void demo_write(const char *dir, const char *name, uint32_t secs, void (*
 }
 
 /* a phrase per preset: (time in 1/8 s, note, length in 1/8 s, velocity); chords share a time */
-#define NPHRASE 13
+#define NPHRASE 14
 static const uint8_t PHRASE[NPHRASE][24][4] = {
     {{0, 84, 6, 110}, {6, 91, 6, 80}, {12, 96, 6, 100}, {20, 88, 8, 70}, {28, 79, 10, 110}, {29, 86, 10, 90},
      {30, 91, 10, 90}, {44, 84, 12, 120}},                                                  /* BELL TREE */
@@ -342,6 +342,7 @@ static const uint8_t PHRASE[NPHRASE][24][4] = {
      {12, 46, 6, 100}, {13, 53, 6, 90}, {14, 58, 6, 90}, {15, 62, 6, 100}, {16, 65, 8, 110}},   /* DUNGEON HARP */
     {{0, 50, 32, 110}, {0, 57, 32, 90}, {4, 62, 6, 100}, {10, 64, 2, 90}, {12, 65, 8, 100}, {20, 64, 4, 90},
      {24, 62, 8, 110}},                                                                     /* GURDY DRONE */
+    {{0, 50, 8, 110}, {8, 46, 8, 100}, {16, 43, 8, 100}, {24, 45, 12, 120}},                /* BELL TOWER (GRAVEDRIFT 3) */
 };
 static void play_preset(uint32_t f, uint32_t pi)
 {

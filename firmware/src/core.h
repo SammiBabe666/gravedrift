@@ -18,23 +18,28 @@
 #endif
 #define HALF_FRAMES 128          /* I2S half buffer: 2.9 ms at 44.1 kHz (a key waits 0..1 half, then plays 1 half later) */
 #ifndef FELUCCA_SLICE
-#define FELUCCA_SLICE 1          /* the SLICE engine (eng_slice.c), engine 13; FELUCCA_SLICE=0 builds without it */
+#define FELUCCA_SLICE 0          /* the SLICE engine (eng_slice.c), engine 13. GRAVEDRIFT 4: left out, with its drum loop (it was
+                                  * never offered); a track of it in an old project is silent. 1 builds it */
 #endif
 #ifndef FELUCCA_FM4
 #define FELUCCA_FM4 0            /* the DIGITAL engine (eng_digital.c, four-operator FM): kept in the tree, not built
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
-#define ND_EDITION "2"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
+#define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
+#define ND_VERSION ND_EDITION ".1"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif
-#define NENGINES 15u             /* SLICE 13 (reserved without FELUCCA_SLICE: never offered), GURDY 14 (GHOULBOX):
+#define NENGINES 18u             /* SLICE 13 (reserved without FELUCCA_SLICE: never offered), GURDY 14 (GHOULBOX):
                                   * every engine keeps its number in every build */
 #define ENGI_SLICE 13u
 #define ENGI_GURDY 14u
+#define ENGI_LUNG 15u         /* GRAVEDRIFT 4: eng_lung.c, eng_bone.c */
+#define ENGI_BONE 16u
+#define ENGI_GLASS 17u        /* 4.1: eng_glass.c */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 1u)   /* the engines one can pick: PRESETS, the EDIT layer, the editor
-                                                * (GHOULBOX: not SLICE: engines.c ENGINE_ORDER),
+#define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 2u)   /* the engines one can pick: PRESETS, the EDIT layer, the editor
+                                                * (GHOULBOX: not SLICE; GRAVEDRIFT 4: nor DRUM: engines.c ENGINE_ORDER),
                                                 * in the display order of engines.c ENGINE_ORDER */
 #define UP_SLOTS 32u             /* user presets (upreset.c) */
 #define NELEM(a) (sizeof(a) / sizeof((a)[0]))
@@ -111,8 +116,9 @@ enum {                          /* global parameters */
     G_KMODE, G_KTRK, G_KSPLIT, G_KOCT,   /* GHOULBOX 2.1: HOME > KEYS, what the keys play (seq.c keyboard_block): OFF,
                                  * LAYER (the selected track and KTRK together) or SPLIT (KTRK below key 3 + KSPLIT);
                                  * KOCT KTRK's octave (0..4: -2..+2). Appended: FUN10's tail (project.c PROJ_KEYS_OFF) */
-    G_DREAM, G_DDENS, G_DDRFT, G_DMOOD,   /* GHOULBOX 2.3: HOME > DREAM (dream.c): EVOL OFF / ON, DENS 1..8, DRFT 1..8,
-                                 * MOOD. Appended: FUN10's tail (project.c PROJ_DREAM_OFF) */
+    G_BLOOM, G_DDENS, G_DDRFT, G_DMOOD,   /* GRAVEDRIFT 4: BLOOM, the breathing room (bloom.c). It was GHOULBOX 2.3's EVOL; the
+                                 * other three were DREAM's too: nothing reads them, the ids stay. FUN10's tail
+                                 * (project.c PROJ_DREAM_OFF) */
     G_COUNT
 };
 

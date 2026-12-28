@@ -7,6 +7,38 @@
 #define UI_TEST_FLASH "banks_flash.h"
 #include <stdlib.h>
 #include "ui_test.c"
+/* the editor's backup over the same flash (editor_backup.c), a pair of patterns an object */
+enum { ED_BACKUP_LIST = 65, ED_BACKUP_GET, ED_BACKUP_PUT };
+static uint8_t rep[1024], ed_smp_buf[512] __attribute__((aligned(4)));
+static uint32_t rep_n;
+static void ed_b(uint32_t v) { if (rep_n < sizeof rep) rep[rep_n++] = (uint8_t)(v & 127u); }
+static uint32_t ed_unpack7(const uint8_t *a, uint32_t na, uint8_t *out, uint32_t max)
+{
+    uint32_t n = 0, j, m, k;
+    while (na && n < max) {
+        m = *a++; na--; k = na > 7u ? 7u : na;
+        if (!k || n + k > max || (m >> k)) return 0;
+        for (j = 0; j < k; j++, na--) out[n++] = (uint8_t)(*a++ | ((m >> j) & 1u) << 7);
+    }
+    return na ? 0u : n;
+}
+static int ed_flash_stop(void) { return transport_busy(); }
+#define fm1_wdt_feed() ((void)0)
+#include "../firmware/src/editor_backup.c"
+static uint32_t ask(uint32_t cmd, const uint8_t *a, uint32_t n) { rep_n = 0; ed_backup_handle(cmd, a, n); return rep_n; }
+static void w32(uint8_t *a, uint32_t v) { uint32_t i; for (i = 0; i < 5u; i++) a[i] = (uint8_t)(v >> (7u * i) & (i == 4u ? 15u : 127u)); }
+static uint32_t put_pair(uint32_t p, const uint8_t *b, uint32_t len)   /* the rc of the first step that fails, else commit's */
+{
+    uint8_t a[300]; uint32_t off, i, j, n;
+    a[0] = 0; a[1] = (uint8_t)(64u + p); w32(a + 2, len); w32(a + 7, st_crc32(b, len));
+    ask(ED_BACKUP_PUT, a, 12); if (rep[2]) return rep[2];
+    for (off = 0; off < len; off += 256u) {
+        a[0] = 1; w32(a + 2, off); n = 7;
+        for (i = 0; i < 256u; i += 7u) { uint32_t m = 0, k = 256u - i < 7u ? 256u - i : 7u; for (j = 0; j < k; j++) m |= (uint32_t)(b[off + i + j] >> 7) << j; a[n++] = (uint8_t)m; for (j = 0; j < k; j++) a[n++] = b[off + i + j] & 127u; }
+        ask(ED_BACKUP_PUT, a, n); if (rep[2]) return rep[2];
+    }
+    a[0] = 2; ask(ED_BACKUP_PUT, a, 2); return rep[2];
+}
 static void render(uint32_t n)
 {
     int32_t o[2 * CTL];
@@ -34,8 +66,13 @@ int main(void)
     BANKS_FLASH();
     ui_power_on(); bank_boot(); go_title("BANKS");
     bad += check("SEQ > BANKS is there; SAVE picked", str_eq(cur_page()->title, "BANKS") && ui.act == 4u);
-    fill(40, 16); n = gates(); key(white(0));
-    bad += check("a key on an empty pattern only picks it, silent", is(40, 16) && gates() == n && bk_sel == 0);
+    /* GRAVEDRIFT 4: no start-up sequence: A01 is as empty as any other until something is saved there */
+    gb_scene_load(0); bank_boot(); go_title("BANKS");
+    for (ok = !bank_used(0) && bank_fetch(0, &q) == 1u, i = 0; i < NTRK; i++) ok &= seq_is_empty(&trk[i]);
+    bad += check("power-on: no notes, and A01 is empty", ok);
+    fill(40, 16); n = gates(); key(white(1));
+    bad += check("a key on an empty pattern only picks it, silent", is(40, 16) && gates() == n && bk_sel == 1);
+    pb.cur = 0; bk_sel = 0; ui.act = 4u;
     octup(); bad += check("OCT+ saves A01", bank_used(0) && pb.cur == 0);
     fill(50, 16); key(white(1)); octup();
     bad += check("the next steps into A02", bank_used(1) && pb.cur == 1);
@@ -111,8 +148,30 @@ int main(void)
     }
     bad += check("a power cut at any write: the old pattern whole, its neighbour too", ok);
     { uint8_t seen[60] = {0}; n = 0; for (i = 0; i < 84u; i++) { bank_write(0, &q); if (!seen[bk_last]++) n++; } bad += check("84 saves of one pattern spread over the spare sectors", n >= 28u); }
+    /* the editor's backup: all 64 out, wiped, back again */
+    { static uint8_t img[32][ST_PAYLOAD_MAX]; static chain_pattern_t w[PB_N]; uint8_t a[8]; uint32_t len, id, seq, got;
+      for (i = 0; i < PB_N; i++) { q.step[0][0].note[0] = (uint8_t)(i + 1u); if (i == 7u || i == 20u || i == 21u) bank_write(i, 0); else bank_write(i, &q); bank_fetch(i, &w[i]); }
+      a[0] = 1; got = ask(ED_BACKUP_LIST, a, 1); ok = got == 3u + 32u * 11u && !rep[1] && rep[2] == 32u;
+      for (i = 0; i < 32u && ok; i++) { ok &= rep[3u + i * 11u] == 64u + i && ed_bk_r32(rep + 4 + i * 11u) == (i == 10u ? 0u : ST_PAYLOAD_MAX); }
+      bad += check("backup: LIST 1 lists the 32 pairs, the empty one as 0", ok);
+      ask(ED_BACKUP_LIST, a, 0); bad += check("backup: LIST alone lists the 13 as before", !rep[1] && rep[2] == 13u);
+      for (ok = 1, i = 0; i < 32u; i++) for (k = 0; i != 10u && k < ST_PAYLOAD_MAX; k += 256u) {
+          a[0] = (uint8_t)(64u + i); w32(a + 1, k); a[6] = 0; a[7] = 2; ask(ED_BACKUP_GET, a, 8); ok &= !rep[1] && ed_unpack7(rep + 9, rep_n - 9u, img[i] + k, 256u) == 256u; }
+      bad += check("backup: GET reads them", ok);
+      a[0] = 96; w32(a + 1, 0); ask(ED_BACKUP_GET, a, 8); bad += check("backup: past the last pair refused", rep[1] == 1u);
+      seq = bk_seq; for (ok = 1, i = 0; i < 32u; i++) ok &= !put_pair(i, img[i], i == 10u ? 0u : ST_PAYLOAD_MAX);
+      bad += check("restore over the same patterns: nothing written", ok && bk_seq == seq);
+      BANKS_FLASH(); bank_boot(); fill(33, 16); bank_write(20, &q);   /* (another FM-1: its own A.. in the pair that is empty in the file) */
+      for (ok = 1, i = 0; i < 32u; i++) ok &= !put_pair(i, img[i], i == 10u ? 0u : ST_PAYLOAD_MAX);
+      ok &= is(33, 16) && pb.cur == PB_NONE; bank_boot();
+      for (i = 0; i < PB_N; i++) { id = bank_fetch(i, &r); ok &= i == 7u || i == 20u || i == 21u ? id == 1u : !id && !memcmp(&r, &w[i], sizeof r); }
+      bad += check("restore on a blank FM-1: all 64 as they were, the empty ones empty, after a power-off too; what plays stays", ok);
+      img[3][300] ^= 1; img[3][0] = 200; img[3][1] = 1; seq = bk_seq; ok = put_pair(3, img[3], ST_PAYLOAD_MAX) == 2u && bk_seq == seq && !bank_fetch(6, &r) && !memcmp(&r, &w[6], sizeof r);
+      bad += check("restore: what is no pattern is refused, the pair kept", ok);
+      BANKS_CUT(5); len = put_pair(4, img[5], ST_PAYLOAD_MAX); BANKS_CUT(~0u); bank_boot(); bad += check("restore: a power cut keeps the pair", len == 4u && !bank_fetch(8, &r) && !memcmp(&r, &w[8], sizeof r));
+      seq_start(); render(64); bad += check("restore: refused while playing", put_pair(1, img[1], ST_PAYLOAD_MAX) == 3u); seq_stop(); frame(); }
     /* a held note of the sequence sounds on through every sound browsed */
-    { int32_t o[2 * CTL]; uint32_t j; ui_power_on(); gb_scene_load(0); song.sel = 3; seq_start(); run_ms(200); ok = 1;
+    { int32_t o[2 * CTL]; uint32_t j; ui_power_on(); gb_scene_load(GB_NSCENE - 1u); song.sel = 3; seq_start();   /* (DUNGEON) */ run_ms(200); ok = 1;
       for (i = 0; i < 130u; i++) { host_enc[panel.enc[EN_PRESET] % 7u] += panel.dir[EN_PRESET]; frame(); for (j = 0; j < 40u; j++) mix_block(o, CTL); run_ms(100);
         if (!drum_track(TSEL) && TSEL->seq_n) { uint32_t a = 0; for (j = 0; j < NVOICE; j++) a += TSEL->v[j].active; ok &= a != 0u || !TSEL->p[P_SUS]; } }
       seq_stop(); bad += check("two laps of PRESETS under a held note: it always sounds on", ok); }

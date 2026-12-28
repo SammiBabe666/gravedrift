@@ -472,14 +472,14 @@ static void sp_leg0(track_t *t) { t->p[P_VOICE] = V_LEGATO; }
 static void sp_poly0(track_t *t) { t->p[P_VOICE] = V_POLY; t->sp_alt = 1; }   /* (the sides change nothing at 0) */
 static void sp_poly0b(track_t *t) { t->p[P_VOICE] = V_POLY; }
 
-/* track 1 (ANALOG SOFT PAD, dry, POLY), SPRD sp, PAN pan: notes, then blocks; L and R sums of squares, the mono sum's */
+/* track 1 (ANALOG STRINGS, dry, POLY), SPRD sp, PAN pan: notes, then blocks; L and R sums of squares, the mono sum's */
 typedef struct { double l, r, m, lr; int32_t rmax, lmax; } lr_t;
 static lr_t spread_run(int32_t sp, int32_t pan, uint32_t mode, const uint8_t *notes, uint32_t nn, uint32_t nb)
 {
     track_t *t = &trk[0];
     lr_t a = {0};
     uint32_t k, i;
-    fresh(0, preset_by_name(0, "SOFT PAD"));
+    fresh(0, preset_by_name(0, "STRINGS"));
     dry(t);
     song.master_q12 = 1024;                               /* below the limiter: the levels as mixed */
     t->p[P_VOICE] = (int16_t)mode;
@@ -579,7 +579,7 @@ static void test_spread_fx(void)
     double side_closed = 0, side_open = 0;
     char msg[160];
     /* SLICER GATE, pattern 1 (x.x.), DEPTH 100 %: in the closed steps L and R both near silent */
-    fresh(0, preset_by_name(0, "SOFT PAD"));
+    fresh(0, preset_by_name(0, "STRINGS"));
     dry(t);
     t->p[P_ATK] = 0;
     t->p[P_SPRD] = 127;
@@ -613,7 +613,7 @@ static void test_spread_fx(void)
         double side[2][2] = {{0}}, all[2][2] = {{0}};
         uint32_t ph, r;
         for (r = 0; r < 2u; r++) {
-            fresh(0, preset_by_name(0, "SOFT PAD"));
+            fresh(0, preset_by_name(0, "STRINGS"));
             dry(t);
             t->p[P_ATK] = 0;
             t->p[P_SPRD] = (int16_t)(r ? 127 : 0);
@@ -643,7 +643,7 @@ static void test_spread_fx(void)
         uint64_t hw[2];
         uint32_t r;
         for (r = 0; r < 2u; r++) {
-            fresh(0, preset_by_name(0, "SOFT PAD"));
+            fresh(0, preset_by_name(0, "STRINGS"));
             dry(t);
             t->p[P_REV] = 100;
             t->p[P_SPRD] = (int16_t)(r ? 127 : 0);
@@ -674,7 +674,7 @@ static uint64_t instr_now(void)
 #endif
     return 0;
 }
-/* instructions per sample of ANALOG SOFT PAD POLY with nv notes, SPRD sp; or matrix slots (S&H -> CUT, SLEW -> PITCH,
+/* instructions per sample of ANALOG STRINGS POLY with nv notes, SPRD sp; or matrix slots (S&H -> CUT, SLEW -> PITCH,
  * MODW -> DEPTH, ENV -> RATE) with mx */
 static double cost(uint32_t nv, int32_t sp, int mx, uint32_t wave)
 {
@@ -682,7 +682,7 @@ static double cost(uint32_t nv, int32_t sp, int mx, uint32_t wave)
     track_t *t = &trk[0];
     uint32_t i, rep;
     double best = 1e30;
-    fresh(0, preset_by_name(0, "SOFT PAD"));
+    fresh(0, preset_by_name(0, "STRINGS"));
     t->p[P_VOICE] = V_POLY;
     t->p[P_SUS] = 127;
     t->p[P_SPRD] = (int16_t)sp;
@@ -718,7 +718,7 @@ static void test_cost(void)
     c1s = cost(1, 64, 0, 0);
     c8 = cost(8, 0, 0, 0);
     c8s = cost(8, 64, 0, 0);
-    printf("sound14: cost: SPREAD, ANALOG SOFT PAD POLY: 1 voice %.0f -> %.0f (+%.0f), 8 voices %.0f -> %.0f (+%.0f) "
+    printf("sound14: cost: SPREAD, ANALOG STRINGS POLY: 1 voice %.0f -> %.0f (+%.0f), 8 voices %.0f -> %.0f (+%.0f) "
            "instructions / sample: per part +%.0f, per voice %+.1f\n", c1, c1s, c1s - c1, c8, c8s, c8s - c8,
            c1s - c1, ((c8s - c8) - (c1s - c1)) / 7.0);
     check("cost: SPREAD a fixed cost per part (< 3 % of an 8-voice part), next to nothing per voice",
@@ -868,7 +868,7 @@ static int demos(const char *dir)
         n++;
     }
     /* SPREAD on a pad: two chords at SPRD 0, then the same at SPRD 100 */
-    fresh(0, preset_by_name(0, "SOFT PAD"));
+    fresh(0, preset_by_name(0, "STRINGS"));
     t->p[P_REV] = 50;
     if ((f = demo_open(dir, "spread_pad", 6u * (2u * FS / CTL) * CTL))) {
         uint32_t r;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-# GHOULBOX: the browser emulator page's pixel art (web/emu/build.sh), in the CRYPT palette (build/gen/ui_palettes.h):
+# GHOULBOX: the browser emulator page's pixel art (web/emu/build.sh), in the DRIFT palette (build/gen/ui_palettes.h):
 #   torch.png  the wall torch, the firmware's own (src/ui_graph.c torch_draw): its 4 frames side by side, 12 x 30 each
 #   logo.png   "GHOULBOX" and skull.png, the boot screen's art drawn large (tools/gen_ghoulbox_art.py logo, skull: the
 #              same word and skull as GB_LOGO, GB_SKULL, at 4x their size: smooth, the page shows them at 2x) in its
@@ -27,8 +27,8 @@ def mix(a, b, pct):                                     # gfx.c ux_mix: a toward
     return tuple(x + (y - x) * pct // 100 for x, y in zip(a, b))
 
 
-def crypt(gen):
-    m = re.search(r'\{"CRYPT",\s*(0x\w+),\s*(0x\w+),\s*(0x\w+),\s*(0x\w+),\s*(0x\w+)\}',
+def drift(gen):
+    m = re.search(r'\{"DRIFT",\s*(0x\w+),\s*(0x\w+),\s*(0x\w+),\s*(0x\w+),\s*(0x\w+)\}',
                   (gen / "ui_palettes.h").read_text())
     bg, surf, text, theme, accent = (rgb565(int(v, 16)) for v in m.groups())
     return {"bg": bg, "surf": surf, "text": text, "theme": theme, "accent": accent,
@@ -101,7 +101,7 @@ def wall():
 def main():
     gen, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    c = crypt(gen)
+    c = drift(gen)
     torch(c).save(out / "torch.png")
     tinted(logo(896, 208), c["theme"]).save(out / "logo.png")      # (GB_LOGO is logo(224, 52))
     tinted(nola(592, 368), c["text"]).save(out / "nola.png")        # the Nola Drift edition (GB_NOLA)

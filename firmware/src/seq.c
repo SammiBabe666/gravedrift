@@ -835,16 +835,20 @@ static void keyboard_block(void)
 }
 
 /* -------------------------------------------------------- sequencer --- */
+static void seq_release(track_t *t);
+#include "answer.c"                                 /* GRAVEDRIFT 3.3: HOME > ANSWER, a variation heard before it is kept */
+
 static void seq_start(void)
 {
     uint32_t i;
     seq_heard_forget();                            /* (GHOULBOX 2.4: FREEZE knows this run's passes only) */
     motion_begin();
     chain_start();
+    an.sreq = an.solo = 0;
     pb.carry = 0;
     for (i = 0; i < NTRK; i++) {                   /* every track from its step 0, together */
         track_t *t = &trk[i];
-        t->seq_idx = (uint16_t)(t->p[P_SLEN] - 1);
+        t->seq_idx = (uint16_t)(play_len(t) - 1u);
         t->seq_pos = 0x7FFFFFFF;                   /* step 0 fires on the first block */
         t->rskip_n = 0;
         t->rh_n = 0;
@@ -891,6 +895,7 @@ static void seq_release(track_t *t)
 static void seq_stop(void)
 {
     uint32_t i;
+    an.sreq = an.solo = 0;                         /* (its sound: seq_release below) */
     song.playing = 0;
     cin_left = 0;                                  /* (a count-in: cancelled, nothing recorded) */
     cin_flush = 0;
@@ -901,6 +906,7 @@ static void seq_stop(void)
                 arp_off(&trk[i]);
     for (i = 0; i < NTRK; i++) {
         seq_release(&trk[i]);
+        haunt_hush(i);
         trk[i].rh_n = 0;                           /* a recorded note held over the stop: as far as it got */
         trk[i].rat_left = 0;
         trk[i].nd_late = trk[i].nd_early = ND_NONE;   /* (a nudged step not played yet: not after the stop) */
@@ -926,8 +932,8 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
     uint32_t i, j, gate = period * (uint32_t)t->p[P_SGATE] / 128u;
     uint32_t vel = (s->flags & SF_ACCENT) ? 127u : (s->vel ? s->vel : 96u);
     uint32_t slide_in = t->seq_hold && t->seq_n && !(skip & SEQ_REP);
-    uint32_t len = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 1u;
-    uint32_t next_tie = seq_steps(t)[(idx + 1u) % len].time == ST_TIE;
+    uint32_t len = play_len(t);
+    uint32_t next_tie = play_steps(t)[(idx + 1u) % len].time == ST_TIE;
     uint32_t hits = step_ratchet(s);
     uint8_t nn[4 + NLANE], vv[4 + NLANE];           /* the notes it plays: its notes, then its hits */
     uint32_t m = 0, sk = 0;
@@ -973,8 +979,8 @@ static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint
         sk |= ((skip >> i) & 1u) << m;
         m++;
     }
-    for (i = 0; i < NLANE; i++)
-        if ((s->hit >> i) & 1u) {
+    for (i = 0; i < NLANE && drum_track(t); i++)    /* GRAVEDRIFT 4: hits are a DRUM track's (silent; MIDI > SEQ OUT sends */
+        if ((s->hit >> i) & 1u) {                   /* them): another sound would play them as stray low notes */
             nn[m] = DRUM_LANE_NOTE[i];
             vv[m] = (uint8_t)((s->acc >> i) & 1u ? 127u : vel);
             sk |= ((skip >> (8u + i)) & 1u) << m;
@@ -1028,7 +1034,7 @@ static __attribute__((noinline)) void seq_audition(void)
  * The step is read again: an edit to fewer parts (or another source in a song) ends the repeats */
 static __attribute__((noinline)) void seq_ratchet(track_t *t, uint32_t period)
 {
-    const step_t *s = &seq_steps(t)[t->seq_idx];
+    const step_t *s = &play_steps(t)[t->seq_idx];
     uint32_t hits = step_ratchet(s);
     if (t->rat_left >= hits) {
         t->rat_left = 0;
@@ -1061,7 +1067,7 @@ static const motion_store_t *chain_motion(const track_t *t)
  * already sounds left out (rskip), then its notes. On its start, or (NUDGE) at its start + its nudge */
 static __attribute__((noinline)) void seq_play(track_t *t, uint32_t idx, uint32_t period)
 {
-    const step_t *s = &seq_steps(t)[idx];
+    const step_t *s = &play_steps(t)[idx];
     const motion_store_t *m = chain_motion(t);
     uint32_t skip = SEQ_ROLLED, i, k;
     if (step_chance(s) < 100u && rng() % 100u >= step_chance(s))
@@ -1119,12 +1125,12 @@ static __attribute__((noinline)) void seq_nd_start(track_t *t, uint32_t period, 
     t->nd_early = ND_NONE;
     if (t->nd_fired == t->seq_idx + 1u)
         ;                                           /* (it played early) */
-    else if ((d = seq_nudge(t, &seq_steps(t)[t->seq_idx])) > 0)
+    else if ((d = seq_nudge(t, &play_steps(t)[t->seq_idx])) > 0)
         t->nd_late = (uint32_t)d * period / NUDGE_DIV + 1u;
     else
         seq_play(t, t->seq_idx, period);
     t->nd_fired = 0;
-    if ((!chain.running || nx) && (d = seq_nudge(t, &seq_steps(t)[nx])) < 0) {
+    if ((!chain.running || nx) && (d = seq_nudge(t, &play_steps(t)[nx])) < 0) {
         uint32_t at = step_samples(t, period, t->seq_idx), back = (uint32_t)-d * period / NUDGE_DIV;
         at = (at > back ? at - back : 0u) + 1u;
         t->nd_early = at < t->nd_late ? t->nd_late : at;   /* (never before this step's own late play) */
@@ -1140,18 +1146,22 @@ static void seq_tick(track_t *t, uint32_t n)
         else
             t->seq_off -= n;
     }
-    if (!song.playing)
+    if (hn.t[t - trk].ns | hn.t[t - trk].nw)           /* GRAVEDRIFT 3.2: the ghosts on this track */
+        haunt_run((uint32_t)(t - trk), n);
+    if (!song.playing && an.solo != (uint32_t)(t - trk) + 1u)
         return;
     period = div_samples((uint32_t)t->p[P_SDIV]);
-    len = (uint32_t)t->p[P_SLEN];
-    len = len ? len : 1u;
     t->seq_pos += n;
+    len = play_len(t);
     for (;;) {
         uint32_t cur_len = step_samples(t, period, t->seq_idx);
         if (t->nd_late | t->nd_early)
             seq_nd_due(t, period, len, cur_len, n);
         if (t->seq_pos < cur_len && t->seq_pos != 0x7FFFFFFFu + n)
             break;
+        if ((an.req | an.solo) && an_turn(t, (uint32_t)(t - trk)))
+            return;
+        len = play_len(t);
         t->seq_pos = t->seq_pos >= 0x7FFFFFFFu ? (chain.running ? chain.carry : pb.carry) : t->seq_pos - cur_len;
         t->seq_idx = (uint16_t)((t->seq_idx + 1u) % len);
         rec_hold(t, t->seq_idx, len);
@@ -1159,6 +1169,8 @@ static void seq_tick(track_t *t, uint32_t n)
             seq_play(t, t->seq_idx, period);        /* QUANTIZE ON: every step on its start, as before 1.2 */
         else
             seq_nd_start(t, period, len);
+        if (hn.amt && !chain.running && !an_plays(t))
+            haunt_step(t, (uint32_t)(t - trk), t->seq_idx, period);
     }
     if (t->rat_left)
         seq_ratchet(t, period);
@@ -1377,12 +1389,14 @@ static void events_block(uint32_t n)
                 seq_n = midi_clock_advance(fm1_ms);
         }
     }
+    if (an.sreq)
+        an_begin();
     if (aud_req)
         seq_audition();                               /* (STEP PREVIEW: a step sounds, stopped) */
     chain_tick(seq_n);
     pb_tick(seq_n);                                 /* (PATTERN BANKS, banks.c) */
     for (i = 0; i < NTRK; i++)
-        seq_tick(&trk[i], seq_n);
+        seq_tick(&trk[i], an.solo == i + 1u ? n : seq_n);
     if (cin_flush)
         cin_record();
     if (song.playing)

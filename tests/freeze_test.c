@@ -43,7 +43,6 @@ int main(void)
 
     /* played a few passes, then frozen */
     setup();
-    song.g[G_DREAM] = 1;                                 /* EVOL ON */
     seq_start();
     play_ms(8000);
     seq_stop();
@@ -62,7 +61,6 @@ int main(void)
     }
     bad += check("FREEZE: the steps that played kept at CHANCE 100, the ones that did not emptied", ok && kept && gone);
     bad += check("FREEZE: steps past LEN untouched", !memcmp(&trk[0].step[12], &before[12], sizeof(step_t)));
-    bad += check("FREEZE: DREAM's EVOL off", song.g[G_DREAM] == 0);
     undo_swap();
     bad += check("FREEZE: one undo (SAVE held) brings the steps back", !memcmp(before, trk[0].step, sizeof before));
 
