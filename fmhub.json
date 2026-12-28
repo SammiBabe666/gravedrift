@@ -12,5 +12,6 @@
   "play": "https://sammibabe666.github.io/gravedrift/webapp/emu/",
   "image": "docs/card.png",
   "color": "#D86475",
-  "sounds": "own: Scale Piano and Music Box, recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL"
+  "sounds": "own: Scale Piano and Music Box, recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL",
+  "verify": "hub-b2d19dd8"
 }
