@@ -40,5 +40,326 @@
     ]
    }
   ]
+ },
+ {
+  "set": "AHH",
+  "preset": "NOLA AHH",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "nola-ahh-58.wav",
+    "root": 58.43,
+    "low": 0,
+    "loop": [
+     5255,
+     16516
+    ]
+   },
+   {
+    "file": "nola-ahh-69.wav",
+    "root": 69.42,
+    "low": 65,
+    "loop": [
+     3323,
+     11770
+    ]
+   }
+  ],
+  "e": [
+   0,
+   0,
+   1,
+   118,
+   0,
+   0,
+   0
+  ],
+  "env": [
+   45,
+   80,
+   120,
+   84
+  ],
+  "also": {
+   "preset": "GHOST AHH",
+   "e": [
+    -12,
+    0,
+    1,
+    84,
+    0,
+    22,
+    0
+   ],
+   "env": [
+    70,
+    80,
+    120,
+    100
+   ],
+   "fx": [
+    0,
+    60,
+    15,
+    118
+   ]
+  }
+ },
+ {
+  "set": "OHH",
+  "preset": "NOLA OHH",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "nola-ohh-54.wav",
+    "root": 53.95,
+    "low": 0,
+    "loop": [
+     3721,
+     12270
+    ]
+   },
+   {
+    "file": "nola-ohh-66.wav",
+    "root": 65.92,
+    "low": 61,
+    "loop": [
+     3059,
+     8202
+    ]
+   }
+  ],
+  "e": [
+   0,
+   0,
+   1,
+   118,
+   0,
+   0,
+   0
+  ],
+  "env": [
+   45,
+   80,
+   120,
+   84
+  ],
+  "also": {
+   "preset": "GHOST OHH",
+   "e": [
+    -12,
+    0,
+    1,
+    84,
+    0,
+    22,
+    0
+   ],
+   "env": [
+    70,
+    80,
+    120,
+    100
+   ],
+   "fx": [
+    0,
+    60,
+    15,
+    118
+   ]
+  }
+ },
+ {
+  "set": "MMM",
+  "preset": "NOLA MMM",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "nola-mmm-56.wav",
+    "root": 55.94,
+    "low": 0,
+    "loop": [
+     2910,
+     11376
+    ]
+   },
+   {
+    "file": "nola-mmm-68.wav",
+    "root": 67.94,
+    "low": 63,
+    "loop": [
+     3060,
+     8948
+    ]
+   }
+  ],
+  "e": [
+   0,
+   0,
+   1,
+   118,
+   0,
+   0,
+   0
+  ],
+  "env": [
+   45,
+   80,
+   120,
+   84
+  ],
+  "also": {
+   "preset": "GHOST MMM",
+   "e": [
+    -12,
+    0,
+    1,
+    84,
+    0,
+    22,
+    0
+   ],
+   "env": [
+    70,
+    80,
+    120,
+    100
+   ],
+   "fx": [
+    0,
+    60,
+    15,
+    118
+   ]
+  }
+ },
+ {
+  "set": "BREATH",
+  "preset": "NOLA BREATH",
+  "kind": "oneshot",
+  "zones": [
+   {
+    "file": "nola-breath-60.wav",
+    "root": 60,
+    "low": 0
+   }
+  ],
+  "env": [
+   0,
+   127,
+   127,
+   90
+  ]
+ },
+ {
+  "set": "OLDHORN",
+  "preset": "OLD HORN",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "old-horn-41.wav",
+    "root": 41.0,
+    "low": 0,
+    "loop": [
+     4341,
+     12676
+    ]
+   },
+   {
+    "file": "old-horn-53.wav",
+    "root": 53.0,
+    "low": 48,
+    "loop": [
+     3747,
+     11512
+    ]
+   }
+  ],
+  "env": [
+   8,
+   80,
+   122,
+   62
+  ],
+  "fx": [
+   0,
+   0,
+   0,
+   92
+  ]
+ },
+ {
+  "set": "HUNTHORN",
+  "preset": "HUNTING HORN",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "hunting-horn-53.wav",
+    "root": 52.98,
+    "low": 0,
+    "loop": [
+     3775,
+     11484
+    ]
+   },
+   {
+    "file": "hunting-horn-60.wav",
+    "root": 59.98,
+    "low": 58,
+    "loop": [
+     5044,
+     12552
+    ]
+   }
+  ],
+  "env": [
+   8,
+   80,
+   122,
+   62
+  ],
+  "fx": [
+   0,
+   0,
+   0,
+   92
+  ]
+ },
+ {
+  "set": "BATTLE",
+  "preset": "BATTLE HORN",
+  "kind": "sus",
+  "zones": [
+   {
+    "file": "battle-horn-41.wav",
+    "root": 41.0,
+    "low": 0,
+    "loop": [
+     4774,
+     12856
+    ]
+   },
+   {
+    "file": "battle-horn-53.wav",
+    "root": 53.0,
+    "low": 49,
+    "loop": [
+     4125,
+     12160
+    ]
+   }
+  ],
+  "env": [
+   8,
+   80,
+   122,
+   62
+  ],
+  "fx": [
+   0,
+   0,
+   0,
+   92
+  ]
  }
 ]

@@ -1,5 +1,5 @@
 {
-  "what": "A dungeon synth groovebox: choirs, organs, hurdy-gurdy, cathedral reverb and tape. Made from GHOULBOX by Jason Persinger, it adds a tarot Oracle that draws a card and writes a piece from it, 64 patterns in 4 banks that switch as you play or over MIDI, in-scale keys, and sounds by Nola Drift.",
+  "what": "A dungeon synth groovebox: choirs, organs, hurdy-gurdy, cathedral reverb and tape. Made from GHOULBOX by Jason Persinger, it adds three engines and samples by Nola Drift: an old accordion, a bone flute, wine glasses, her own voice and old horns; a reverb that blooms, 64 patterns in 4 banks that switch as you play or over MIDI, in-scale keys, and a sequencer that answers and haunts.",
   "displayname": "GRAVEDRIFT",
   "author": "Nola Drift",
   "kinds": [
@@ -12,6 +12,6 @@
   "play": "https://sammibabe666.github.io/gravedrift/webapp/emu/",
   "image": "docs/card.png",
   "color": "#D86475",
-  "sounds": "own: Scale Piano and Music Box, recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL",
+  "sounds": "own: Scale Piano, Music Box and the Nola voices (Ahh, Ohh, Mmm, Breath), recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL",
   "verify": "hub-b2d19dd8"
 }

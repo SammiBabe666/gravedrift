@@ -97,14 +97,14 @@ int main(void)
     bad += check("BLOOM: saved with the project, loaded with it", ok);
 
     /* ---- the two engines: every sound, high and low, loud and soft, the knobs at both ends ---- */
-    { static const uint8_t E[2] = {ENGI_LUNG, ENGI_BONE}, N[5] = {24, 40, 60, 84, 108}; uint32_t e, p, n, q; int32_t worst = 0; double lo = 1e9; ok = 1;
-      for (e = 0; e < 2u; e++) for (p = 0; p < ENGINES[E[e]]->npresets; p++) for (n = 0; n < 5u; n++) for (q = 0; q < 18u; q++) {
+    { static const uint8_t E[3] = {ENGI_LUNG, ENGI_BONE, ENGI_GLASS}, N[5] = {24, 40, 60, 84, 108}; uint32_t e, p, n, q; int32_t worst = 0; double lo = 1e9; ok = 1;
+      for (e = 0; e < 3u; e++) for (p = 0; p < ENGINES[E[e]]->npresets; p++) for (n = 0; n < 5u; n++) for (q = 0; q < 18u; q++) {
           clean(); set_engine_of(&trk[0], E[e]); apply_preset_to(&trk[0], p); for (i = 0; i < 4u; i++) trk[0].p[P_DIST + i] = 0;
           if (q) trk[0].p[P_E0 + (q - 1u) / 2u] = (int16_t)(q <= 16u && (q & 1u) ? 0 : ENGINES[E[e]]->edit[(q - 1u) / 2u % 8u].max);
-          peak = 0; render(FS / 10); input_on(&trk[0], N[n], q & 1u ? 127 : 30); render(FS / 2); x = level(300); if (n && n < 4u && x < lo) lo = x; input_off(&trk[0], N[n]); render(FS * 6);
+          peak = 0; render(FS / 10); input_on(&trk[0], N[n], q & 1u ? 127 : 30); render(FS / 2); x = level(300); if (n && n < 4u && x < lo) lo = x; input_off(&trk[0], N[n]); render(FS * (e == 2u ? 14u : 6u));
           worst = peak > worst ? peak : worst; ok &= !gates_all(); if (peak > 32700 || (n && n < 4u && x < 120.0)) { printf("    %s %u note %u q %u: peak %d level %.0f\n", ENGINES[E[e]]->name, p, N[n], q, peak, x); ok = 0; } }
-      printf("        (450 renders: peak %d, the quietest %.0f)\n", worst, lo);
-      bad += check("LUNG, BONE: every sound, note and knob end: heard, never past full scale, ends after the key", ok); }
+      printf("        (720 renders: peak %d, the quietest %.0f)\n", worst, lo);
+      bad += check("LUNG, BONE, GLASS: every sound, note and knob end: heard, never past full scale, ends after the key", ok); }
     { double p6; clean(); set_engine_of(&trk[0], ENGI_LUNG); trk[0].p[P_REV] = 0; render(FS / 5); for (i = 0; i < 8u; i++) input_on(&trk[0], 40u + i * 4u, 100); render(FS); p6 = gates_all();
       bad += check("LUNG: six notes at most, eight keys down", p6 == 6.0); quiet(); }
     { uint32_t up = 0, t0; clean(); set_engine_of(&trk[0], ENGI_BONE); apply_preset_to(&trk[0], 2); render(FS / 5);
@@ -114,8 +114,9 @@ int main(void)
 
     /* ---- favorites: the two new rows never reach the settings kept beside them ---- */
     clean(); { uint8_t keep[24]; memcpy(keep, &favorites.factory[15][8], sizeof keep); for (i = 0; i < 256u; i++) { favorite_set(ENGI_LUNG, i, 1); favorite_set(ENGI_BONE, i, 1); }
-      ok = !memcmp(keep, &favorites.factory[15][8], sizeof keep) && favorite_has(ENGI_LUNG, 1) && favorite_has(ENGI_BONE, 2) && !favorite_has(ENGI_LUNG, 64); for (i = 0; i < 256u; i++) { favorite_set(ENGI_LUNG, i, 0); favorite_set(ENGI_BONE, i, 0); } ok &= !favorite_has(ENGI_BONE, 2); }
-    bad += check("favorites: LUNG and BONE keep stars; no setting is touched", ok);
+      ok = !favorite_has(ENGI_GLASS, 0); favorite_set(ENGI_GLASS, 2, 1); ok &= favorite_has(ENGI_GLASS, 2) && !favorite_has(ENGI_GLASS, 1); favorite_set(ENGI_GLASS, 2, 0); ok &= favorite_has(ENGI_BONE, 2);
+      ok &= !memcmp(keep, &favorites.factory[15][8], sizeof keep) && favorite_has(ENGI_LUNG, 1) && favorite_has(ENGI_BONE, 2) && !favorite_has(ENGI_LUNG, 64); for (i = 0; i < 256u; i++) { favorite_set(ENGI_LUNG, i, 0); favorite_set(ENGI_BONE, i, 0); } ok &= !favorite_has(ENGI_BONE, 2); }
+    bad += check("favorites: LUNG, BONE and GLASS keep stars, each its own; no setting is touched", ok);
 
     /* ---- drums of before ---- */
     clean(); set_engine_of(&trk[3], ENGI_DRUM); apply_preset_to(&trk[3], 1); trk[3].p[P_LN0 + 2] = 55;

@@ -81,9 +81,9 @@ int main(void)
     }
     printf("sets: the four use %u B of flash\n", bytes);
     check("the four fit their budget (<= 130 KB)", bytes <= 130u * 1024u);
-    check("1.0's values unchanged: PIANO 0, FLUTE 2 (3, once SAX, too), USR1 5",
-          str_eq(SMP_ALL_NAMES[0], "PIANO") && str_eq(SMP_ALL_NAMES[2], "FLUTE") && str_eq(SMP_ALL_NAMES[3], "FLUTE") &&
-          str_eq(SMP_ALL_NAMES[5], "USR1") && smp_set_at(2) == 2u);
+    check("1.0's values unchanged: PIANO 0, USR1 5; FLUTE 2 and SAX 3 play the tenor recorder (GRAVEDRIFT 4.1)",
+          str_eq(SMP_ALL_NAMES[0], "PIANO") && str_eq(SMP_ALL_NAMES[2], "RECORDER") && str_eq(SMP_ALL_NAMES[3], "RECORDER") && str_eq(SMP_ALL_NAMES[10], "RECORDER") &&
+          str_eq(SMP_ALL_NAMES[5], "USR1") && smp_set_at(2) == 2u && SMP_SETS[2].z0 == SMP_SETS[7].z0 && SMP_SETS[3].nz == SMP_SETS[7].nz);
     puts(bad ? "SAMPLE SETS TEST FAILED" : "sample sets passed");
     return bad != 0;
 }

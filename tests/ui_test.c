@@ -492,10 +492,10 @@ static int test_sound_loads(void)
     project_load(1);
     bad += check("a project load drops the copy and takes none", undo.trk == 0 && undo_depth == 0);
     ui_power_on();
-    bad += check("SAMPLE factory presets: 1.0's four (PIANO, FLUTE, SAX's alias), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's three",
-                 ENGINES[4]->npresets == 12u && str_eq(ENGINES[4]->presets[11].name, "COLD PARLOR") && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
+    bad += check("SAMPLE factory presets: 1.0's four (PIANO; FLUTE and SAX: TENOR RECORD's aliases), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's thirteen",
+                 ENGINES[4]->npresets == 22u && str_eq(ENGINES[4]->presets[12].name, "NOLA AHH") && str_eq(ENGINES[4]->presets[18].name, "BATTLE HORN") && str_eq(ENGINES[4]->presets[21].name, "GHOST MMM") && preset_hidden(ENGINES[4], 2) && str_eq(ENGINES[4]->presets[11].name, "COLD PARLOR") && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
                  str_eq(ENGINES[4]->presets[10].name, "MUSIC BOX") && str_eq(ENGINES[4]->presets[0].name, "PIANO") &&
-                 str_eq(ENGINES[4]->presets[3].name, "FLUTE") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
+                 str_eq(ENGINES[4]->presets[3].name, "TENOR RECORD") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
                  str_eq(ENGINES[4]->presets[8].name, "FOLK HARP") && preset_hidden(ENGINES[4], 4));
     {   /* TRANH (SET 1, preset 1) is gone: both are PIANO aliases, kept for old data, never offered */
         const param_desc_t *sd = &ENGINES[4]->edit[0];
@@ -512,14 +512,14 @@ static int test_sound_loads(void)
         apply_preset_to(TSEL, 1);
         bad += check("SAMPLE: old SET 1 / preset 1 (TRANH) play PIANO; browsing and knobs skip them",
                      SMP_SETS[1].z0 == SMP_SETS[0].z0 && SMP_SETS[1].nz == SMP_SETS[0].nz && pos == pos0 &&
-                     shown == 7u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's three) */
-                     str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 2 && enum_step(sd, 2, 1) == 0 &&
-                     enum_step(sd, 1, 2) == 2 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
+                     shown == 17u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's thirteen) */
+                     str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 5 && enum_step(sd, 5, 1) == 0 &&
+                     enum_step(sd, 1, 2) == 5 && enum_orig(sd, 2) == 10 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
                      enum_orig(&ENGINES[8]->edit[0], 1) == 0);
         bad += check("SAMPLE / GRAIN SET 4 (PERC, retired): a PIANO alias, knobs skip it, USR1..3 stay 5..7",
                      str_eq(sd->names[SMP_SET_PERC], "PIANO") && enum_orig(sd, SMP_SET_PERC) == 0 &&
-                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 2 && enum_orig(sd, 3) == 2 &&   /* (3: SAX until GRAVEDRIFT 3, FLUTE's alias) */ str_eq(sd->names[5], "USR1") &&
-                     str_eq(sd->names[7], "USR3") && sd->max == 13 &&
+                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 0 && enum_orig(sd, 3) == 10 &&   /* (3: SAX until GRAVEDRIFT 3; with 2, FLUTE, the RECORDER's alias since 4.1) */ str_eq(sd->names[5], "USR1") &&
+                     str_eq(sd->names[7], "USR3") && sd->max == 20 &&
                      enum_orig(&ENGINES[8]->edit[0], SMP_SET_PERC) == 0 && SMP_SETS[SMP_SET_PERC].z0 == SMP_SETS[0].z0);
     }
     host_legacy_sample_perc(t);                /* SAMPLE PERC (SET 4, retired after 1.0.2): every load gives DRUM */
@@ -1621,17 +1621,14 @@ static int test_display_preferences(void)
     memcpy(before, host_screen, sizeof before);
     settings.palette = 5; palette_set(5);
     press(B_OCTUP);
-    bad += check("COLOR OCT+ previews the next palette (PAPER, light) without closing the menu",
+    bad += check("COLOR OCT+ previews the next palette (PARCHMENT, light) without closing the menu",
                  settings.palette == 6 && T_BG == UI_PALETTES[6].bg && ux.light && ui.menu == 1 && !song.octave &&
                  memcmp(before, host_screen, sizeof before) && !memcmp(sounds, trk, sizeof sounds));
     turn(EN_K1, 1);
-    bad += check("COLOR KNOB 1 steps on to HI-CON, DRIFT (id 8), NIGHT, MONO (black and white), CRYPT (GHOULBOX), then wraps to GREY",
-                 settings.palette == 7 && (turn(EN_K1, 1), settings.palette == UI_DRIFT_INDEX) &&
-                 str_eq(UI_PALETTES[UI_DRIFT_INDEX].name, "DRIFT") && (turn(EN_K1, 1), settings.palette == 9u) &&
-                 T_BG == 0u && str_eq(UI_PALETTES[9].name, "NIGHT") && (turn(EN_K1, 1), settings.palette == UI_BW_INDEX) &&
-                 str_eq(UI_PALETTES[UI_BW_INDEX].name, "MONO") && T_BG == 0u && T_TEXT == 0xFFFFu &&
-                 (turn(EN_K1, 1), settings.palette == UI_CRYPT_INDEX) && str_eq(UI_PALETTES[UI_CRYPT_INDEX].name, "CRYPT") &&
-                 (turn(EN_K1, 1), settings.palette == UI_GREY_INDEX) && str_eq(UI_PALETTES[UI_GREY_INDEX].name, "GREY"));
+    k = settings.palette == UI_BW_INDEX && str_eq(UI_PALETTES[UI_BW_INDEX].name, "VOID") && T_BG == 0u && T_TEXT == 0xFFFFu;
+    turn(EN_K1, 1);
+    bad += check("COLOR KNOB 1 steps on to VOID (black and white), then wraps to DRIFT: the eight, never the tests' GREY",
+                 k && NPALETTES == 8u && settings.palette == UI_DRIFT_INDEX && str_eq(UI_PALETTES[UI_DRIFT_INDEX].name, "DRIFT"));
     settings.lowcut = 2;
     ui.menu_sel = MI_LOWCUT;
     press(B_OCTUP);
@@ -1654,7 +1651,7 @@ static int test_display_preferences(void)
     k = ui.menu == 1 && settings.lowcut == 0u;         /* (OCT- at the first value: nothing, the menu stays) */
     press(B_HOME);
     bad += check("HOME leaves display preferences without changing musical state (OCT- no longer closes)",
-                 k && !ui.menu && settings.palette == UI_GREY_INDEX && !memcmp(sounds, trk, sizeof sounds));
+                 k && !ui.menu && settings.palette == UI_DRIFT_INDEX && !memcmp(sounds, trk, sizeof sounds));
     return bad;
 }
 
@@ -4194,16 +4191,16 @@ static int test_quick_layers(void)
         eng_list_pos(&tot);
         btn_down(B_EDIT); frame();
         c0 = eng_list_pos(&tot);                        /* (GHOULBOX 1.1: SAMPLE's kept presets are its four CC0 sets) */
-        ok = c0 == 0u && tot == 7u && TSEL->preset == 5u;
-        for (n = 0; n < 14u; n++) {                     /* round both ways: the four and Nola Drift's three, never the aliases (1, 4) */
-            turn(EN_K2, n < 7u ? 1 : -1);
+        ok = c0 == 0u && tot == 17u && TSEL->preset == 5u;
+        for (n = 0; n < 34u; n++) {                     /* round both ways: the four and Nola Drift's thirteen, never the aliases (1, 4) */
+            turn(EN_K2, n < 17u ? 1 : -1);
             seen |= 1u << TSEL->preset;
             alias |= TSEL->preset == 1u || TSEL->preset == 4u;
         }
         (void)c1; (void)c2;
-        ok &= !alias && seen == (0x7Fu << 5) && TSEL->eng_req == ENGI_SAMPLE;
+        ok &= !alias && seen == (0x1FFFFu << 5) && TSEL->eng_req == ENGI_SAMPLE;
         btn_up(B_EDIT); frame();
-        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's three both ways, never an alias", ok);
+        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's thirteen both ways, never an alias", ok);
     }
     song.playing = 0;
     lay_combo(B_EDIT, white(LY_INIT));
@@ -5170,7 +5167,7 @@ static int test_fm4_retired(void)
                  eng_step(ENGI_FM6, -1) == 0u && eng_step(0, -1) == 11u);
     {   /* the display order (engines.c ENGINE_ORDER): every engine one can pick once; the PRESETS list follows it */
         static const char *const ORDER[] = {"ANALOG", "FM6", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN",
-                                            "PHYS", "GURDY", "LUNG", "BONE", "NOISE"};
+                                            "PHYS", "GURDY", "LUNG", "BONE", "GLASS", "NOISE"};
         uint32_t last = 0xFFu, r = 0, n = 0;
         ok = NENG_SHOWN == NELEM(ORDER);
         for (i = 0; ok && i < NENG_SHOWN; i++)
@@ -9517,40 +9514,40 @@ static int test_hidden_presets(void)
             ;
         if (k == en->npresets) { printf("  no %s preset %s\n", en->name, GB_HIDDEN[i].name); ok = 0; }
     }
-    bad += check("hidden presets: 47 names (PIANO covers SAMPLE's two), each one a real preset",
-                 ok && NELEM(GB_HIDDEN) == 47u);
+    bad += check("hidden presets: 46 names (PIANO covers SAMPLE's two), each one a real preset",
+                 ok && NELEM(GB_HIDDEN) == 46u);
     preset_all_pos(&total);
-    ok = total == 79u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7) */
+    ok = total == 92u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS) */
     for (i = 0; i < total; i++) {
         e = preset_all_at(i, &k);
         ok &= e < NENGINES && !preset_hidden(ENGINES[e], k);
         for (uint32_t j = 0; j < NELEM(KEEP); j++)
             shown += str_eq(ENGINES[e]->presets[k].name, KEEP[j]);
     }
-    bad += check("hidden presets: the PRESETS list holds the 79 kept, none hidden", ok && shown >= NELEM(KEEP));
-    ok = NENG_SHOWN == 14u + FELUCCA_FM4 && !eng_ok(ENGI_SLICE) && !eng_ok(ENGI_DRUM);
+    bad += check("hidden presets: the PRESETS list holds the 92 kept, none hidden", ok && shown >= NELEM(KEEP));
+    ok = NENG_SHOWN == 15u + FELUCCA_FM4 && !eng_ok(ENGI_SLICE) && !eng_ok(ENGI_DRUM);
     for (i = 0, k = 0; i < NENG_SHOWN; i++) {
         ok &= eng_vis(i) != ENGI_SLICE && eng_vis(i) != ENGI_DRUM;
         k |= eng_vis(i) == ENGI_SAMPLE;
     }
-    bad += check("hidden engines: SLICE and DRUM not offered; SAMPLE is (14 engines, LUNG and BONE among them)", ok && k);
+    bad += check("hidden engines: SLICE and DRUM not offered; SAMPLE is (15 engines; LUNG, BONE and GLASS among them)", ok && k);
     select_engine(ENGI_SAMPLE);
     bad += check("1.1: picking SAMPLE loads BOWED PSALT (its first kept preset), SET 8",
                  str_eq(ENGINES[ENGI_SAMPLE]->presets[TSEL->preset].name, "BOWED PSALT") && TSEL->p[P_E0] == 8);
     {
         const param_desc_t *sd = &ENGINES[ENGI_SAMPLE]->edit[0];
-        int32_t v = 8, seen[8], n;
-        for (n = 0; n < 8; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
-        bad += check("1.1: the SET knob from PSALTERY: RENORGAN RECORDER FOLKHARP SCALEPIANO MUSICBOX USR1 USR2 USR3",
-                     seen[0] == 9 && seen[1] == 10 && seen[2] == 11 && seen[3] == 12 && seen[4] == 13 && seen[5] == 5 && seen[6] == 6 && seen[7] == 7);
+        int32_t v = 8, seen[15], n;
+        for (n = 0; n < 15; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
+        bad += check("1.1: the SET knob from PSALTERY: RENORGAN RECORDER FOLKHARP SCALEPIANO MUSICBOX, her voice and the horns, USR1 USR2 USR3",
+                     seen[0] == 9 && seen[1] == 10 && seen[2] == 11 && seen[3] == 12 && seen[4] == 13 && seen[5] == 14 && seen[11] == 20 && seen[12] == 5 && seen[13] == 6 && seen[14] == 7);
         for (k = 0; k < ENGINES[ENGI_GURDY]->npresets && !str_eq(ENGINES[ENGI_GURDY]->presets[k].name, "BAGPIPE"); k++)
             ;
         bad += check("1.1: GURDY has BAGPIPE, browsable", k < ENGINES[ENGI_GURDY]->npresets && !preset_hidden(ENGINES[ENGI_GURDY], k));
         {   /* review: an old GRAIN sound on SRC 1 or 4 (aliases, at the order's end): a turn either way leaves it */
             const param_desc_t *gd = &ENGINES[8]->edit[0];
-            bad += check("1.1: GRAIN SRC on an alias (1, 3, 4): turning right or left moves to a real set",
-                         param_turn(gd, 1, 1) == 2 && param_turn(gd, 4, 1) == 2 && param_turn(gd, 1, -1) == 2 &&
-                         param_turn(gd, 4, -1) == 2 && param_turn(gd, 3, 1) == 2 && param_turn(gd, 3, -1) == 2);
+            bad += check("1.1: GRAIN SRC on an alias (1 .. 4): turning right or left moves to a real set",
+                         param_turn(gd, 1, 1) == 0 && param_turn(gd, 4, 1) == 0 && param_turn(gd, 1, -1) == 0 &&
+                         param_turn(gd, 4, -1) == 0 && param_turn(gd, 3, 1) == 0 && param_turn(gd, 3, -1) == 0 && param_turn(gd, 2, 1) == 0);
         }
         {   /* 1.2: LOW DRONE (VOICE) and SHAWM (TRIO), browsable */
             uint32_t a2, b2;
@@ -9564,8 +9561,8 @@ static int test_hidden_presets(void)
         bad += check("1.2: patterns 18..21 MARCH LAMENT ARPEGGIO ANTIPHON, after 1.0's (none renumbered)", NPATTERNS >= 21u &&
                      str_eq(PATTERNS[13].name, "DIRGE") && str_eq(PATTERNS[16].name, "PEDAL") && str_eq(PATTERNS[17].name, "MARCH") &&
                      str_eq(PATTERNS[18].name, "LAMENT") && str_eq(PATTERNS[19].name, "ARPEGGIO") && str_eq(PATTERNS[20].name, "ANTIPHON"));
-        bad += check("1.1: the SET knob never stops on an alias (1, 3, 4)", param_turn(sd, 2, 1) == 2 && param_turn(sd, 2, 2) == 2 &&
-                     param_turn(sd, 0, 1) == 2 && param_turn(sd, 2, -1) == 0);
+        bad += check("1.1: the SET knob never stops on an alias (1 .. 4)", param_turn(sd, 0, 1) == 0 && param_turn(sd, 0, 2) == 0 &&
+                     param_turn(sd, 7, 1) == 0 && param_turn(sd, 0, -1) == 7);
     }
     select_engine(0);
     ok = TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "VELVET GRAVE");

@@ -1,58 +1,98 @@
 # GRAVEDRIFT
 
-Nola Drift's dungeon synth for the M-VAVE FM-1: haunted pads, ghost choirs, organs, a hurdy-gurdy engine, a cathedral hall
-reverb, tape and crush. A tarot deck that writes music. And Roland P-6 inspired sequencing: 64 patterns in 4 banks of 16,
-switched while the music plays, from the keys or over MIDI.
+**A haunted dungeon synth for the M-VAVE FM-1, by [Nola Drift](https://noladrift.com/).** Free custom firmware: it turns the FM-1
+into four tracks of ghost choirs, old horns, accordion, bone flute, wine glasses, organs and hurdy-gurdy, in a cathedral that
+blooms.
 
-**It is made from [GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) by Jason Persinger.** Most of
-its sounds and engines are his work. GRAVEDRIFT is unofficial: not affiliated with or endorsed by him, Roland or M-VAVE.
-It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
+![GRAVEDRIFT on the FM-1: the start screen, the sounds, Answer, and the Low Way screen](docs/screens.png)
 
-<!-- STATUS: replace this note when v4.0 is released -->
-> **This page describes version 4.0, which is not released yet.** It is a test version. The released version is **2.0**:
-> [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
->
-> **4.0 has only been tested on a computer so far.** 3.3 works on Nola Drift's own FM-1 (one unit, 28 December 2026). Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
+**[Play it in your browser](https://sammibabe666.github.io/gravedrift/webapp/emu/)** ·
+**[Install it](https://sammibabe666.github.io/gravedrift/webapp/installer/)** ·
+[Hear Nola Drift](https://noladrift.bandcamp.com/) · [Report a problem](https://github.com/SammiBabe666/gravedrift/issues)
 
-## New in 4.0
+It is made from **[GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) by Jason Persinger**, which is built on
+**[Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita**. Most of its sounds and engines are their work. GRAVEDRIFT is
+unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 
-**No drums, two new instruments, and a room that breathes.** 3.3.1 stays as the last version with drums and the Oracle.
+<!-- STATUS: remove this note when v4.1 is released -->
+> **This page describes version 4.1, which is not released yet** and has only been tested on a computer. The released version is **2.0**:
+> [its page](https://github.com/SammiBabe666/gravedrift/tree/main).
 
-- **LUNG**, a new engine: an old accordion. Pairs of reeds tuned a hair apart, one pair of arms that pushes, turns and gets
-  tired. PARLOR and CARNIVAL.
-- **BONE FLUTE** (BONE), a new engine: a small pipe whose low and high voices fight over the same breath, so it cracks and
-  jumps. LONELY BONE, BONE BREATH and CRACKED BONE.
-- **BLOOM**, a breathing room, on KNOB 4 of the REVERB page. [How](#bloom)
-- **PORCELAIN** (PHYS) and **BLACK VESPER** (VOICE), two new sounds.
-- **It starts quiet**, with PORCELAIN, BLACK VESPER, PARLOR and LONELY BONE on the four tracks. After that it comes back as you
-  left it. [How](#it-remembers)
-- **Gone: the drums**, and the drum loop that was hidden in SLICE. A drum track in an older project goes silent and keeps its
-  steps: 3.3.1 plays it as before.
-- **Gone: the Oracle and the start-up sequence.** Pattern A01 is empty until you save something there. Pieces the Oracle wrote
-  that you saved as projects still open; their drums are silent.
-- A project saved with LUNG or BONE does not open in 3.3.1 or older.
+## What it does
 
-## Since 2.0
+- **92 sounds, 15 engines.** [The whole list](#the-sounds)
+- **Nola Drift's own voice**, as an instrument you can play.
+- **[Bloom](#bloom):** one knob turns the reverb into a huge room that rises behind every note.
+- **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
+- **[Haunt](#haunt):** notes you delete come back now and then, as ghosts.
+- **[64 patterns](#patterns)** in 4 banks, switched while the music plays, from the keys or over MIDI. Inspired by the Roland P-6.
+- **In-scale keys.** Pick a scale, and the white keys never play a wrong note.
+- **[It remembers](#it-remembers).** Switch it off, switch it on, and you are where you were.
+- **[The Low Way screen](#the-low-way-screen):** left alone, it goes dark, with a moth and a line to keep you company.
+- **[Eight colours](#colours)**, from Nola Drift's own world.
 
-Versions 3.0 to 3.3.1 were not public.
+## Your first five minutes
 
-- **Answer.** Give it a short phrase of your own and it answers with variations: higher, lower, backwards, sparser, busier, or
-  the same rhythm with new notes. Nothing is written until you keep one. [How](#answer)
-- **Haunt.** Notes you delete leave ghosts. Turn HAUNT up and they come back now and then, faint and a little late. It is
-  off until you turn it up, and a delete is still a delete. [How](#haunt)
-- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, flapping about, one of 111 lines
-  from her [Low Way](https://noladrift.com/the-low-way/), and one of her Drift Glyphs. [How](#the-low-way-screen)
-- **Long notes in one turn.** On SEQ › STEP, the PRESETS knob makes a note longer or shorter. [How](#long-notes)
-- **All 64 patterns in the backup.** The web editor's *Save backup* and *Restore backup* include them. [How](#backup)
-- **Fifteen new sounds.** New in 3.3.1: VELVET GRAVE and SLOW POISON (ANALOG), SICK LULLABY (PHASE), COLD PARLOR (SAMPLE,
-  made from Nola Drift's own piano), BLK MASCARA (TRIO), FOG VEIL (GRAIN), BONE CHIME (PHYS). Since 3.0: STATIC VEIL (ANALOG), GHOST RADIO (LOFI), HAUNTED OHHH (VOICE), THE LOW WAY (TRIO), TAPE ORGAN
-  (WHEEL), BELL TOWER (PHYS), and two made from Nola Drift's own recordings, MOTHLIGHT and DROWNED KEYS (GRAIN).
-- **A new look:** Nola Drift's colours (DRIFT, the default), her moth and her Drift Glyphs. GHOULBOX's look is still in the
-  menu as CRYPT.
-- **Gone: SOFT PAD and CLOUD PAD.** VELVET GRAVE and FOG VEIL are in their places. A project saved with either still sounds
-  as you saved it, under the new name.
-- **Gone: DREAM.** ANSWER is there now. What DREAM wrote in your projects stays as you saved it.
-- **Gone: SAX.** It was already hidden; an old project that used it plays FLUTE.
+1. Switch on. There are no notes yet, just four instruments waiting, one on each track: porcelain, a dark choir, an accordion and
+   a bone flute.
+2. Play the keys. Turn **ALGORITHM** to move between the four tracks.
+3. Turn **PRESETS** for another sound. For Nola Drift's voice, hold **EDIT** and press the fifth white key from the left, let go,
+   and turn PRESETS until you see NOLA AHH.
+4. Tap **FX** until REVERB shows, and turn **KNOB 4** up slowly. That is Bloom.
+5. Press **REC**, then **PLAY**, and play something short. It loops, and you can add more each time round. Press REC again when
+   you are done, and PLAY to stop.
+6. Tap **HOME** until ANSWER shows, and press the first white key. It answers you.
+
+## Install
+
+You need an FM-1, a USB cable that carries data, and Chrome or Edge on a computer.
+
+1. **Save a backup first**, with the editor of the firmware you have now.
+2. Open [the installer](https://sammibabe666.github.io/gravedrift/webapp/installer/) and plug the FM-1 straight into the computer.
+3. Press Install, and leave the cable in until the bar reaches 100% and the FM-1 has started again.
+
+**This is unofficial custom firmware. Install it at your own risk.** It works on Nola Drift's own FM-1; yours may differ. If an
+install fails and the FM-1 no longer starts, recovering it needs a
+[Transporter](https://github.com/kurogedelic/FM-1-transporter).
+
+**What it takes away.** The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once you
+save patterns.
+
+**Coming from another firmware?** Saving patterns writes to the FM-1's memory from 0xA0000 to 0xDBFFF: samples or other work kept
+there are overwritten, and what another firmware saved may not load here.
+
+**Coming from GRAVEDRIFT 2.0?** Your patterns, projects and sounds stay. Drum tracks go silent and keep their steps.
+
+**Going back.** Use [GHOULBOX's own installer](https://ghoulbox.messy.quest/webapp/installer/). Your projects and sounds stay; the 64
+patterns do not work there.
+
+## The sounds
+
+| Engine | What it is | Sounds |
+|---|---|---|
+| **SAMPLE** | Nola Drift's voice | NOLA AHH, NOLA OHH, NOLA MMM, NOLA BREATH, GHOST AHH, GHOST OHH, GHOST MMM |
+| | horns, from real players | OLD HORN, HUNTING HORN, BATTLE HORN |
+| | her piano and music box | SCALE PIANO, MUSIC BOX, COLD PARLOR |
+| | old instruments | TENOR RECORD, BOWED PSALT, REN ORGAN, FOLK HARP |
+| **LUNG** | an old accordion that gets tired | PARLOR, CARNIVAL |
+| **BONE** | a bone flute that cracks | LONELY BONE, BONE BREATH, CRACKED BONE |
+| **GLASS** | a wet finger on wine glasses | CLEAR GLASS, SHIVER GLASS, BLACK GLASS |
+| **GURDY** | a hurdy-gurdy | HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE |
+| **VOICE** | choirs | CHOIR AAH, BLACK VESPER, MONKS, CRYPT CHOIR, WRAITH, LOW DRONE, HAUNTED OHHH |
+| **WHEEL** | organs | FULL ORGAN, SOFT FLUTE, CRYPT ORGAN, CATHEDRAL, HARMONIUM, TOWER FLUTE, TAPE ORGAN |
+| **PHYS** | struck and plucked things | BONE CHIME, PORCELAIN, LUTE, HARPSICHORD, DUNGEON HARP, GURDY DRONE, BELL TOWER |
+| **ANALOG** | warm, slow synths | VELVET GRAVE, PWM STR, SLOW POISON, SUB BASS, WIND, STRINGS, CRYPT PAD, FROST STR, WAR HORN, DIRGE BASS, STATIC VEIL |
+| **TRIO** | three oscillators | BLK MASCARA, CHIP CHOIR, FANTASY PAD, MOURN HORN, STRING MACH, SHAWM, THE LOW WAY |
+| **FM6** | glass, bells, brass | BELL, PAD, FRENCH HORN, VIRGINAL, GLASS CHOIR, DARK STRINGS, LOFI FLUTE, PIPE ORGAN, TUBA |
+| **GRAIN** | clouds of tiny pieces | FOG VEIL, FROZEN, MOTHLIGHT, DROWNED KEYS |
+| **LOFI** | old game machines | TOWER LEAD, CASIO CHOIR, RECORDER, GHOST RADIO |
+| **PHASE** | bent waves | STRING, SICK LULLABY, GRIM BRASS |
+| **NOISE** | places | CAVE WIND, TORCH |
+
+There are no drums. Pair it with a drum machine, or let it breathe.
+
+**GLASS, knob by knob:** RUB is how fast the finger goes round, WET the squeak, RIM the edge of the tone, SHIV the shiver, and CHIP
+a chipped glass.
 
 ## Bloom
 
@@ -65,13 +105,6 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
 - It uses the HALL. If your REVERB TYPE is ROOM or SPRING, turning BLOOM up from zero switches to HALL, and all the way down
   switches back.
 - Your own SIZE, DAMP, TYPE and TAPE are never changed. BLOOM is saved with the project.
-
-## It remembers
-
-Switch the FM-1 off and on, and the sounds, knobs, steps and tempo are as you left them. It writes them down about three
-seconds after your last change, when the sequencer is stopped and nothing sounds, and at most every 30 seconds. So before you
-switch off: press stop, and give it half a minute to be sure (five seconds is enough if you had changed nothing for a while). While the sequencer plays, nothing is written. MENU > SYSTEM > RESTORE LAST turns
-it off. To hear the four starting instruments again: tap HOME until SCENES shows, and press the first white key.
 
 ## Answer
 
@@ -104,12 +137,6 @@ it off. To hear the four starting instruments again: tap HOME until SCENES shows
 - Switching to another pattern, project, scene or card clears them. So does switching off, which also turns HAUNT to OFF.
 - They do not play in SONG mode.
 
-## The Low Way screen
-
-It comes after two minutes without a touch, also while music plays. Touch anything and the page is back, and that key, button
-or knob does its normal job. On HOME › HAUNT, **KNOB 3** sets the time: OFF, 1, 2, 5, 10 or 20 minutes. SCREEN OFF in the menu
-still works, and turns the screen off completely.
-
 ## Patterns
 
 - **SEQ › BANKS.** Tap SEQ until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys pick a pattern.
@@ -124,8 +151,34 @@ A pattern holds all four tracks' steps, lengths, timing and automation. It does 
 ## Long notes
 
 On SEQ › STEP, turn **KNOB 1** to your note, then turn **PRESETS**: right for longer, left for shorter, a step per click. It
-stops at the next note and never writes over one. In step recording it works on the note you just entered. PRESETS used to
-do the same as KNOB 1 on this page; on every other page it is as before.
+stops at the next note and never writes over one. In step recording it works on the note you just entered.
+
+## In-scale keys
+
+On the SCL page set QNT to INKEY and pick a scale: the white keys climb the scale from the far-left one, the black keys play its
+chords. It works with any sound, and in step entry too.
+
+## It remembers
+
+Switch the FM-1 off and on, and the sounds, knobs, steps and tempo are as you left them.
+
+- Before you switch off: press stop, and give it half a minute. It saves about three seconds after your last change, at most
+  every 30 seconds, and never while the sequencer plays.
+- To hear the four starting instruments again: tap HOME until SCENES shows, and press the first white key.
+- MENU > SYSTEM > RESTORE LAST turns it off.
+
+## The Low Way screen
+
+Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, one of 111 lines from her
+[Low Way](https://noladrift.com/the-low-way/), and one of her Drift Glyphs. It comes while music plays, too. Touch anything and the page is back, and that key, button
+or knob does its normal job. On HOME › HAUNT, **KNOB 3** sets the time: OFF, 1, 2, 5, 10 or 20 minutes. SCREEN OFF in the menu
+still works, and turns the screen off completely.
+
+## Colours
+
+![The eight colours: DRIFT, MIDNIGHT, VELVET, CRIMSON, CANDLE, GLYPH, PARCHMENT, VOID](docs/colours.png)
+
+Hold HOME for the menu. **COLOR**, the first row, has DRIFT, MIDNIGHT, VELVET, CRIMSON, CANDLE, GLYPH, PARCHMENT and VOID.
 
 ## Backup
 
@@ -133,43 +186,32 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 *Restore backup* replaces what is on the FM-1 with what is in the file. Older backups still work, and leave your
 patterns alone.
 
-## Also in it, since 2.0
+## What changed
 
-- **SCALE PIANO** and **MUSIC BOX**, under SAMPLE, recorded by Nola Drift.
-- **In-scale keys.** On the SCL page set QNT to INKEY and pick a scale: the white keys climb the scale from the far-left
-  one, the black keys play its chords. Any sound, and in step entry too.
-- **Sounds carry on.** A long note in a playing sequence keeps sounding when you change the track's sound.
+**New in 4.1:** Nola Drift's voice, the three horns, GLASS and the eight colours. FLUTE is gone (it was hidden): an old project that
+used it plays TENOR RECORD, and FOG VEIL is made from that recorder now.
 
-## What it takes away
+**New since 2.0:** LUNG and BONE, Bloom, Answer, Haunt, the Low Way screen, It remembers, long notes in one turn, all 64 patterns in
+the backup, and many new sounds. In between, versions 3.0 to 4.0 were not public.
 
-The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once you
-save patterns.
+**Gone since 2.0:** the drums, the starter sequence, DREAM, SAX (it plays TENOR RECORD), and SOFT PAD and CLOUD PAD (VELVET GRAVE
+and FOG VEIL took their places; a project saved with either sounds as you saved it).
 
-**Coming from another firmware?** Save a backup with that firmware's own editor first. Saving patterns writes to the
-FM-1's memory from 0xA0000 to 0xDBFFF: samples or other work kept there are overwritten, and what another firmware
-saved may not load here.
+**One way only:** a project saved with a sound that is new in 4.1 does not open, or does not sound right, in an older version.
 
-**Coming from GRAVEDRIFT 2.0?** Installing does not touch your patterns, projects or sounds.
+## For the curious
 
-## Its ID
-
-An FM-1 running edition 3 answers as **FM-1_66614403** (the last two digits are the edition; 2.0 is FM-1_66614402).
-
-## Going back
-
-Use [GHOULBOX's own installer](https://ghoulbox.messy.quest/webapp/installer/). Your projects and sounds stay; the 64
-patterns do not work there.
-
-## Building
+An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are the edition; 2.0 is FM-1_66614402). It was called
+"GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.0` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
 |---|---|---|
 | Pattern banks | `banks.c`, `bank_store.c`, `bank_ui.c` | `banks_test.c` |
-| LUNG, BONE, BLOOM | `eng_lung.c`, `eng_bone.c`, `bloom.c` | `four_test.c` |
+| LUNG, BONE, GLASS, BLOOM | `eng_lung.c`, `eng_bone.c`, `eng_glass.c`, `bloom.c` | `four_test.c` |
 | Answer | `answer.c`, `answer_ui.c` | `answer_test.c` |
 | Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
 | The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |
@@ -181,12 +223,14 @@ The recordings are in `assets/nola-drift/samples/`.
 
 ## Credits and licence
 
-GHOULBOX is by **Jason Persinger**, built on **Felucca** by **Leo Kuroshita / Hügelton Instruments**. Please support
+GRAVEDRIFT is by **Nola Drift**. GHOULBOX is by **Jason Persinger**, built on **Felucca** by **Leo Kuroshita / Hügelton Instruments**. Please support
 the originals: [GHOULBOX on Ko-fi](https://ko-fi.com/ghoulbox), [Felucca](https://github.com/hugelton/Felucca). Based on
 GHOULBOX 2.4.1 (commit 3b61f24); changed by Nola Drift, December 2026. Report problems with this edition here, not to
 them. The original readme is in [docs/GHOULBOX-README.md](docs/GHOULBOX-README.md).
 
-GPL-3.0-only, see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). The two recordings are by
-Nola Drift, GPL-3.0-only with the rest; her song *A Mirror Without a Face* itself is not part of this project or its
+GPL-3.0-only, see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). Scale Piano, Music Box
+and the Nola voices are recorded by Nola Drift, GPL-3.0-only with the rest; her song *A Mirror Without a Face* itself is not part of this project or its
 licence. Neither is the Nola Drift logo: please don't use it for your own version. M-VAVE and FM-1 are trademarks of their
 owners; this project is not affiliated with or endorsed by them.
+
+The horns, recorder, psaltery, organ and harp are made from recordings by Versilian Studios (VSCO-2 Community Edition and VCSL), CC0.

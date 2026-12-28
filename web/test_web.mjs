@@ -52,7 +52,7 @@ async function editorMock() {
   inp.onmidimessage = (e) => link.receive(e.data);
   const rq = async (r, o) => link.request(r, o);
   const info = E.parse[E.CMD.INFO](await rq(E.req.info()));
-  ok(info.nengines === 17 && info.engines[15] === "LUNG" && info.engines[16] === "BONE" && info.engines[1] === "-" && info.engines[12] === "FM6" && info.engines[13] === "-" && info.engines[14] === "GURDY"
+  ok(info.nengines === 18 && info.engines[15] === "LUNG" && info.engines[16] === "BONE" && info.engines[17] === "GLASS" && info.engines[1] === "-" && info.engines[12] === "FM6" && info.engines[13] === "-" && info.engines[14] === "GURDY"
  && info.engines[5] === "VOICE" && info.engines[6] === "TRIO" && info.engines[7] === "WHEEL" && info.engines[8] === "GRAIN" && info.engines[9] === "PHYS" && info.engines[10] === "DRUM" && info.engines[11] === "NOISE" && info.pcount === 113 && info.pe0 === 105 && info.engines[4] === "SAMPLE",
     "editor: INFO");
   let descs = 0;
@@ -131,7 +131,7 @@ async function editorMock() {
   const names = [];
   for (let e = 0; e < info.nengines; e++) names.push(E.parse[E.CMD.NAMES](await rq(E.req.names(e))).names);
   let prefs = await E.readDevicePreferences(rq, info, names);
-  ok(info.uiCaps === 9 && prefs.palettes.length === 10 && prefs.palettes[0] === "GREY" && prefs.palettes.includes("HI-CON") && prefs.palettes[8] === "NIGHT" && prefs.palettes[9] === "MONO",
+  ok(info.uiCaps === 9 && prefs.palettes.length === 8 && prefs.palettes[0] === "DRIFT" && prefs.palettes.includes("GLYPH") && prefs.palettes[6] === "PARCHMENT" && prefs.palettes[7] === "VOID",
      "editor: preference capabilities (palette, favorites) and palette names");
   const pal = E.parse[E.CMD.UI_SET](await rq(E.req.uiSet(0, 2)));
   ok(pal.rc === 0 && pal.palette === 2, "editor: display preference 0 (palette) round trip");
@@ -157,8 +157,8 @@ async function editorMock() {
   ok(!prefs.favorites[info.nengines][31] && !E.devicePresetRows(info, names, prefs).some((r) => r.user), "editor: erased slot disappears and loses star");
   {   /* the lists in the device's order (engines.c ENGINE_ORDER): FM6 second, DRUM last, "-" never; the numbers stay */
     const shown = E.engineOrder(info.engines).map((i) => info.engines[i]);
-    ok(shown.join() === "ANALOG,FM6,PHASE,LOFI,SAMPLE,VOICE,TRIO,WHEEL,GRAIN,PHYS,GURDY,LUNG,BONE,NOISE" &&
-       E.engineOrder(info.engines)[1] === 12 && E.engineOrder(info.engines)[10] === 14 && E.engineOrder(info.engines)[13] === 11,
+    ok(shown.join() === "ANALOG,FM6,PHASE,LOFI,SAMPLE,VOICE,TRIO,WHEEL,GRAIN,PHYS,GURDY,LUNG,BONE,GLASS,NOISE" &&
+       E.engineOrder(info.engines)[1] === 12 && E.engineOrder(info.engines)[10] === 14 && E.engineOrder(info.engines)[14] === 11,
        "editor: engines listed FM6 second, NOISE last; SLICE and DRUM not offered (indices kept)");
     ok(E.engineOrder(["ANALOG", "X", "-", "NOISE", "FM6"]).join() === "0,4,3,1", "editor: an unknown engine follows the known ones");
     ok(E.engineOrder(["ANALOG", "DRUM", "SAMPLE", "SLICE"]).join() === "0,2", "editor: the retired engines (SLICE, DRUM) are not listed");
@@ -313,12 +313,12 @@ async function editorSamplePresets() {
   const names = E.parse[C.NAMES](await rq(E.req.names(4)));
   await rq(E.req.preset(4, 0));
   const set = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
-  ok(eq(names.names, ["PIANO", "PIANO", "FLUTE", "FLUTE", "PIANO", "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "SCALE PIANO", "MUSIC BOX", "COLD PARLOR"])
-    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "FLUTE", "FLUTE"]) && set.names[4] === "PIANO"
-    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX"]),
-    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them");
-  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 2 && E.aliasOf(set.names, 5) === 5 &&
-     E.aliasOf(set.names, 4) === 0 && E.aliasOf(set.names, 3) === 2 && E.aliasOf(names.names, 3) === 2, "SAMPLE: an entry named like an earlier one is an alias of it");
+  ok(eq(names.names, ["PIANO", "PIANO", "TENOR RECORD", "TENOR RECORD", "PIANO", "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "SCALE PIANO", "MUSIC BOX", "COLD PARLOR", "NOLA AHH", "NOLA OHH", "NOLA MMM", "NOLA BREATH", "OLD HORN", "HUNTING HORN", "BATTLE HORN", "GHOST AHH", "GHOST OHH", "GHOST MMM"])
+    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "RECORDER", "RECORDER"]) && set.names[4] === "PIANO"
+    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX", "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"]),
+    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them; FLUTE and SAX the recorder's");
+  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 7 && E.aliasOf(set.names, 5) === 5 &&
+     E.aliasOf(set.names, 4) === 0 && E.aliasOf(set.names, 3) === 10 && E.aliasOf(names.names, 3) === 7, "SAMPLE: an entry named like an earlier one is an alias of it");
   const alias = E.parse[C.PRESET](await rq(E.req.preset(4, 1)));
   const setAlias = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 1)));
   const setPerc = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 4)));
@@ -703,7 +703,7 @@ async function editorLibrarian() {
   ok(file.format === "felucca-library" && file.version === 1 && file.pCount === 113 && file.paramLabels.length === 113 && file.paramLabels[81] === "CHRD" && file.paramLabels[82] === "VOIC" &&
     file.paramLabels[83] === "KICK" && file.paramLabels[90] === "BELL" && file.paramLabels.slice(91, 96).join() === "SYNC,TRIG,POL,QNTZ,SPRD" &&
     file.paramLabels.slice(96, 105).join() === "-,-#2,-#3,-#4,-#5,-#6,-#7,TEMP,RING" &&
-    file.engines.length === 17,
+    file.engines.length === 18,
     "library file: versioned, with P_COUNT, labels and engines");
   const back = E.readLibraryFile(file, ctx);
   ok(back.patches.length === 2 && !back.skipped && eq(back.patches[0].p, cap.p) && eq(back.patches[1].p, bass.p)

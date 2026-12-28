@@ -35,35 +35,33 @@ import sys
 from pathlib import Path
 
 # name, bg, surf, text, theme, accent (8-bit RGB; stored as RGB565)
+# GRAVEDRIFT 4.1: eight of Nola Drift's own (noladrift.com's colours) in place of Felucca's and GHOULBOX's twelve. GREY is
+# last and not offered (UI_NPALETTES leaves it out): the pure grayscale the screen tests measure the layout with.
 PALETTES = [
-    ("GREY",   (14, 14, 14),    (36, 36, 36),    (204, 204, 204), (232, 232, 232), (255, 255, 255)),
-    ("GREEN",  (6, 18, 10),     (16, 40, 26),    (226, 244, 230), (84, 214, 120),  (255, 214, 92)),
-    ("AMBER",  (18, 14, 8),     (42, 32, 18),    (246, 236, 216), (255, 168, 40),  (96, 214, 230)),
-    ("ICE",    (8, 16, 24),     (20, 36, 52),    (228, 240, 248), (80, 184, 236),  (255, 140, 100)),
-    ("VIOLET", (16, 12, 28),    (36, 28, 60),    (240, 232, 252), (178, 136, 246), (110, 228, 168)),
-    ("ROSE",   (24, 10, 18),    (52, 22, 40),    (252, 232, 242), (244, 114, 182), (255, 214, 110)),
-    ("PAPER",  (244, 239, 228), (226, 218, 202), (34, 30, 24),    (10, 84, 70),    (172, 56, 8)),
-    ("HI-CON", (0, 0, 0),       (40, 40, 40),    (255, 255, 255), (255, 232, 0),   (0, 230, 255)),
-    # GHOULBOX: index 8 (its devices saved CRYPT as 8 before Felucca 1.0.2 appended NIGHT and MONO here)
-    # GRAVEDRIFT 3: noladrift.com's colours in its place (so an FM-1 on CRYPT, the old default, gets them); CRYPT is last
-    ("DRIFT",  (9, 8, 14),      (30, 25, 42),    (232, 229, 240), (186, 168, 226), (240, 96, 124)),  # void, violet, silver, lavender, crimson
-    # appended (saved ids are indices: append only). #50, the 0.9 look: true black, green-tinted text and lines
-    # (the derived MID / DIM / LINE are tints of TEXT), phosphor-green values, white for the one active thing
-    ("NIGHT",  (0, 0, 0),       (0, 24, 10),     (150, 230, 170), (56, 220, 100),  (255, 255, 255)),
-    # 1.0.2: black and white (the derived tokens are set, not blended: bw()); the old MONO is GREY (id 0)
-    ("MONO",   (0, 0, 0),       (0, 0, 0),       (255, 255, 255), (255, 255, 255), (255, 255, 255)),
-    ("CRYPT",  (14, 11, 8),     (36, 28, 20),    (232, 220, 196), (232, 154, 44),  (232, 76, 64)),   # stone, bone, torch, blood
+    ("DRIFT",     (9, 8, 12),      (36, 26, 54),    (226, 222, 234), (179, 166, 201), (216, 100, 117)),  # void, violet, silver, lavender, crimson
+    ("MIDNIGHT",  (7, 9, 20),      (18, 24, 51),    (217, 222, 236), (138, 158, 212), (216, 100, 117)),
+    ("VELVET",    (14, 8, 24),     (46, 33, 71),    (236, 230, 246), (178, 136, 236), (217, 192, 143)),
+    ("CRIMSON",   (14, 6, 9),      (52, 16, 26),    (240, 226, 230), (228, 112, 130), (207, 204, 216)),
+    ("CANDLE",    (11, 9, 8),      (36, 28, 20),    (236, 224, 200), (206, 172, 104), (216, 100, 117)),
+    ("GLYPH",     (12, 8, 14),     (42, 20, 38),    (238, 226, 236), (220, 116, 176), (179, 166, 201)),  # the Drift Glyphs' ink
+    ("PARCHMENT", (240, 232, 212), (224, 212, 188), (25, 20, 31),    (74, 48, 120),   (140, 28, 46)),
+    ("VOID",      (0, 0, 0),       (0, 0, 0),       (255, 255, 255), (255, 255, 255), (255, 255, 255)),
+    ("GREY",      (14, 14, 14),    (36, 36, 36),    (204, 204, 204), (232, 232, 232), (255, 255, 255)),
 ]
-BW = "MONO"
+BW = "VOID"
 BW_GREY = (82, 82, 82)             # MONO's one mid grey (RGB565 10/20/10): DIM LINE RAISE LANE
 # the 20 palettes of the earlier firmware (index order) -> the new palette
 OLD = ["GREEN", "AMBER", "CYAN", "RED", "MONO", "VIOLET", "PINK", "ICE", "WARM", "OCEAN", "DUSK", "HI-CON",
        "LIGHT", "PAPER", "SKY", "MINT", "LILAC", "ROSE", "SAND", "L-HICON"]
-OLD_TO_NEW = {"GREEN": "GREEN", "AMBER": "AMBER", "CYAN": "ICE", "RED": "ROSE", "MONO": "GREY", "VIOLET": "VIOLET",
-              "PINK": "ROSE", "ICE": "ICE", "WARM": "AMBER", "OCEAN": "ICE", "DUSK": "VIOLET", "HI-CON": "HI-CON",
-              "LIGHT": "PAPER", "PAPER": "PAPER", "SKY": "PAPER", "MINT": "PAPER", "LILAC": "PAPER", "ROSE": "PAPER",
-              "SAND": "PAPER", "L-HICON": "HI-CON"}
-PAL_TAG = 64                       # stored id = PAL_TAG + index; below 20: an old id
+OLD_TO_NEW = {"GREEN": "DRIFT", "AMBER": "CANDLE", "CYAN": "MIDNIGHT", "RED": "CRIMSON", "MONO": "VOID", "VIOLET": "VELVET",
+              "PINK": "GLYPH", "ICE": "MIDNIGHT", "WARM": "CANDLE", "OCEAN": "MIDNIGHT", "DUSK": "VELVET", "HI-CON": "VOID",
+              "LIGHT": "PARCHMENT", "PAPER": "PARCHMENT", "SKY": "PARCHMENT", "MINT": "PARCHMENT", "LILAC": "PARCHMENT",
+              "ROSE": "PARCHMENT", "SAND": "PARCHMENT", "L-HICON": "VOID"}
+# the 12 of Felucca 1.0 .. GRAVEDRIFT 4.0 (stored as 64 + index) -> the new ones
+TAGGED = ["GREY", "GREEN", "AMBER", "ICE", "VIOLET", "ROSE", "PAPER", "HI-CON", "DRIFT", "NIGHT", "MONO", "CRYPT"]
+TAGGED_TO_NEW = ["VOID", "DRIFT", "CANDLE", "MIDNIGHT", "VELVET", "CRIMSON", "PARCHMENT", "VOID", "DRIFT", "DRIFT", "VOID", "CANDLE"]
+PAL_TAG_OLD = 64
+PAL_TAG = 96                       # stored id = PAL_TAG + index (GRAVEDRIFT 4.1); 64 ..: TAGGED; below 20: an old id
 REC_DARK, REC_LIGHT = (255, 72, 72), (190, 24, 40)
 QR_LIGHT, QR_DARK, CRASH_BG, CRASH_INK = (255, 255, 255), (0, 0, 0), (160, 0, 0), (255, 255, 255)
 PCT = {"MID": 70, "DIM": 42, "LINE": 18, "SEL": 80, "TINT": 12, "KEY": 78}
@@ -157,7 +155,7 @@ def main():
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
     fails = []
-    assert PALETTES[0][0] == "GREY" and len(OLD) == 20 and len(PALETTES) <= 63
+    assert PALETTES[-1][0] == "GREY" and len(OLD) == 20 and len(PALETTES) <= 63
     rows = [derive(p) for p in PALETTES]
     for name, d in rows:
         if name == "GREY":
@@ -188,19 +186,21 @@ def main():
         for p in PALETTES:
             v = [to565(c, p[0] == BW) for c in p[1:]]
             out.append(f'    {{"{p[0]}", ' + ", ".join(f"0x{x:04x}" for x in v) + "},")
-        out += ["};", f"#define UI_NPALETTES {len(PALETTES)}u", "#define UI_GREY_INDEX 0u",
+        out += ["};", f"#define UI_NPALETTES {len(PALETTES) - 1}u", f"#define UI_GREY_INDEX {len(PALETTES) - 1}u   /* not offered: the tests' */",
                 f"#define UI_DRIFT_INDEX {names.index('DRIFT')}u   /* a fresh device's palette */",
-                f"#define UI_CRYPT_INDEX {names.index('CRYPT')}u  /* GHOULBOX's */",
-                f"#define UI_BW_INDEX {names.index(BW)}u          /* MONO: black and white (src/gfx.c palette_set) */",
+                f"#define UI_BW_INDEX {names.index(BW)}u          /* VOID: black and white (src/gfx.c palette_set) */",
                 f"#define UI_BW_GREY 0x{to565(BW_GREY):04x}u          /* MONO's one grey: DIM LINE RAISE LANE */",
-                f"#define UI_PAL_TAG {PAL_TAG}u          /* stored id = UI_PAL_TAG + index; below 20: an old id */"]
+                f"#define UI_PAL_TAG {PAL_TAG}u          /* stored id = UI_PAL_TAG + index; below 20: an old id */",
+                f"#define UI_PAL_TAG_OLD {PAL_TAG_OLD}u      /* .. + index into the 12 of 1.0 .. GRAVEDRIFT 4.0 */"]
         out += [f"#define UI_{k}_PCT {v}" for k, v in PCT.items()] + [f"#define UI_RAISE_PCT {RAISE_PCT}   /* SURF -> TEXT */"]
         out += [f"#define UI_REC_DARK 0x{to565(REC_DARK):04x}u", f"#define UI_REC_LIGHT 0x{to565(REC_LIGHT):04x}u",
                 f"#define UI_QR_LIGHT 0x{to565(QR_LIGHT):04x}u", f"#define UI_QR_DARK 0x{to565(QR_DARK):04x}u",
                 f"#define UI_CRASH_BG 0x{to565(CRASH_BG):04x}u", f"#define UI_CRASH_INK 0x{to565(CRASH_INK):04x}u", "",
                 "/* the 20 palettes of earlier firmware: " + " ".join(OLD) + " */",
                 "static const uint8_t UI_PALETTE_MIGRATE[20] = {" +
-                ", ".join(str(names.index(OLD_TO_NEW[n])) for n in OLD) + "};", ""]
+                ", ".join(str(names.index(OLD_TO_NEW[n])) for n in OLD) + "};",
+                "/* the 12 until GRAVEDRIFT 4.0: " + " ".join(TAGGED) + " */",
+                "static const uint8_t UI_PALETTE_TAGGED[12] = {" + ", ".join(str(names.index(n)) for n in TAGGED_TO_NEW) + "};", ""]
         Path(a.out).write_text("\n".join(out))
     for f in fails:
         print("FAIL", f)

@@ -138,8 +138,8 @@ static uint32_t ux_luma(uint16_t c)        /* 0..255 */
 
 static void palette_set(uint32_t i)
 {
-    const ui_pal_t *p = &UI_PALETTES[i % NPALETTES];
-    i %= NPALETTES;
+    const ui_pal_t *p = &UI_PALETTES[i % (NPALETTES + 1u)];         /* (+ 1: GREY, the tests') */
+    i %= NPALETTES + 1u;
     ux.mono = i == UI_GREY_INDEX;
     ux.bg = p->bg; ux.surf = ux.style ? p->bg : p->surf; ux.text = p->text; ux.theme = p->theme; ux.accent = p->accent;
     ux.mid = ux_mix(p->bg, p->text, UI_MID_PCT);
@@ -166,14 +166,15 @@ static void palette_set(uint32_t i)
     ux.gen++;                                    /* the text ramps change with the coverage curve */
 }
 
-/* settings store a tagged id; ids below 20 are the palettes of earlier firmware */
+/* settings store a tagged id; ids below 20 are the palettes of earlier firmware, 64 .. 75 those until GRAVEDRIFT 4.0 */
 static uint32_t palette_from_stored(uint32_t v)
 {
     if (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES) return v - UI_PAL_TAG;
-    return v < 20u ? UI_PALETTE_MIGRATE[v] : UI_GREY_INDEX;
+    if (v >= UI_PAL_TAG_OLD && v - UI_PAL_TAG_OLD < sizeof UI_PALETTE_TAGGED) return UI_PALETTE_TAGGED[v - UI_PAL_TAG_OLD];
+    return v < 20u ? UI_PALETTE_MIGRATE[v] : UI_DRIFT_INDEX;
 }
 static uint32_t palette_to_stored(uint32_t i) { return UI_PAL_TAG + i % NPALETTES; }
-static int palette_stored_ok(uint32_t v) { return v < 20u || (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES); }
+static int palette_stored_ok(uint32_t v) { return v < 20u || (v >= UI_PAL_TAG && v - UI_PAL_TAG < NPALETTES) || (v >= UI_PAL_TAG_OLD && v - UI_PAL_TAG_OLD < sizeof UI_PALETTE_TAGGED); }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
 

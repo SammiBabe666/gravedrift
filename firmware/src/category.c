@@ -26,9 +26,10 @@ static const char *const PRESET_CAT[NENGINES] = {   /* GHOULBOX: its sounds afte
     "LKPLUU" "L",                /* 2 PHASE: BRASS, ORGAN, STRING, RESO, SICK LULLABY, WIRE; GRIM BRASS */
     "LBLLL" "LPL" "L",               /* 3 LOFI: PULSE LD, WAVE BASS, ARP 8BIT, WAVE LEAD, STEP LEAD; TOWER LEAD, CASIO CHOIR,
                                   * RECORDER; GHOST RADIO */
-    "KKLL" "K" "PKLU" "KUK",          /* 4 SAMPLE: PIANO, (PIANO: the retired TRANH's alias), FLUTE, SAX, (PIANO: the retired
+    "KKLL" "K" "PKLU" "KUK" "PPPFLLL" "PPP",   /* 4 SAMPLE: PIANO, (PIANO: the retired TRANH's alias), (TENOR RECORD: FLUTE, SAX), (PIANO: the retired
                                   * PERC's alias); BOWED PSALT, REN ORGAN, TENOR RECORD, FOLK HARP;
-                                  * Nola Drift edition: SCALE PIANO, MUSIC BOX, COLD PARLOR */
+                                  * Nola Drift edition: SCALE PIANO, MUSIC BOX, COLD PARLOR; NOLA AHH OHH MMM BREATH, OLD, HUNTING, BATTLE HORN;
+                                  * GHOST AHH OHH MMM */
     "PLPF" "PPFP" "P",               /* 5 VOICE: CHOIR AAH, VOX LEAD, BLACK VESPER, WHISPER; MONKS, CRYPT CHOIR, WRAITH, LOW DRONE; HAUNTED OHHH */
     "BLLUP" "PLPL" "P",              /* 6 TRIO: FAT BASS, ARP LEAD, BLK MASCARA, RING BELL, CHIP CHOIR; FANTASY PAD, MOURN HORN,
                                   * STRING MACH, SHAWM; THE LOW WAY */
@@ -44,6 +45,7 @@ static const char *const PRESET_CAT[NENGINES] = {   /* GHOULBOX: its sounds afte
     "LPLLLL",                    /* 14 GURDY: HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE */
     "KK",                        /* 15 LUNG: PARLOR, CARNIVAL */
     "LLL",                       /* 16 BONE: LONELY BONE, BONE BREATH, CRACKED BONE */
+    "PPP",                       /* 17 GLASS: CLEAR GLASS, SHIVER GLASS, BLACK GLASS */
 };
 static uint32_t preset_cat(uint32_t e, uint32_t k)    /* factory preset k of engine e */
 {

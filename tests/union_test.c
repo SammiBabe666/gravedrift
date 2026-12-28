@@ -62,7 +62,7 @@ static void uplay(track_t *t, uint32_t e, uint32_t pi, uint32_t base, uint32_t w
 static const uint32_t UE[] = {0 /* ANALOG */, ENGI_SAMPLE, 7 /* WHEEL */, 8 /* GRAIN */, ENGI_PHYS, ENGI_FM6,
                               ENGI_GURDY,                /* (GHOULBOX: state outside the region) */
 #ifndef UNION_OLD
-                              ENGI_LUNG, ENGI_BONE
+                              ENGI_LUNG, ENGI_BONE, ENGI_GLASS
 #endif
 };
 #define UNE (sizeof UE / sizeof UE[0])

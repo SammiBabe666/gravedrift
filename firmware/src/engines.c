@@ -43,6 +43,7 @@ static uint8_t eng_mem_owner[NPART];       /* engine index + 1 whose state is in
 #include "eng_gurdy.c"          /* GURDY (GHOULBOX): the hurdy-gurdy */
 #include "eng_lung.c"           /* LUNG (GRAVEDRIFT 4): the accordion */
 #include "eng_bone.c"           /* BONE (GRAVEDRIFT 4): the bone flute */
+#include "eng_glass.c"          /* GLASS (GRAVEDRIFT 4.1): the wine glasses */
 
 /* the editor protocol, user presets and projects store these indices: append, never reorder */
 static const engine_t *const ENGINES[NENGINES] = {
@@ -71,6 +72,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_GURDY,                  /* 14 (ENGI_GURDY, GHOULBOX) */
     &ENG_LUNG,                   /* 15 (ENGI_LUNG, GRAVEDRIFT 4) */
     &ENG_BONE,                   /* 16 (ENGI_BONE) */
+    &ENG_GLASS,                  /* 17 (ENGI_GLASS, GRAVEDRIFT 4.1) */
 };
 
 /* a track's engine number as an index (the audio paths: a compare, cheaper than % NENGINES; a bad number: 0) */
@@ -127,7 +129,7 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #endif
     2, 3, 4, 5, 6, 7, 8, 9,      /* PHASE LOFI SAMPLE VOICE TRIO WHEEL GRAIN PHYS (SAMPLE: GHOULBOX 1.1's CC0 sets) */
     14,                          /* GURDY (GHOULBOX) */
-    15, 16,                      /* LUNG, BONE FLUTE (GRAVEDRIFT 4) */
+    15, 16, 17,                  /* LUNG, BONE (GRAVEDRIFT 4), GLASS (4.1) */
     11,                          /* NOISE */
 };                               /* GHOULBOX: SLICE not offered (every preset retired, GB_HIDDEN); it still plays
                                   * what a project or a user preset holds (eng_ok) */
@@ -139,7 +141,7 @@ static const struct { uint8_t e; const char *name; } GB_HIDDEN[] = {
     {0, "SAW LEAD"}, {0, "SQR BASS"}, {0, "ACID"}, {0, "SINE KEY"}, {0, "PLUCK"}, {0, "BRASS"},
     {2, "BRASS"}, {2, "ORGAN"}, {2, "RESO"}, {2, "WIRE"},
     {3, "PULSE LD"}, {3, "WAVE BASS"}, {3, "ARP 8BIT"}, {3, "WAVE LEAD"}, {3, "STEP LEAD"},
-    {4, "PIANO"}, {4, "FLUTE"},
+    {4, "PIANO"},
     {5, "VOX LEAD"}, {5, "WHISPER"},
     {6, "FAT BASS"}, {6, "ARP LEAD"}, {6, "RING BELL"},
     {7, "JAZZ PERC"}, {7, "GOSPEL"}, {7, "ROCK DRIVE"},

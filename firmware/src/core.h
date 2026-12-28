@@ -26,16 +26,17 @@
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
 #define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
-#define ND_VERSION ND_EDITION ".0"      /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".1"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif
-#define NENGINES 17u             /* SLICE 13 (reserved without FELUCCA_SLICE: never offered), GURDY 14 (GHOULBOX):
+#define NENGINES 18u             /* SLICE 13 (reserved without FELUCCA_SLICE: never offered), GURDY 14 (GHOULBOX):
                                   * every engine keeps its number in every build */
 #define ENGI_SLICE 13u
 #define ENGI_GURDY 14u
 #define ENGI_LUNG 15u         /* GRAVEDRIFT 4: eng_lung.c, eng_bone.c */
 #define ENGI_BONE 16u
+#define ENGI_GLASS 17u        /* 4.1: eng_glass.c */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
 #define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 2u)   /* the engines one can pick: PRESETS, the EDIT layer, the editor
                                                 * (GHOULBOX: not SLICE; GRAVEDRIFT 4: nor DRUM: engines.c ENGINE_ORDER),

@@ -10,6 +10,7 @@
 #define ENGI_DRUM 10u
 #define ENGI_SLICE 13u                           /* (GRAVEDRIFT 4: BONE keeps its stars in its row) */
 #define ENGI_BONE 16u
+#define ENGI_GLASS 17u
 #define SMP_SET_PERC 4u
 static uint8_t fx_lowcut;
 static void fm1_led_key(unsigned k, int on) { (void)k; (void)on; }
@@ -69,21 +70,24 @@ int main(void)
     }
     p = original;
     assert(settings_import(&p, sizeof p) == 1); settings_init();
-    assert(settings.palette == UI_GREY_INDEX && fx_lowcut && settings.zoom && panel.enc[0] == 3);
-    assert(p.palette == palette_to_stored(UI_GREY_INDEX));        /* migrated in place */
-    {   /* every old id maps to a palette; tagged ids round trip; anything else is GREY */
+    assert(settings.palette == UI_BW_INDEX && fx_lowcut && settings.zoom && panel.enc[0] == 3);
+    assert(p.palette == palette_to_stored(UI_BW_INDEX));          /* migrated in place */
+    {   /* every old id maps to a palette; tagged ids round trip; anything else is DRIFT */
         persist_t q = original;
         for (uint32_t i = 0; i < 20u; i++) assert(palette_from_stored(i) < NPALETTES);
         assert(palette_from_stored(13) == 6u && palette_from_stored(11) == 7u && palette_from_stored(19) == 7u);
         for (uint32_t i = 0; i < NPALETTES; i++) assert(palette_from_stored(palette_to_stored(i)) == i);
-        assert(palette_from_stored(40) == UI_GREY_INDEX && !palette_stored_ok(40) && palette_stored_ok(3));
-        /* 1.0.2: the old MONO keeps its id as GREY (a saved MONO looks the same); the new black and white MONO is
-         * appended, a new id */
-        assert(palette_from_stored(UI_PAL_TAG + 0u) == UI_GREY_INDEX && !strcmp(UI_PALETTES[UI_GREY_INDEX].name, "GREY"));
-        assert(UI_BW_INDEX == 10u && !strcmp(UI_PALETTES[UI_BW_INDEX].name, "MONO") &&
-               palette_from_stored(UI_PAL_TAG + UI_BW_INDEX) == UI_BW_INDEX && palette_stored_ok(UI_PAL_TAG + UI_BW_INDEX));
+        assert(palette_from_stored(40) == UI_DRIFT_INDEX && !palette_stored_ok(40) && palette_stored_ok(3));
+        /* GRAVEDRIFT 4.1: the 12 palettes until 4.0 (64 + index) go to their nearest of the eight: DRIFT stays DRIFT, MONO VOID,
+         * PAPER PARCHMENT, GHOULBOX's CRYPT CANDLE */
+        for (uint32_t i = 0; i < 12u; i++) assert(palette_from_stored(64u + i) < NPALETTES && palette_stored_ok(64u + i));
+        assert(palette_from_stored(64u + 8u) == UI_DRIFT_INDEX && palette_from_stored(64u + 10u) == UI_BW_INDEX &&
+               palette_from_stored(64u + 6u) == 6u && palette_from_stored(64u + 11u) == 4u && !palette_stored_ok(64u + 12u));
+        assert(!strcmp(UI_PALETTES[UI_BW_INDEX].name, "VOID"));
         q.palette = palette_to_stored(5);
         assert(settings_import(&q, sizeof q) == 1 && settings.palette == 5u);
+        q.palette = 64u + 8u;                              /* GRAVEDRIFT 4.0's DRIFT, moved in place */
+        assert(palette_stored_ok(q.palette) && settings_import(&q, sizeof q) == 1 && settings.palette == UI_DRIFT_INDEX && q.palette == UI_PAL_TAG);
         settings.magic = SETTINGS_MAGIC_OLD; settings.palette = 13; settings_init();   /* retained SET3 */
         assert(settings.magic == SETTINGS_MAGIC && settings.palette == 6u);
         p = original; assert(settings_import(&p, sizeof p) == 1); settings_init();

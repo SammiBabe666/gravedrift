@@ -622,7 +622,7 @@ static void mono_check(void)
         uint16_t c = swap16(host_screen[i]);
         int32_t d = (int32_t)((c >> 5) & 63u) - (int32_t)(c >> 11) * 2;
         if ((c >> 11) != (c & 31u) || (bw ? d < -2 || d > 2 : d != 0)) {
-            if (!mono_bad) fprintf(rep, "%s %s: pixel %u,%u = %04x off %s\n", bw ? "MONO" : "GREY", cur_name, i % 240u, i / 240u, c,
+            if (!mono_bad) fprintf(rep, "%s %s: pixel %u,%u = %04x off %s\n", bw ? "VOID" : "GREY", cur_name, i % 240u, i / 240u, c,
                                    bw ? "neutral" : "gray");
             mono_bad++;
         }
@@ -631,7 +631,7 @@ static void mono_check(void)
 static void hk_ink(uint16_t ink, uint16_t bg)
 {
     if (ink != bg) return;
-    if (nink < 20u) fprintf(rep, "%s: ink %04x drawn on its own colour (%s)\n", cur_name, ink, UI_PALETTES[settings.palette % NPALETTES].name);
+    if (nink < 20u) fprintf(rep, "%s: ink %04x drawn on its own colour (%s)\n", cur_name, ink, UI_PALETTES[settings.palette % (NPALETTES + 1u)].name);
     nink++;
 }
 static void write_ppm(const char *dir, const char *pal, const char *name)
@@ -1633,7 +1633,7 @@ static void roll_frames(const char *dir)
     const uint32_t biw = (FS_N * (HW + FS_GAP) + FS_GAP) * FS_Z, bih = (2u * (HH + FS_GAP) + FS_GAP) * FS_Z;
     const uint32_t ciw = (FS_N * (COL_W + FS_GAP) + FS_GAP) * FS_Z, cih = (2u * (COL_H + FS_GAP) + FS_GAP) * FS_Z;
     uint32_t p, row, k;
-    for (p = 0; p < NPALETTES; p++) {
+    for (p = 0; p <= NPALETTES; p++) {
         char name[64];
         memset(bimg, 90, sizeof bimg);
         memset(cimg, 90, sizeof cimg);
@@ -1663,7 +1663,7 @@ static void roll_frames(const char *dir)
             }
             for (k = 0; k < 8u; k++) ui_draw();
         }
-        if (dir && (p == UI_GREY_INDEX || p == UI_BW_INDEX || !strcmp(UI_PALETTES[p].name, "GREEN"))) {
+        if (dir && (p == UI_GREY_INDEX || p == UI_BW_INDEX || !strcmp(UI_PALETTES[p].name, "DRIFT"))) {
             roll_film_save(dir, UI_PALETTES[p].name, "bpm_roll", bimg, biw, bih);
             roll_film_save(dir, UI_PALETTES[p].name, "card_roll", cimg, ciw, cih);
         }
@@ -1917,7 +1917,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
-    static const char *const SHOW[] = {"GREY", "MONO", "GREEN", "PAPER", "NIGHT", "CRYPT", "DRIFT"};   /* (NIGHT: #50, to review;
+    static const char *const SHOW[] = {"GREY", "VOID", "DRIFT", "MIDNIGHT", "VELVET", "CRIMSON", "CANDLE", "GLYPH", "PARCHMENT"};   /* (NIGHT: #50, to review;
                                                                                              * CRYPT: GHOULBOX's default) */
     snprintf(path, sizeof path, "%s/report.txt", out);
     rep = fopen(path, "w");
@@ -1976,7 +1976,7 @@ int main(int argc, char **argv)
         fprintf(rep, "(self-test: %u findings above are expected)\n\n", nfind);
         nfind = 0;
     }
-    for (p = 0; p < NPALETTES; p++)
+    for (p = 0; p <= NPALETTES; p++)
         for (s = 0; s < S_COUNT; s++) {
             char name[64];
             uint32_t k;
@@ -1996,10 +1996,10 @@ int main(int argc, char **argv)
         }
     {   /* STYLE LINE (gfx.c ST_*): every screen in every palette, linted (GREY: gray, MONO: neutral); GREY MONO NIGHT
          * PAPER as OUTDIR/ppm/<STYLE>_<PALETTE>_<screen>.ppm (ui_render.py: sheet_<STYLE>_<PALETTE>.png) */
-        static const char *const ST_N[2] = {"FLAT", "LINE"}, *const ST_PAL[] = {"GREY", "MONO", "NIGHT", "PAPER"};
+        static const char *const ST_N[2] = {"FLAT", "LINE"}, *const ST_PAL[] = {"GREY", "VOID", "PARCHMENT"};
         uint32_t st, k, n0 = nfind, nruled = 0;
         for (st = ST_LINE; st <= ST_LINE; st++)
-            for (p = 0; p < NPALETTES; p++) {
+            for (p = 0; p <= NPALETTES; p++) {
                 for (k = 0; k < sizeof ST_PAL / sizeof ST_PAL[0] && strcmp(UI_PALETTES[p].name, ST_PAL[k]); k++) ;
                 for (s = 0; s < S_COUNT; s++) {
                     char name[64], tag[24];
@@ -2030,7 +2030,7 @@ int main(int argc, char **argv)
         uint32_t st, n0 = nfind, ntall = 0;
         large_on = 1;
         for (st = ST_FLAT; st <= ST_LINE; st++)
-            for (p = 0; p < NPALETTES; p++)
+            for (p = 0; p <= NPALETTES; p++)
                 for (s = 0; s < S_COUNT; s++) {
                     char name[64], tag[24];
                     if (!FELUCCA_FM4 && (s == S_OP_ENV || (s >= S_ALG1 && s <= S_OP_LEVEL)))

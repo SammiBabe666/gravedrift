@@ -53,7 +53,7 @@ static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN",
                                      "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "DEPTH"};
 static const char *const N_ENGNAME[] = {"ANALOG", FELUCCA_FM4 ? "DIGITAL" : "-", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS",
                                              "DRUM", "NOISE", "FM6",
-                                             FELUCCA_SLICE ? "SLICE" : "-", "GURDY", "LUNG", "BONE",
+                                             FELUCCA_SLICE ? "SLICE" : "-", "GURDY", "LUNG", "BONE", "GLASS",
 };
 
 #define PD(l, f, mn, mx, df) {l, f, mn, mx, df, 0, 0}
@@ -221,7 +221,7 @@ static int32_t enum_orig(const param_desc_t *d, int32_t v)
 {
     if (d->names == N_DRUM_KIT)
         return v >= 0 && v < DK_COUNT ? (int32_t)DK_PLAYS[v] : v;
-    return d->names == SMP_ALL_NAMES && v >= 0 && v < (int32_t)SMP_USR_V0 ? SMP_SET_ORIG[v] : v;   /* (the aliases: 0..4) */
+    return d->names == SMP_ALL_NAMES && v >= 0 && v < (int32_t)SMP_USR_V0 ? SMP_SET_ORIG[v] + (SMP_SET_ORIG[v] < SMP_USR_V0 ? 0 : SMP_USER_SLOTS) : v;   /* (the aliases: 0..4) */
 }
 
 /* a stored value as the parameter takes it (projects, user presets, motion): inside d's range, and a retired

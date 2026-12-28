@@ -17,7 +17,7 @@ static void lcd_blit(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint1
 #include "../firmware/src/gfx.c"
 
 #define SHEET_W 960u
-#define SHEET_H (((NPALETTES + 3u) / 4u) * 124u)
+#define SHEET_H (((NPALETTES + 4u) / 4u) * 124u)
 static uint16_t sheet[SHEET_W * SHEET_H];
 static unsigned channel(uint16_t c, unsigned n)
 { return n == 0 ? c >> 11 : n == 1 ? (c >> 5) & 63 : c & 31; }
@@ -47,11 +47,10 @@ int main(int argc, char **argv)
     static const uint8_t pd[] = {0x08, 0xf0};
     const aafont_t probe = {1, 1, 'A', 'A', 0, 0, pg, pd, 0, 0, 0};
     double worst = 100;
-    assert(NPALETTES == 12u && !strcmp(UI_PALETTES[0].name, "GREY") && !strcmp(UI_PALETTES[7].name, "HI-CON") &&
-           !strcmp(UI_PALETTES[8].name, "DRIFT") && UI_DRIFT_INDEX == 8u &&
-           !strcmp(UI_PALETTES[11].name, "CRYPT") && UI_CRYPT_INDEX == 11u &&
-           !strcmp(UI_PALETTES[9].name, "NIGHT") && !strcmp(UI_PALETTES[10].name, "MONO") && UI_BW_INDEX == 10u);
-    /* (#50, 1.0.2: appended, the ids stay; GREY is the MONO of 1.0.1, id 0; GRAVEDRIFT 3: DRIFT has CRYPT's id 8, CRYPT is appended) */
+    assert(NPALETTES == 8u && !strcmp(UI_PALETTES[0].name, "DRIFT") && UI_DRIFT_INDEX == 0u &&
+           !strcmp(UI_PALETTES[5].name, "GLYPH") && !strcmp(UI_PALETTES[6].name, "PARCHMENT") &&
+           !strcmp(UI_PALETTES[7].name, "VOID") && UI_BW_INDEX == 7u && !strcmp(UI_PALETTES[UI_GREY_INDEX].name, "GREY") && UI_GREY_INDEX == 8u);
+    /* (GRAVEDRIFT 4.1: eight of its own; GREY after them, never offered, for these tests) */
     for (unsigned st = ST_FLAT; st <= ST_LINE; st++) {   /* MONO: every token black or white, in FLAT and LINE */
         uint16_t *tok = &ux.bg;
         ux.style = (uint8_t)st;
@@ -69,7 +68,7 @@ int main(int argc, char **argv)
         assert(T_STONE == 0u && T_EDGE == UI_BW_GREY);   /* GHOULBOX's stone: black specks, the grey outer line */
     }
     ux.style = ST_FLAT;
-    for (unsigned p = 0; p < NPALETTES; p++) {
+    for (unsigned p = 0; p <= NPALETTES; p++) {
         uint16_t *tok = &ux.bg;
         palette_set(p);
         if (p == UI_GREY_INDEX)
@@ -109,7 +108,7 @@ int main(int argc, char **argv)
             if (p == UI_GREY_INDEX) assert(gray(swap16(cv_px[1])));
             if (p == UI_BW_INDEX) assert(neutral(swap16(cv_px[1])));
         }
-        assert(text_w(&AF_S, UI_PALETTES[p].name) <= 60);     /* the COLOR row's value */
+        assert(text_w(&AF_S, UI_PALETTES[p].name) <= 64);     /* the COLOR row's value (PARCHMENT 63; ui_render lints the row) */
         cv_begin(240, 124, T_BG);
         cv_text(4, 2, &AF_M, UI_PALETTES[p].name, T_TEXT);
         for (unsigned k = 0; k < 5; k++) cv_rect(150 + k * 16, 4, 12, 12, tok[k]);
@@ -168,7 +167,7 @@ int main(int argc, char **argv)
     }
     {   /* GHOULBOX primitives */
         static uint16_t a[60 * 40], b[60 * 40];
-        palette_set(UI_CRYPT_INDEX);
+        palette_set(UI_DRIFT_INDEX);
         cv_begin(60, 40, T_BG);
         cv_window(0, 0, 60, 40, 3);
         memcpy(a, cv_px, sizeof a);

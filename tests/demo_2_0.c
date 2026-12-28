@@ -142,7 +142,7 @@ int main(int argc, char **argv)
     char cpath[600];
     rep = fopen("/dev/null", "w");
     ui_power_on();
-    pal(UI_CRYPT_INDEX);
+    pal(UI_DRIFT_INDEX);
     memset(trk, 0, sizeof trk);
     host_tracks_init();
     for (i = 0; i < G_COUNT; i++)
