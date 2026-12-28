@@ -107,8 +107,8 @@
 </g></svg>
   <p class="mono">custom firmware · m-vave fm-1</p>
   <h1>GRAVEDRIFT</h1>
-  <p class="ed">version 4.0, test installer</p>
-  <p class="lede">Two new engines, LUNG and BONE, a Blooming room in the reverb, and a machine that remembers. <a href="emu/">Try it in the browser first.</a> A test page: 4.0 is not released.</p>
+  <p class="ed">version 4.1, test installer</p>
+  <p class="lede">Her own voice, three old horns, wine glasses and eight new colours, on top of everything in 4.0. <a href="emu/">Try it in the browser first.</a> A test page: 4.1 is not released.</p>
   <div class="glyphs" aria-hidden="true"><span style="--g:url(../installer/nd/glyph-45.svg)"></span><span style="--g:url(../installer/nd/glyph-04.svg)"></span><span style="--g:url(../installer/nd/glyph-08.svg)"></span><span style="--g:url(../installer/nd/glyph-30.svg)"></span><span style="--g:url(../installer/nd/glyph-03.svg)"></span><span style="--g:url(../installer/nd/glyph-11.svg)"></span><span style="--g:url(../installer/nd/glyph-35.svg)"></span></div>
 </section>
 <main>
@@ -121,7 +121,7 @@
       <li><b>Install</b>Leave the cable in until the bar reaches 100%.</li>
     </ol>
     <div class="go-row"><button id="go" disabled data-t="install"></button>
-      <a class="btn" href="emu/">Try 4.0 in your browser</a></div>
+      <a class="btn" href="emu/">Try 4.1 in your browser</a></div>
     <div class="load-top"><p id="status" role="status"></p><span id="pct"></span></div>
     <div id="load" hidden>
       <div class="trough" id="trough" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
@@ -140,7 +140,7 @@
   </section>
   <section class="card">
     <h2>Before you install</h2>
-    <p class="small">This newest build, 4.0, has passed its tests on a computer and works on a real FM-1. The drum sounds and the Oracle are gone in 4.0, and a project saved with LUNG or BONE does not open in 3.3.1 or older: save your backup first. Yours may differ. It is unofficial custom firmware. The authors accept no responsibility if your FM-1 is damaged or misbehaves because of it. Use it at your own risk.</p>
+    <p class="small">This newest build, 4.1, has passed its tests on a computer. It has not been on a real FM-1 yet; 4.0 works on one. A project saved with a sound new in 4.1 does not open, or does not sound right, in 4.0 or older: save your backup first. Yours may differ. It is unofficial custom firmware. The authors accept no responsibility if your FM-1 is damaged or misbehaves because of it. Use it at your own risk.</p>
     <p class="small">The patterns use the space of the three user sample slots (USR1 to USR3): samples you uploaded there are lost once you save patterns. After installing, use the <a href="editor.html" target="_blank">edition 4 editor</a> to back up all 64 patterns: the public editor does not know them yet.</p>
     <p class="small">If an install fails and the FM-1 no longer starts, recovering it needs a Transporter: <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>.</p>
   </section>
@@ -1011,7 +1011,7 @@ function pickFile() {
     try {
       const buf = await f.arrayBuffer(), z = new Uint8Array(buf, 0, 4), pkg = z[0] === 0x50 && z[1] === 0x4b ? await fromZip(buf) : new Uint8Array(buf);
       const id = productOf(pkg);
-      if (id !== "FM-1_66614404" && id !== "FM-1_66614403") throw new Error("this is not GRAVEDRIFT 4.0 or 3");
+      if (id !== "FM-1_66614404" && id !== "FM-1_66614403") throw new Error("this is not GRAVEDRIFT 4 or 3");
       meta.product = id; ED = id.slice(-1);   // (edition 3 too: the way back)
       if (!new TextDecoder("latin1").decode(pkg).includes("FELUCCA-LOADER-1")) throw new Error("the file is damaged");
       $("fw").disabled = true; done(pkg);

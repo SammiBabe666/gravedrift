@@ -1728,7 +1728,7 @@ function makeMockDevice(opt = {}) {
     E("MIDI", ["USB", "TRS"], 0), E("SYNC", NDASH, 0), E("ROUT", ["CH1-4", "SEL", "CH5-8", "CH9-12", "CH13-16"], 0), D("CPU", F.INT, 0, 0, 0),
     D("SLOT", F.INT, 1, 4, 1), E("NAME", NDASH, 0), E("LOAD", NGO, 0), E("SAVE", NGO, 0),
     E("ENG", ["ANALOG", "-", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL",
-      "GRAIN", "PHYS", "DRUM", "NOISE", "FM6", "-", "GURDY", "LUNG", "BONE"], 0), E("SET", NGO, 0),
+      "GRAIN", "PHYS", "DRUM", "NOISE", "FM6", "-", "GURDY", "LUNG", "BONE", "GLASS"], 0), E("SET", NGO, 0),
     E("CLRSQ", NGO, 0), E("INIT", NGO, 0),
     E("TYPE", ["ROOM", "SPRING", "HALL"], 2),               /* G_RTYPE (id 24, was G_DRCH): the reverb's model */
     D("TAPE", F.PCT, 0, 127, 0), D("CRSH", F.PCT, 0, 127, 0),   /* G_TAPE, G_CRSH (ids 25, 26; GHOULBOX, tape.c) */
@@ -1770,15 +1770,21 @@ function makeMockDevice(opt = {}) {
         P("ARP 8BIT", [2, 0, 96, 0, 0, 0, 2, 110], [0, 60, 80, 40], 0, 13), P("WAVE LEAD", [0, 4, 92, 0, 0, 18, 0, 110], [0, 70, 90, 30], 1, 3),
         P("STEP LEAD", [4, 0, 40, 34, 0, 16, 0, 127], [0, 64, 127, 55], 1, 4),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("TOWER LEAD", [0, 1, 64, 0, 0, 30, 0, 70], [5, 70, 110, 60], 1, 4), P("CASIO CHOIR", [0, 4, 92, 0, 0, 20, 0, 80], [60, 90, 115, 90], 0, 5), P("RECORDER", [2, 1, 64, 0, 0, 24, 0, 60], [12, 70, 115, 50], 1, 4), P("GHOST RADIO", [1, 4, 70, 70, 0, 40, 0, 46], [30, 80, 110, 90], 0, 4) /* GHOULBOX end */] },
-    { name: "SAMPLE", titles: ["SET", "TONE"], edit: [E("SET", ["PIANO", "PIANO", "FLUTE", "FLUTE", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX"], 0), D("TUNE", F.SEMI, -24, 24, 0), D("BITS", F.INT, 0, 127, 0),
+    { name: "SAMPLE", titles: ["SET", "TONE"], edit: [E("SET", ["PIANO", "PIANO", "RECORDER", "RECORDER", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
+          "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"], 0), D("TUNE", F.SEMI, -24, 24, 0), D("BITS", F.INT, 0, 127, 0),
         E("LOOP", NONOFF, 1), D("CUT", F.INT, 0, 127, 127), NONE, D("DRV", F.PCT, 0, 127, 0), NONE],
       presets: [P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]), P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),
-        P("FLUTE", [2, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("FLUTE", [2, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),
+        P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),   /* (FLUTE's and SAX's aliases) */
         P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),   /* (PERC's alias: hidden) */
         /* GHOULBOX 1.1: the CC0 sets, SET 8..11 (after USR1..3) */
         P("BOWED PSALT", [8, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("REN ORGAN", [9, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),
         P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("FOLK HARP", [11, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),
-        /* Nola Drift edition */ P("SCALE PIANO", [12, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]), P("MUSIC BOX", [13, 0, 0, 1, 127, 0, 0, 0], [0, 111, 0, 92]), P("COLD PARLOR", [12, 0, 44, 1, 50, 0, 30, 0], [2, 92, 100, 80], 0, 3)] },
+        /* Nola Drift edition */ P("SCALE PIANO", [12, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]), P("MUSIC BOX", [13, 0, 0, 1, 127, 0, 0, 0], [0, 111, 0, 92]), P("COLD PARLOR", [12, 0, 44, 1, 50, 0, 30, 0], [2, 92, 100, 80], 0, 3),
+        /* 4.1: her voice, the horns */ P("NOLA AHH", [14, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]), P("NOLA OHH", [15, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]),
+        P("NOLA MMM", [16, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]), P("NOLA BREATH", [17, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 90]),
+        P("OLD HORN", [18, 0, 0, 1, 127, 0, 0, 0], [8, 80, 122, 62]), P("HUNTING HORN", [19, 0, 0, 1, 127, 0, 0, 0], [8, 80, 122, 62]),
+        P("BATTLE HORN", [20, 0, 0, 1, 127, 0, 0, 0], [8, 80, 122, 62]), P("GHOST AHH", [14, -12, 0, 1, 84, 0, 22, 0], [70, 80, 120, 100]),
+        P("GHOST OHH", [15, -12, 0, 1, 84, 0, 22, 0], [70, 80, 120, 100]), P("GHOST MMM", [16, -12, 0, 1, 84, 0, 22, 0], [70, 80, 120, 100])] },
     { name: "VOICE", titles: ["VOWL", "TONE"], edit: [D("VOWL", F.INT, 0, 127, 0), D("VOWL2", F.INT, 0, 127, 64), D("TALK", F.TIME, 0, 127, 0),
         D("SHIFT", F.SEMI, -12, 12, 0), D("BUZZ", F.PCT, 0, 127, 64), D("BRTH", F.PCT, 0, 127, 10), D("Q", F.PCT, 0, 127, 64), D("RAND", F.PCT, 0, 127, 0)],
       presets: [P("CHOIR AAH", [0, 0, 0, 0, 40, 22, 60, 0], [85, 90, 115, 95], 0, 5), P("VOX LEAD", [32, 0, 0, 2, 90, 8, 72, 0], [6, 70, 105, 55], 1, 4),
@@ -1798,10 +1804,11 @@ function makeMockDevice(opt = {}) {
         P("GOSPEL", [6, 0, 0, 0, 1, 60, 40, 2], [0, 64, 127, 45], 0, 6), P("SOFT FLUTE", [1, 0, -2, 0, 0, 10, 0, 1], [0, 64, 127, 55], 0, 5),
         P("ROCK DRIVE", [7, 0, 0, 0, 0, 70, 100, 2], [0, 64, 127, 40], 0, 4),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("CRYPT ORGAN", [12, 2, 0, -3, 0, 5, 15, 1], [20, 64, 127, 70], 0, 5), P("CATHEDRAL", [15, 3, 0, -2, 0, 0, 10, 0], [30, 64, 127, 90], 0, 5), P("HARMONIUM", [10, 0, 1, -4, 0, 10, 25, 1], [15, 64, 127, 50], 0, 6), P("TOWER FLUTE", [0, 0, -3, -6, 0, 0, 30, 1], [25, 64, 127, 60], 1, 4), P("TAPE ORGAN", [1, 1, -2, -5, 0, 8, 60, 1], [18, 64, 127, 64], 0, 5) /* GHOULBOX end */] },
-    { name: "GRAIN", titles: ["GRAN", "SPRY"], edit: [E("SRC", ["PIANO", "PIANO", "FLUTE", "FLUTE", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX"], 0),
+    { name: "GRAIN", titles: ["GRAN", "SPRY"], edit: [E("SRC", ["PIANO", "PIANO", "RECORDER", "RECORDER", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
+          "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"], 0),
         D("POS", F.PCT, 0, 127, 32), D("SIZE", F.PCT, 0, 127, 80), D("DENS", F.PCT, 0, 127, 80),
         D("PTCH", F.SEMI, -24, 24, 0), D("SPRD", F.PCT, 0, 127, 30), D("RAND", F.PCT, 0, 127, 10), D("TONE", F.PCT, 0, 127, 127)],
-      presets: [P("FOG VEIL", [2, 60, 122, 112, -12, 90, 2, 62], [92, 90, 124, 114], 0, 5), P("GLITCH", [2, 64, 24, 112, 0, 100, 90, 127], [0, 70, 100, 30], 0, 4),
+      presets: [P("FOG VEIL", [10, 60, 122, 112, -12, 90, 2, 62], [92, 90, 124, 114], 0, 5), P("GLITCH", [2, 64, 24, 112, 0, 100, 90, 127], [0, 70, 100, 30], 0, 4),
         P("FROZEN", [0, 40, 108, 72, 0, 0, 10, 92], [50, 100, 127, 100], 0, 5), P("SHIMMER", [0, 30, 70, 100, 12, 30, 24, 110], [30, 90, 110, 90], 0, 7),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("MOTHLIGHT", [13, 20, 104, 96, 0, 60, 4, 100], [40, 90, 120, 110], 0, 5), P("DROWNED KEYS", [12, 4, 112, 120, -12, 8, 2, 110], [50, 95, 127, 112], 0, 5) /* GHOULBOX end */] },
     { name: "PHYS", titles: ["BODY", "EXCT"], edit: [E("MODEL", ["MODAL", "STRNG", "MEMB", "SYMP"], 0), D("STRC", F.PCT, 0, 127, 64),
@@ -1853,7 +1860,12 @@ function makeMockDevice(opt = {}) {
     { name: "BONE", titles: ["BREATH", "BONE"], edit: [D("BLOW", F.PCT, 0, 127, 34), D("AIR", F.PCT, 0, 127, 46), D("CRAK", F.PCT, 0, 127, 8),
         D("SHAK", F.PCT, 0, 127, 26), D("BONE", F.PCT, 0, 127, 24), D("SLID", F.PCT, 0, 127, 46), D("SPIT", F.PCT, 0, 127, 50), NONE],
       presets: [P("LONELY BONE", [34, 46, 8, 26, 24, 46, 50, 0], [44, 90, 116, 74], 1, 4), P("BONE BREATH", [44, 118, 30, 60, 14, 60, 100, 0], [36, 90, 112, 78], 1, 4),
-        P("CRACKED BONE", [52, 84, 100, 90, 46, 60, 80, 0], [16, 90, 112, 66], 1, 4)] }
+        P("CRACKED BONE", [52, 84, 100, 90, 46, 60, 80, 0], [16, 90, 112, 66], 1, 4)] },
+    /* GLASS (engine 17, GRAVEDRIFT 4.1: src/eng_glass.c) */
+    { name: "GLASS", titles: ["RIM", "CHIP"], edit: [D("RUB", F.PCT, 0, 127, 18), D("WET", F.PCT, 0, 127, 26), D("RIM", F.PCT, 0, 127, 26),
+        D("SHIV", F.PCT, 0, 127, 20), D("CHIP", F.PCT, 0, 127, 0), NONE, NONE, NONE],
+      presets: [P("CLEAR GLASS", [18, 26, 26, 20, 0, 0, 0, 0], [78, 90, 122, 104], 0, 5), P("SHIVER GLASS", [74, 60, 44, 104, 0, 0, 0, 0], [74, 90, 122, 106], 0, 5),
+        P("BLACK GLASS", [34, 104, 110, 70, 92, 0, 0, 0], [82, 90, 122, 100], 0, 5)] }
   ];
   const FM6_E = ENG.findIndex((e) => e.name === "FM6"), FM6_OWN = FM6.FACTORY_PK.length, DRUM_E = ENG.findIndex((e) => e.name === "DRUM");
   /* factory PATTERNS[] (engines.c; the device loads them from SAVE > PHRASES, presets only suggest one): absolute
@@ -1910,7 +1922,7 @@ function makeMockDevice(opt = {}) {
     bank: new Array(opt.slots || 32).fill(null),     /* user presets: {engine, name, p, pattern, grid, fm6 (FM6: its patch)} */
     uiCaps: opt.legacy || opt.v3 || opt.v5 ? 0 : opt.uiCaps ?? 9,
     palette: 0, font: 0, monitor: 0, filter: 0, bankSig: 0,
-    palettes: ["GREY", "GREEN", "AMBER", "ICE", "VIOLET", "ROSE", "PAPER", "HI-CON", "NIGHT", "MONO"],
+    palettes: ["DRIFT", "MIDNIGHT", "VELVET", "CRIMSON", "CANDLE", "GLYPH", "PARCHMENT", "VOID"],
     favorites: Array.from({ length: ENG.length + 1 }, () => []),
     watch: false, v4: false, lastReq: 0,
   };
@@ -2517,11 +2529,11 @@ function enumShown(d) {
 /* the order the device shows its engines in (src/engines.c ENGINE_ORDER): the lists here follow it, the protocol keeps
    the engine numbers. engineOrder(names): the indices of names in that order, "-" (a reserved number) left out; a name
    the list does not know (another firmware) follows in index order */
-const ENGINE_ORDER = ["ANALOG", "FM6", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS", "GURDY", "LUNG", "BONE", "NOISE"];
+const ENGINE_ORDER = ["ANALOG", "FM6", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS", "GURDY", "LUNG", "BONE", "GLASS", "NOISE"];
 /* GHOULBOX: the engines and factory presets the device no longer offers (src/engines.c ENGINE_ORDER, GB_HIDDEN; a
    stored number still loads them): left out of the lists here too. test_web.mjs: == the firmware's */
 const ENGINE_HIDDEN = ["SLICE", "DRUM"];
-const PRESET_HIDDEN = { ANALOG: ["SAW LEAD", "SQR BASS", "ACID", "SINE KEY", "PLUCK", "BRASS"], PHASE: ["BRASS", "ORGAN", "RESO", "WIRE"], LOFI: ["PULSE LD", "WAVE BASS", "ARP 8BIT", "WAVE LEAD", "STEP LEAD"], SAMPLE: ["PIANO", "FLUTE"], VOICE: ["VOX LEAD", "WHISPER"], TRIO: ["FAT BASS", "ARP LEAD", "RING BELL"], WHEEL: ["JAZZ PERC", "GOSPEL", "ROCK DRIVE"], GRAIN: ["GLITCH", "SHIMMER"], PHYS: ["BELL TREE", "PLUCK", "BOWED METAL", "KALIMBA", "HAND DRUM", "TOMS", "DRONE STRING"], DRUM: ["DRUM KIT", "CRYPT KIT", "TOMB DRUMS"], NOISE: ["WIND", "RAIN", "ARCADE", "METAL"], FM6: ["TINE EP", "FM BASS", "BRASS", "MARIMBA", "ORGAN", "PLUCK"] };
+const PRESET_HIDDEN = { ANALOG: ["SAW LEAD", "SQR BASS", "ACID", "SINE KEY", "PLUCK", "BRASS"], PHASE: ["BRASS", "ORGAN", "RESO", "WIRE"], LOFI: ["PULSE LD", "WAVE BASS", "ARP 8BIT", "WAVE LEAD", "STEP LEAD"], SAMPLE: ["PIANO"], VOICE: ["VOX LEAD", "WHISPER"], TRIO: ["FAT BASS", "ARP LEAD", "RING BELL"], WHEEL: ["JAZZ PERC", "GOSPEL", "ROCK DRIVE"], GRAIN: ["GLITCH", "SHIMMER"], PHYS: ["BELL TREE", "PLUCK", "BOWED METAL", "KALIMBA", "HAND DRUM", "TOMS", "DRONE STRING"], DRUM: ["DRUM KIT", "CRYPT KIT", "TOMB DRUMS"], NOISE: ["WIND", "RAIN", "ARCADE", "METAL"], FM6: ["TINE EP", "FM BASS", "BRASS", "MARIMBA", "ORGAN", "PLUCK"] };
 function engineOrder(names) {
   const rank = (n) => { const k = ENGINE_ORDER.indexOf(n); return k < 0 ? ENGINE_ORDER.length : k; };
   return (names || []).map((n, i) => i).filter((i) => names[i] !== "-" && !ENGINE_HIDDEN.includes(names[i]))
