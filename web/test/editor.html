@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GRAVEDRIFT edition 3, test editor</title>
+<title>GRAVEDRIFT edition 4, test editor</title>
 <style>
   /* Fukiai: Hügelton Instruments' icon font (MIT, FUKIAI-LICENSE.txt). Icons are text in .ic spans;
      they stay hidden until the face has loaded (html.fk), so a missing font never shows boxes. */
@@ -1728,7 +1728,7 @@ function makeMockDevice(opt = {}) {
     E("MIDI", ["USB", "TRS"], 0), E("SYNC", NDASH, 0), E("ROUT", ["CH1-4", "SEL", "CH5-8", "CH9-12", "CH13-16"], 0), D("CPU", F.INT, 0, 0, 0),
     D("SLOT", F.INT, 1, 4, 1), E("NAME", NDASH, 0), E("LOAD", NGO, 0), E("SAVE", NGO, 0),
     E("ENG", ["ANALOG", "-", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL",
-      "GRAIN", "PHYS", "DRUM", "NOISE", "FM6", "SLICE", "GURDY"], 0), E("SET", NGO, 0),
+      "GRAIN", "PHYS", "DRUM", "NOISE", "FM6", "-", "GURDY", "LUNG", "BONE"], 0), E("SET", NGO, 0),
     E("CLRSQ", NGO, 0), E("INIT", NGO, 0),
     E("TYPE", ["ROOM", "SPRING", "HALL"], 2),               /* G_RTYPE (id 24, was G_DRCH): the reverb's model */
     D("TAPE", F.PCT, 0, 127, 0), D("CRSH", F.PCT, 0, 127, 0),   /* G_TAPE, G_CRSH (ids 25, 26; GHOULBOX, tape.c) */
@@ -1737,8 +1737,8 @@ function makeMockDevice(opt = {}) {
     E("SPLT", ["G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4",
                "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5"], 4),   /* GHOULBOX 2.1: HOME > KEYS) */
     E("OCT", ["-2", "-1", "0", "+1", "+2"], 2),
-    E("EVOL", ["OFF", "ON"], 0), D("DENS", F.INT, 1, 8, 4), D("DRFT", F.INT, 1, 8, 6),   /* G_DREAM .. G_DMOOD (ids 33..36; */
-    E("MOOD", ["MIN", "DOR", "PHRY", "HARM", "MAJ", "MIX"], 0),                          /* GHOULBOX 2.3: what the ORACLE composes with) */
+    D("BLOOM", F.PCT, 0, 127, 0), D("DENS", F.INT, 1, 8, 4), D("DRFT", F.INT, 1, 8, 6),   /* G_BLOOM (id 33, GRAVEDRIFT 4: bloom.c); */
+    E("MOOD", ["MIN", "DOR", "PHRY", "HARM", "MAJ", "MIX"], 0),                          /* 34..36 were DREAM's: nothing reads them */
   ];
   const NONE = D("-", F.INT, 0, 0, 0);
   const RATIO = [".5", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16"];
@@ -1782,7 +1782,7 @@ function makeMockDevice(opt = {}) {
     { name: "VOICE", titles: ["VOWL", "TONE"], edit: [D("VOWL", F.INT, 0, 127, 0), D("VOWL2", F.INT, 0, 127, 64), D("TALK", F.TIME, 0, 127, 0),
         D("SHIFT", F.SEMI, -12, 12, 0), D("BUZZ", F.PCT, 0, 127, 64), D("BRTH", F.PCT, 0, 127, 10), D("Q", F.PCT, 0, 127, 64), D("RAND", F.PCT, 0, 127, 0)],
       presets: [P("CHOIR AAH", [0, 0, 0, 0, 40, 22, 60, 0], [85, 90, 115, 95], 0, 5), P("VOX LEAD", [32, 0, 0, 2, 90, 8, 72, 0], [6, 70, 105, 55], 1, 4),
-        P("WOW BASS", [95, 0, 68, 0, 100, 0, 80, 0], [0, 70, 70, 30], 1, 8), P("WHISPER", [0, 95, 88, 3, 50, 120, 50, 0], [50, 90, 110, 90], 0, 5),
+        P("BLACK VESPER", [104, 122, 122, -4, 58, 20, 46, 4], [120, 96, 127, 122], 0, 5), P("WHISPER", [0, 95, 88, 3, 50, 120, 50, 0], [50, 90, 110, 90], 0, 5),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("MONKS", [105, 120, 0, -5, 75, 18, 70, 6], [70, 90, 120, 100], 0, 5), P("CRYPT CHOIR", [95, 0, 100, -2, 45, 30, 55, 10], [100, 90, 120, 110], 0, 5), P("WRAITH", [127, 64, 110, 0, 20, 100, 40, 30], [110, 90, 110, 115], 0, 5), P("LOW DRONE", [127, 95, 0, -8, 95, 15, 85, 4], [90, 90, 127, 110], 1, 17), P("HAUNTED OHHH", [120, 95, 94, 0, 72, 26, 68, 3], [82, 90, 122, 112], 0, 5) /* GHOULBOX end */] },
     { name: "TRIO", titles: ["OSC", "TONE"], edit: [E("WAVE", ["SAW3", "PLS3", "PPT", "SST", "TRI3", "S&T", "P&S", "P+N", "NOIS", "SYNC", "SYNCP", "SYNC3",
         "RING", "RING3", "R+S", "R+SP"], 0), D("INT2", F.SEMI, -24, 24, 0), D("INT3", F.SEMI, -24, 24, -12), D("DTN", F.INT, 0, 50, 6, null, "ct"),
@@ -1811,7 +1811,7 @@ function makeMockDevice(opt = {}) {
         P("PLUCK", [1, 56, 72, 84, 40, 96, 0, 0], [0, 100, 127, 58], 0, 3), P("BOWED METAL", [0, 98, 70, 112, 10, 80, 90, 0], [60, 90, 127, 90], 0, 5),
         P("KALIMBA", [0, 34, 16, 56, 100, 90, 0, 48], [0, 100, 127, 60], 0, 7), P("HAND DRUM", [2, 112, 76, 56, 44, 100, 14, 24], [0, 100, 127, 64], 0, 6),
         P("TOMS", [2, 0, 52, 40, 30, 100, 40, 30], [0, 100, 127, 70], 0, 2), P("DRONE STRING", [3, 127, 80, 88, 64, 100, 92, 0], [0, 100, 127, 90], 0, 3),
-        P("HARP", [3, 8, 62, 74, 60, 90, 0, 0], [0, 100, 127, 80], 0, 3),
+        P("PORCELAIN", [3, 0, 4, 68, 50, 118, 0, 0], [0, 96, 127, 74], 0, 3),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("LUTE", [1, 48, 55, 70, 30, 127, 0, 0], [0, 100, 127, 70], 0, 3), P("HARPSICHORD", [1, 80, 110, 78, 12, 127, 0, 0], [0, 100, 127, 50], 0, 3), P("DUNGEON HARP", [3, 4, 50, 80, 70, 127, 0, 0], [0, 100, 127, 90], 0, 3), P("GURDY DRONE", [3, 1, 70, 95, 80, 127, 110, 0], [30, 100, 127, 90], 0, 5), P("BELL TOWER", [0, 70, 44, 122, 20, 110, 0, 20], [0, 110, 127, 120], 0, 7) /* GHOULBOX end */] },
     { name: "DRUM", titles: ["KIT", "HIT"], edit: [E("KIT", ["STD", "66", "10", "77", "80", "10", "66", "55", "77", "CRYPT"], 0), D("TUNE", F.PCT, 0, 127, 64),
         D("TONE", F.PCT, 0, 127, 64), D("DECY", F.PCT, 0, 127, 64), D("SNAP", F.PCT, 0, 127, 64), D("ACC", F.PCT, 0, 127, 100),
@@ -1836,16 +1836,24 @@ function makeMockDevice(opt = {}) {
         P("GLASS CHOIR", [0, 0, 0, 0, 0, 0, 20, 10], [0, 0, 127, 0], 0, 14), P("DARK STRINGS", [0, 0, 0, 0, 0, 0, 25, 11], [0, 0, 127, 0], 0, 14),
         P("LOFI FLUTE", [0, 0, 0, 0, 0, 0, 15, 12], [0, 0, 127, 0], 1, 15), P("PIPE ORGAN", [0, 0, 0, 0, 0, 0, 0, 13], [0, 0, 127, 0], 0, 14),
         P("TUBA", [0, 0, 0, 0, 0, 0, 0, 14], [0, 0, 127, 0], 1, 8)] },
-    { name: "SLICE", titles: ["SLCE", "PLAY"], edit: [E("SRC", ["BREAK", "USR1", "USR2", "USR3", "PIANO"], 0),
-        E("DIV", ["4", "8", "16", "32", "AUTO", "MAN"], 2), D("START", F.INT, 0, 31, 0), D("PTCH", F.SEMI, -24, 24, 0),
-        E("MODE", ["ONE", "GATE", "LOOP"], 0), E("REV", ["OFF", "ON"], 0), D("DCAY", F.TIME, 0, 127, 127), D("TONE", F.INT, 0, 127, 127)],
-      presets: [P("CHOP", [0, 2, 0, 0, 0, 0, 127, 127], [0, 127, 127, 30], 0, 9), P("STUTTER", [0, 1, 0, 0, 1, 0, 90, 110], [0, 127, 127, 12], 0, 10)] },
+    /* 13: SLICE, not built since GRAVEDRIFT 4 */
+    { name: "-", titles: ["-", "-"], edit: [D("-", F.INT, 0, 7, 0), D("-", F.INT, 0, 14, 1), D("-", F.INT, 0, 14, 1),
+        D("-", F.INT, 0, 14, 1), D("-", F.PCT, 0, 127, 60), D("-", F.INT, 0, 127, 60), D("-", F.PCT, 0, 127, 0), NONE],
+      presets: [] },
     /* GURDY (engine 14, GHOULBOX: src/eng_gurdy.c) */
     { name: "GURDY", titles: ["DRONE", "WHEEL"], edit: [E("DRN", ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], 2),
         D("DLVL", F.PCT, 0, 127, 90), D("5TH", F.PCT, 0, 127, 50), D("WHL", F.PCT, 0, 127, 80), D("BUZZ", F.PCT, 0, 127, 60),
         E("COUP", ["HOLD", "1/4", "1/8", "1/8T", "1/16", "CRANK"], 2), D("BODY", F.PCT, 0, 127, 70), D("WOBL", F.PCT, 0, 127, 40)],
       presets: [
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("HURDY GURDY", [2, 90, 50, 80, 85, 2, 70, 40], [8, 64, 127, 40], 1, 15), P("DRONE WHEEL", [2, 127, 110, 45, 0, 0, 105, 70], [50, 64, 127, 100], 1, 17), P("DANCE GURDY", [2, 45, 0, 120, 127, 4, 35, 20], [2, 64, 127, 25], 1, 21), P("TROMPETTE", [2, 60, 0, 95, 110, 0, 60, 30], [4, 64, 127, 40], 1, 18), P("VIELLE", [2, 0, 0, 70, 0, 0, 100, 45], [35, 64, 120, 70], 1, 19), P("BAGPIPE", [2, 127, 90, 127, 0, 0, 25, 0], [4, 64, 127, 30], 1, 15) /* GHOULBOX end */] },
+    /* LUNG, BONE (engines 15, 16, GRAVEDRIFT 4: src/eng_lung.c, eng_bone.c) */
+    { name: "LUNG", titles: ["WIND", "REEDS"], edit: [D("REED", F.PCT, 0, 127, 46), D("AIR", F.PCT, 0, 127, 90), D("LEAK", F.PCT, 0, 127, 14),
+        D("PUMP", F.PCT, 0, 127, 60), D("MUSE", F.PCT, 0, 127, 40), D("LOW", F.PCT, 0, 127, 30), D("BOX", F.PCT, 0, 127, 40), D("KEYS", F.PCT, 0, 127, 24)],
+      presets: [P("PARLOR", [46, 90, 14, 60, 40, 30, 40, 24], [16, 64, 127, 38], 0, 5), P("CARNIVAL", [84, 70, 20, 80, 110, 40, 60, 30], [12, 64, 127, 36], 0, 3)] },
+    { name: "BONE", titles: ["BREATH", "BONE"], edit: [D("BLOW", F.PCT, 0, 127, 34), D("AIR", F.PCT, 0, 127, 46), D("CRAK", F.PCT, 0, 127, 8),
+        D("SHAK", F.PCT, 0, 127, 26), D("BONE", F.PCT, 0, 127, 24), D("SLID", F.PCT, 0, 127, 46), D("SPIT", F.PCT, 0, 127, 50), NONE],
+      presets: [P("LONELY BONE", [34, 46, 8, 26, 24, 46, 50, 0], [44, 90, 116, 74], 1, 4), P("BONE BREATH", [44, 118, 30, 60, 14, 60, 100, 0], [36, 90, 112, 78], 1, 4),
+        P("CRACKED BONE", [52, 84, 100, 90, 46, 60, 80, 0], [16, 90, 112, 66], 1, 4)] }
   ];
   const FM6_E = ENG.findIndex((e) => e.name === "FM6"), FM6_OWN = FM6.FACTORY_PK.length, DRUM_E = ENG.findIndex((e) => e.name === "DRUM");
   /* factory PATTERNS[] (engines.c; the device loads them from SAVE > PHRASES, presets only suggest one): absolute
@@ -2509,11 +2517,11 @@ function enumShown(d) {
 /* the order the device shows its engines in (src/engines.c ENGINE_ORDER): the lists here follow it, the protocol keeps
    the engine numbers. engineOrder(names): the indices of names in that order, "-" (a reserved number) left out; a name
    the list does not know (another firmware) follows in index order */
-const ENGINE_ORDER = ["ANALOG", "FM6", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS", "GURDY", "NOISE", "DRUM"];
+const ENGINE_ORDER = ["ANALOG", "FM6", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "GRAIN", "PHYS", "GURDY", "LUNG", "BONE", "NOISE"];
 /* GHOULBOX: the engines and factory presets the device no longer offers (src/engines.c ENGINE_ORDER, GB_HIDDEN; a
    stored number still loads them): left out of the lists here too. test_web.mjs: == the firmware's */
-const ENGINE_HIDDEN = ["SLICE"];
-const PRESET_HIDDEN = { ANALOG: ["SAW LEAD", "SQR BASS", "ACID", "SINE KEY", "PLUCK", "BRASS"], PHASE: ["BRASS", "ORGAN", "RESO", "WIRE"], LOFI: ["PULSE LD", "WAVE BASS", "ARP 8BIT", "WAVE LEAD", "STEP LEAD"], SAMPLE: ["PIANO", "FLUTE"], VOICE: ["VOX LEAD", "WOW BASS", "WHISPER"], TRIO: ["FAT BASS", "ARP LEAD", "RING BELL"], WHEEL: ["JAZZ PERC", "GOSPEL", "ROCK DRIVE"], GRAIN: ["GLITCH", "SHIMMER"], PHYS: ["BELL TREE", "PLUCK", "BOWED METAL", "KALIMBA", "HAND DRUM", "TOMS", "DRONE STRING", "HARP"], DRUM: ["DRUM KIT"], NOISE: ["WIND", "RAIN", "ARCADE", "METAL"], FM6: ["TINE EP", "FM BASS", "BRASS", "MARIMBA", "ORGAN", "PLUCK"], SLICE: ["CHOP", "STUTTER"] };
+const ENGINE_HIDDEN = ["SLICE", "DRUM"];
+const PRESET_HIDDEN = { ANALOG: ["SAW LEAD", "SQR BASS", "ACID", "SINE KEY", "PLUCK", "BRASS"], PHASE: ["BRASS", "ORGAN", "RESO", "WIRE"], LOFI: ["PULSE LD", "WAVE BASS", "ARP 8BIT", "WAVE LEAD", "STEP LEAD"], SAMPLE: ["PIANO", "FLUTE"], VOICE: ["VOX LEAD", "WHISPER"], TRIO: ["FAT BASS", "ARP LEAD", "RING BELL"], WHEEL: ["JAZZ PERC", "GOSPEL", "ROCK DRIVE"], GRAIN: ["GLITCH", "SHIMMER"], PHYS: ["BELL TREE", "PLUCK", "BOWED METAL", "KALIMBA", "HAND DRUM", "TOMS", "DRONE STRING"], DRUM: ["DRUM KIT", "CRYPT KIT", "TOMB DRUMS"], NOISE: ["WIND", "RAIN", "ARCADE", "METAL"], FM6: ["TINE EP", "FM BASS", "BRASS", "MARIMBA", "ORGAN", "PLUCK"] };
 function engineOrder(names) {
   const rank = (n) => { const k = ENGINE_ORDER.indexOf(n); return k < 0 ? ENGINE_ORDER.length : k; };
   return (names || []).map((n, i) => i).filter((i) => names[i] !== "-" && !ENGINE_HIDDEN.includes(names[i]))
@@ -2921,7 +2929,7 @@ const stepEdit = new Map(); /* index -> time of the last edit */
 /* parameter ids (firmware/src/core.h); the groups below only for a layout of these (P_COUNT, P_E0): 1.1 (99, 91), 1.0 (91,
    83), without the chord keys (89, 81), the FM operator ENVs too (69, 61) or the matrix (firmware 1.0: 57, 49); GHOULBOX
    2.3.1: 1.2 .. 1.4.1 (103 / 104 with SPREAD, P_E0 95 / 96), GHOULBOX 2.0 .. 2.2 (112, 104: TEMP) and 2.3 (113, 105:
-   RING); globals 27, GHOULBOX's 29 (AMB CRKL), 33 (KEYS), 37 (DREAM). Felucca 1.5 (111) keeps the id-order list: its
+   RING); globals 27, GHOULBOX's 29 (AMB CRKL), 33 (KEYS), 37 (DREAM; GRAVEDRIFT 4: BLOOM). Felucca 1.5 (111) keeps the id-order list: its
    INSERT (96..102) has no group here */
 const knownLayout = (info) => [27, 29, 33, 37].includes(info.gcount) &&
   [[113, 105], [112, 104], [104, 96], [103, 95], [99, 91], [91, 83], [89, 81], [69, 61], [57, 49]].some(([c, e]) => info.pcount === c && info.pe0 === e);
@@ -2940,13 +2948,13 @@ const LAYOUT = (pe0, gc = 27) => [
     ["OP LVL", 0, [65, 70, 75, 80]]] }] : []),
   { t: "VOICE", pages: [["LEVEL", 0, [0]], ["VOICE", 0, [37, 38, 41, 42]], ["VOICE 2", 0, [43, 44, 39, 40]],
     ...(pe0 >= 96 ? [["VOICE 3", 0, [95]]] : [])] },   /* SPREAD 95 (#148) */
-  { t: "FX", pages: [["FX", 0, [33, 34, 35, 36]], ["SLICER", 0, [45, 46, 47, 48]], ["DLY", 1, [4, 5, 6, 7]], ["REVERB", 1, [24, 8, 9]], ["CHORUS", 1, [10, 11]], ["TAPE", 1, gc >= 29 ? [25, 26, 27, 28] : [25, 26]]] },   /* G_RTYPE 24: ROOM / SPRING / HALL */
+  { t: "FX", pages: [["FX", 0, [33, 34, 35, 36]], ["SLICER", 0, [45, 46, 47, 48]], ["DLY", 1, [4, 5, 6, 7]], ["REVERB", 1, gc >= 37 ? [24, 8, 9, 33] : [24, 8, 9]], ["CHORUS", 1, [10, 11]], ["TAPE", 1, gc >= 29 ? [25, 26, 27, 28] : [25, 26]]] },   /* G_RTYPE 24: ROOM / SPRING / HALL */
   { t: "SCL", pages: [["SCL", 0, [25, 26, 27, 28]], ...(pe0 >= 83 ? [["CHORD", 0, pe0 >= 104 ? [...P_CHORD, P_TEMP] : P_CHORD]] : [])] },   /* CHRD VOIC 81, 82; TEMP 103 */
   { t: "ARP", pages: [["ARP", 0, [17, 18, 19, 20]], ["ARP 2", 0, [21, 22, 23, 24]]] },
   { t: "SEQ PATTERN", tab: "seqgroups", pages: [["PATTERN", 0, pe0 >= 95 ? [29, 30, 31, 32, 94] : [29, 30, 31, 32]]] },   /* QNTZ 94 */
   /* 1.2: as the device shows them: HOME > CLOCK (BPM SWG; CLK not here), MENU > AUDIO TUNE, MENU > MIDI > MIDI IN (G_ROUTE) */
   { t: "GLOBAL", tab: "setgroups", pages: [["CLOCK", 1, [0, 1, 2]], ["AUDIO", 1, [3]], ["MIDI", 1, [14]],
-    ...(gc >= 33 ? [["KEYS", 1, [29, 30, 31, 32]]] : []), ...(gc >= 37 ? [["ORACLE", 1, [33, 34, 35, 36]]] : [])] },   /* GHOULBOX */
+    ...(gc >= 33 ? [["KEYS", 1, [29, 30, 31, 32]]] : [])] },   /* GHOULBOX */
 ];
 /* globals that are actions or placeholders on the device: buttons instead, or hidden */
 const G_SKIP = new Set(["SLOT", "NAME", "LOAD", "SAVE", "ENG", "SET", "CLRSQ", "INIT", "MIDI", "SYNC", "CPU", "CLK"]);
