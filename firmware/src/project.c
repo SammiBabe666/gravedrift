@@ -1079,6 +1079,7 @@ static int project_restore_runtime(const project_t *input)
             fm6_adopt(k);
         }
     }
+    song.g[G_DREAM] = 0;                                /* GRAVEDRIFT 3.3: EVOL (DREAM's page is gone): the notes stay as saved */
     song.sel = (uint8_t)(p->sel < NTRK ? p->sel : 0u);
     fm1_irq_on();
     proj_name_get(proj_name, (const uint8_t *)p->name);

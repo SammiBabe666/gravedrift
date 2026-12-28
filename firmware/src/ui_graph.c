@@ -1142,6 +1142,48 @@ static void graph_oracle(void)
         cv_text_on(98, y, &AF_S, ENGINES[c->snd[j][0]]->presets[c->snd[j][1]].name, T_MID, T_SURF);
     }
 }
+/* HOME > ANSWER: the six kinds with their white keys (1: the leftmost), the one heard in the accent; under them the
+ * phrase and, after the line, its answer: a bar for a note, as long as it is held, higher ones higher */
+static void graph_answer(void)
+{
+    uint32_t i, j, p = aw.have ? aw.p : an_phrase(), at = TSEL->seq_idx;
+    int32_t lo = 127, hi = 0, w;
+    char n[2] = {0, 0};
+    for (i = 0; i < AN_KINDS; i++) {
+        int32_t x = 12 + 114 * (int32_t)(i / 3u), y = 6 + 17 * (int32_t)(i % 3u);
+        n[0] = (char)('1' + i);
+        cv_text_on(x, y, &AF_S, n, T_DIM, T_SURF);
+        cv_text_on(x + 14, y, &AF_S, AN_NAME[i], aw.have && aw.kind == i ? T_ACCENT : i < AN_BACK && drum_track(TSEL) ? T_DIM : T_TEXT, T_SURF);
+    }
+    if (!p) {
+        cv_text_on(12, 80, &AF_S, "FIRST PLAY OR ENTER", T_MID, T_SURF);
+        cv_text_on(12, 96, &AF_S, "A SHORT PHRASE", T_MID, T_SURF);
+        return;
+    }
+#define AN_AT(i) ((i) < p ? &TSEL->step[i] : &aw.step[(i) - p])
+#define AN_Y(s, j) (drum_track(TSEL) || !(s)->n ? 7 - (int32_t)__builtin_ctz((s)->hit | 128u) + 60 : (int32_t)(s)->note[j])
+    for (i = 0; i < p * (aw.have ? 2u : 1u); i++) {
+        const step_t *s = AN_AT(i);
+        for (j = 0; an_sounds(s) && j < (s->n ? s->n : 1u); j++) {
+            lo = AN_Y(s, j) < lo ? AN_Y(s, j) : lo;
+            hi = AN_Y(s, j) > hi ? AN_Y(s, j) : hi;
+        }
+    }
+    hi = hi - lo < 8 ? 8 : hi - lo;
+    w = 216 / (2 * (int32_t)p);
+    cv_rect(12 + w * (int32_t)p - 1, 60, 1, 54, T_DIM);
+    for (i = 0; i < p * (aw.have ? 2u : 1u); i++) {
+        const step_t *s = AN_AT(i);
+        uint32_t e = i + 1u;
+        if (!an_sounds(s))
+            continue;
+        while (e % p && AN_AT(e)->time == ST_TIE)
+            e++;
+        for (j = 0; j < (s->n ? s->n : 1u); j++)
+            cv_rect(12 + w * (int32_t)i, 108 - (AN_Y(s, j) - lo) * 44 / hi, w * (int32_t)(e - i) - 1, 4,
+                    (song.playing || an.solo) && at >= i && at < e ? T_THEME : i < p ? T_MID : T_ACCENT);
+    }
+}
 /* HOME > HAUNT: the four tracks' steps (the bank of 32 that plays): a note a small dim tick, a ghost a tall one that
  * breathes; the step playing in the accent */
 static uint32_t haunt_sig(void)
@@ -1194,6 +1236,9 @@ static uint32_t graph_signature(void)
          ui.ppick * 1299709u;
     if (pg->graph == GR_BANKS)
         return h ^ graph_banks_sig() * 16777619u;
+    if (pg->graph == GR_ANSWER)
+        return h ^ (steps_sig(t) + aw.have * 3u + aw.kind * 64u + an_phrase() * 512u + fnv(1u, aw.step, sizeof aw.step) +
+                    (song.playing || an.solo ? t->seq_idx + 1u : 0u) * 65599u) * 16777619u;
     if (pg->graph == GR_HAUNT)
         return h ^ haunt_sig() * 16777619u;
     if (pg->graph == GR_ORACLE)
@@ -2435,6 +2480,10 @@ static void draw_graph(void)
         case GR_SCENES:                                 /* GHOULBOX 2.4 (scenes.c) */
             cv_oy = 0;
             graph_scenes();
+            break;
+        case GR_ANSWER:                                 /* GRAVEDRIFT 3.3 (answer_ui.c) */
+            cv_oy = 0;
+            graph_answer();
             break;
         case GR_HAUNT:                                  /* GRAVEDRIFT 3.2 (haunt.c) */
             cv_oy = 0;

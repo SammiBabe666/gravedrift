@@ -2798,7 +2798,7 @@ static int test_page_cycles(void)
         ok &= f != FAM_SEQ || PAGES[i].graph == GR_ROLL || PAGES[i].graph == GR_EVENTS;
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
-              str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "DREAM") ||
+              str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "ANSWER") ||
               str_eq(PAGES[i].title, "ORACLE") || str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "SCENES");   /* (ORACLE: GRAVEDRIFT 3) HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
@@ -2979,7 +2979,7 @@ static int test_product_ux(void)
     press(B_HOME);                                      /* (2.1: CLOCK > KEYS; 2.3: > DREAM > HOME) */
     ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
+    ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");   /* (GRAVEDRIFT 3) */
     press(B_HOME);
@@ -3003,14 +3003,12 @@ static int test_product_ux(void)
         memcpy(song.g, g0, sizeof g0);
     }
     press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "DREAM");   /* (2.3: DREAM after KEYS) */
-    {   /* DREAM's knobs: EVOL DENS DRFT MOOD, nothing else */
+    ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");   /* (3.3: ANSWER after KEYS) */
+    {   /* ANSWER's knobs (GRAVEDRIFT 3.3): no global */
         int16_t g0[G_COUNT];
         memcpy(g0, song.g, sizeof g0);
         turn(EN_K1, 1); turn(EN_K2, 1); turn(EN_K3, -1); turn(EN_K4, 1);
-        ok &= song.g[G_DREAM] == g0[G_DREAM] + 1 && song.g[G_DDENS] == g0[G_DDENS] + 1 &&
-              song.g[G_DDRFT] == g0[G_DDRFT] - 1 && song.g[G_DMOOD] == g0[G_DMOOD] + 1 && song.g[G_BPM] == g0[G_BPM];
-        memcpy(song.g, g0, sizeof g0);
+        ok &= !memcmp(g0, song.g, sizeof g0);
     }
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");
@@ -3020,8 +3018,8 @@ static int test_product_ux(void)
     ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HAUNT > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
-                 "DREAM: EVOL DENS DRFT MOOD); elsewhere HOME", ok);
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > ORACLE > SCENES > HAUNT > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
+                 "ANSWER: none); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
     ui_power_on();
@@ -9271,14 +9269,14 @@ static int test_home_tracks(void)
     press(B_HOME); ok = !ui.home && cur_page()->graph == GR_TRK;
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "CLOCK");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
-    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4) */
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HAUNT > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > ORACLE > SCENES > HAUNT > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();

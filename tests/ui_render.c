@@ -759,7 +759,7 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_HEAD_BPM_LOCKED, S_HEAD_GLO_TURN, S_HEAD_DOWNBEAT, S_HEAD_BEAT_2,
        S_SONG_LANES, S_SONG_LANES_PLAYING, S_SONG_LANES_SILENT, S_SONG_PICTURES, S_HEAD_SLOT, S_HEAD_SLOT_EDITED, S_HEAD_SLOT_SONG,
        S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME,
-       S_ORACLE_BACK, S_ORACLE, S_ORACLE_REV, S_ORACLE_LONG, S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_COUNT };   /* GRAVEDRIFT 3 */
+       S_ORACLE_BACK, S_ORACLE, S_ORACLE_REV, S_ORACLE_LONG, S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_COUNT };   /* GRAVEDRIFT 3 */
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -782,7 +782,7 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "head_bpm_locked", "head_glo_turn", "head_downbeat", "head_beat_2",
     "song_lanes", "song_lanes_playing", "song_lanes_silent", "song_pictures", "head_slot", "head_slot_edited", "head_slot_song",
     "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home",
-    "oracle_back", "oracle", "oracle_rev", "oracle_long", "haunt", "haunt_off", "lowway", "lowway_two"};
+    "oracle_back", "oracle", "oracle_rev", "oracle_long", "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1064,6 +1064,15 @@ static void setup(int s)
         haunt_forget(); haunt_scan(); haunt_scan();
         for (uint32_t i = 0; i < 32u; i += 3u) step_clear(&trk[0].step[i]), step_clear(&trk[1].step[i + 1u]), step_clear(&trk[3].step[i]);
         haunt_scan(); hn.amt = s == S_HAUNT ? 35 : 0; ui.frame = 28; ui_lowway = s == S_HAUNT ? 0 : 1; go_title("HAUNT"); break;
+    case S_ANSWER: case S_ANSWER_NONE: case S_ANSWER_DRUM: case S_ANSWER_ASK: {   /* GRAVEDRIFT 3.3 */
+        static const uint8_t PH[16] = {50, 1, 1, 1, 53, 0, 57, 1, 0, 0, 56, 0, 50, 1, 1, 1};
+        track_t *q = TSEL;
+        memset(&aw, 0, sizeof aw); song.playing = s == S_ANSWER; rng_state = 7;
+        track_defaults_steps(q); q->p[P_SLEN] = 16; q->p[P_SCALE] = 2; q->p[P_ROOT] = 2;
+        if (s == S_ANSWER_DRUM) { eng(ENGI_DRUM); for (uint32_t i = 0; i < 16u; i += 2u) q->step[i].time = ST_NOTE, q->step[i].hit = i % 8u ? 8 : 1; }
+        else if (s != S_ANSWER_NONE) for (uint32_t i = 0; i < 16u; i++) step_put(&q->step[i], PH[i] > 1u ? ST_NOTE : PH[i] ? ST_TIE : ST_REST, 0, PH[i] > 1u, &PH[i]);
+        go_title("ANSWER"); answer_go(s == S_ANSWER_DRUM ? AN_NEW : AN_DOWN); ui.msg_t = 0; q->seq_idx = 21;
+        aw.bank = s == S_ANSWER_DRUM; if (s == S_ANSWER_ASK) confirm_open(CF_ANSWER, 16); break; }
     case S_LOWWAY: case S_LOWWAY_TWO:                 /* the Low Way screen, 5 s on: one line; two (the widest) */
         go_home(); ui_lowway = 0; lw_first = s == S_LOWWAY ? 4 : 3; lw.on = 0; break;
     case S_CLOCK: go_title("CLOCK"); break;          /* (1.2: HOME > MIXER > CLOCK; up to 1.1.5 GLO > GLOBAL) */

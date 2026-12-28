@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 GHOULBOX (on Felucca by Leo Kuroshita, Hügelton Instruments) */
 /* DREAM (GHOULBOX 2.3: HOME > DREAM, dream.c) through the UI's own code (the UI test's harness):
- * 1. the page (after KEYS on HOME's taps) and its four controls, saved with the project (FUN10's tail; none: defaults).
+ * 1. its four values (its page went with GRAVEDRIFT 3.3), saved with the project (FUN10's tail; none: defaults).
  * 2. the parts by sound: the power-on scenes' tracks.
  * 3. a piece, for every scene, MOOD and DENS 1 / 4 / 8: 64 steps at 1/8, ROOT and SCL set, every note in the key and in
  *    range, a tie only after a note, the drone one note held, the pads triads, the drums hits, a GURDY's drones on the key.
  * 4. DENS: more notes at 8 than at 1.
- * 5. the keys on DREAM: silent; over steps the dialog first (its key), then a key composes at once.
  * 6. EVOL: a change at the end of a pass (every pass at DRFT 8), always in key, the drone and the motif's span kept; none
  *    with EVOL OFF, nor stopped. After a load, the key and the chords are found back from the tracks. */
 #define UI_TEST_NO_MAIN 1
@@ -95,15 +94,12 @@ int main(void)
     };
 
     /* 1 */
-    ui_power_on();
-    ui.home = 1;
-    for (k = 0; k < 4u; k++)
-        home_tap();
-    ok = !ui.home && str_eq(cur_page()->title, "DREAM") && cur_page()->fam == FAM_TRK && cur_page()->id[0] == G_DREAM &&
-         cur_page()->id[3] == G_DMOOD && str_eq(GP[G_DREAM].label, "EVOL") && str_eq(GP[G_DDENS].label, "DENS") &&
-         str_eq(GP[G_DDRFT].label, "DRFT") && str_eq(GP[G_DMOOD].label, "MOOD") && GP[G_DMOOD].max == 5 &&
-         GP[G_DREAM].def == 0 && GP[G_DDENS].def == 4 && GP[G_DDRFT].def == 6 && G_COUNT == 37;
-    bad += check("DREAM: HOME's fourth tap (after MIXER CLOCK KEYS), EVOL DENS DRFT MOOD", ok);
+    ok = str_eq(GP[G_DREAM].label, "EVOL") && str_eq(GP[G_DDENS].label, "DENS") && str_eq(GP[G_DDRFT].label, "DRFT") &&
+         str_eq(GP[G_DMOOD].label, "MOOD") && GP[G_DMOOD].max == 5 && GP[G_DREAM].def == 0 && GP[G_DDENS].def == 4 &&
+         GP[G_DDRFT].def == 6 && G_COUNT == 37;
+    for (i = 0; i < NPAGES; i++)
+        ok &= !str_eq(PAGES[i].title, "DREAM");
+    bad += check("DREAM: no page of its own since GRAVEDRIFT 3.3; its values still there (projects, the ORACLE)", ok);
     {
         project_t q;
         project_store_t st;
@@ -158,33 +154,6 @@ int main(void)
         }
         bad += check("DENS: the arp and the melody play more at 8 than at 1", hi > lo * 3u / 2u);
         printf("        (TAVERN's harp and gurdy: %u notes at DENS 1, %u at 8, over 8 pieces)\n", lo, hi);
-    }
-
-    /* 5 */
-    {
-        uint32_t key = 9;                              /* D4 (key 0 is F3) */
-        scene(0);
-        dream.asked = 0;
-        ui.home = 1;
-        for (k = 0; k < 4u; k++)
-            home_tap();
-        frame();
-        ok = song.grid == 4u;
-        fm1_in.notes |= 1u << key;
-        host_notes |= 1u << key;
-        frame();
-        events_block(CTL);
-        for (i = 0; i < NTRK; i++)
-            for (k = 0; k < NVOICE; k++)
-                ok &= !(trk[i].v[k].active && trk[i].v[k].gate);
-        ok &= ui.confirm == CF_DREAM && ui.confirm_trk == 2u;
-        fm1_in.notes &= ~(1u << key);
-        frame();
-        press(B_OCTUP);
-        ok &= !ui.confirm && dream.valid && dream.asked && dream.root == 2u && trk[0].p[P_ROOT] == 2;
-        tap_key(key + 2u);                             /* E4: at once, no dialog */
-        ok &= !ui.confirm && dream.root == 4u && trk[2].p[P_ROOT] == 4;
-        bad += check("the keys on DREAM: silent, the dialog over steps (its key), then a key composes at once", ok);
     }
 
     /* 6 */
@@ -270,7 +239,7 @@ int main(void)
         dream_compose(2);
         ok = dream.valid && dream.root == 2u;
         project_restore_runtime(&q);                   /* load A */
-        ok &= !dream.valid;
+        ok &= !dream.valid && song.g[G_DREAM] == 0;    /* (3.3: a load leaves EVOL off) */
         song.g[G_DREAM] = 1; song.g[G_DDRFT] = 8; song.playing = 1;
         for (pass = 0; pass < 3u; pass++) {
             trk[0].seq_idx = 40; dream_tick(); trk[0].seq_idx = 0; dream_tick();

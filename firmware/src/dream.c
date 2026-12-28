@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 GHOULBOX (on Felucca by Leo Kuroshita, Hügelton Instruments) */
-/* DREAM (GHOULBOX 2.3, HOME > DREAM after KEYS): ambient music from the four tracks' own sounds.
- * A key on the page composes a piece in its key and MOOD's scale (after a dialog when there are steps to lose, until
- * the first): four chords, one per 16 steps of 64 at 1/8 (DR_PROG), and each track a part that suits its sound
+/* DREAM (GHOULBOX 2.3): ambient music from the four tracks' own sounds. Since GRAVEDRIFT 3.3 it has no page (HOME > ANSWER is
+ * there): it is what the ORACLE's cards compose with (oracle.c), and EVOL, on only for the WHEEL OF FORTUNE's card.
+ * It composes a piece in a key and MOOD's scale: four chords, one per 16 steps of 64 at 1/8 (DR_PROG), and each track a part that suits its sound
  * (dr_role, by the preset's name, else the engine): a drone holds the root, a bass the chords' roots, a pad their
  * triads (voice-led), a plucked sound breaks them, a melodic one sings a motif and, two chords on, the same rhythm on
  * the new chord, a second melodic one a few high notes, drums a slow ritual. DENS: how much each part plays; the steps'
@@ -21,7 +21,6 @@ static const uint8_t DR_PROG[8][4] = {{0, 5, 6, 0}, {0, 3, 0, 4}, {0, 6, 5, 4}, 
 
 static struct {
     uint8_t valid;                                          /* composed (or rebuilt from the tracks) this session */
-    uint8_t asked;                                          /* the dialog said yes once: later keys dream at once */
     uint8_t root, scl, deg[4], role[NTRK], dup[NTRK];       /* dup: the second track of its role */
     uint8_t passes, last, restart;
 } dream;
@@ -388,40 +387,7 @@ static void dream_evolve(void)
         trk[i].p[P_MUTE] = (int16_t)!trk[i].p[P_MUTE];
 }
 
-/* a key's piece: composed, and said ("DREAMING D DOR") */
-static void dream_go(uint32_t root)
-{
-    char b[16];
-    if (chain_busy()) {                                    /* (also after the dialog: a SONG started meanwhile) */
-        ui_message("STOP THE SONG FIRST");
-        return;
-    }
-    dream_compose(root);
-    str_cpy(b, N_GURDY_DRN[root % 12u], 4);               /* (the note names: GURDY's DRN's) */
-    str_cpy(b + str_len(b), " ", 2);
-    str_cpy(b + str_len(b), N_DMOOD[clamp(song.g[G_DMOOD], 0, 5)], 6);
-    ui_say("DREAMING ", b);
-}
-
-/* DREAM's keys (song.grid 4, silent): a press composes in its key; the first time, over steps that are there, after
- * the dialog (CF_DREAM) */
-static void dream_keys(uint32_t notes)
-{
-    uint32_t k, i, j, any = 0;
-    for (k = 0; k < 27u && !((notes >> k) & 1u); k++)
-        ;
-    if (k == 27u)
-        return;
-    for (i = 0; i < NTRK && !any; i++)
-        for (j = 0; j < NSTEP && !any; j++)
-            any = trk[i].step[j].n || trk[i].step[j].hit;
-    if (any && !dream.asked && !chain_busy())
-        confirm_open(CF_DREAM, (53u + k) % 12u);           /* (key 0 is F3) */
-    else
-        dream_go((53u + k) % 12u);
-}
-
-/* every pass of the UI: EVOL's clock (track 1 back at its first step: a pass), the restart a dream asked for */
+/* every pass of the UI: EVOL's clock (track 1 back at its first step: a pass) */
 static int ora_same(int set);                              /* (oracle.c) */
 static void dream_tick(void)
 {

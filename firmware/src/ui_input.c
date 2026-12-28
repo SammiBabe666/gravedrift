@@ -76,7 +76,7 @@ static int mom_turn(uint32_t k, int32_t s)
     } else {
         if (act_cols() || lock_held() || !(pg->scope == SC_TRACK || pg->scope == SC_ENGINE || pg->scope == SC_GLOBAL) ||
             pg->graph == GR_EVENTS || pg->graph == GR_SONG || pg->graph == GR_BROWSE || pg->graph == GR_USER ||
-            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_ORACLE || pg->graph == GR_HAUNT || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
+            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_ORACLE || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
             return 0;
         d = page_desc(pg, k, &vp);
     }
@@ -889,6 +889,10 @@ static void edit_param(uint32_t slot, int32_t steps)
         bank_knob(slot, steps);
         return;
     }
+    if (pg->graph == GR_ANSWER) {                         /* KNOB 1 the phrase's steps, 3 where a keep goes (4: OCT+) */
+        answer_knob(slot, steps);
+        return;
+    }
     if (pg->graph == GR_HAUNT) {                          /* KNOB 1 HAUNT, 2 REST, 3 the Low Way screen */
         haunt_knob(slot, steps);
         return;
@@ -964,6 +968,10 @@ static void act_do(void)
         return;
     }
 #endif
+    if (cur_page()->graph == GR_ANSWER) {
+        answer_keep();
+        return;
+    }
     if (cur_page()->graph == GR_BANKS) {
         bank_act(c);
         return;
@@ -1506,6 +1514,7 @@ static void ui_input(void)
         sleep_tick();                                   /* (GHOULBOX 2.4: SLEEP, the panel's idle time just updated) */
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
         haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
+        answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
         oracle_tick();                                  /* (GRAVEDRIFT 3: the card drawn, once faded out) */
         scene_tick();                                   /* (GHOULBOX 2.4: a SCENES switch, once faded out) */
         if (eaten)
@@ -1622,6 +1631,8 @@ static void ui_input(void)
         ui_message("STOP TO UNDO");
     else if (save == BT_HOLD && bank_keys_on())
         bank_back();                                     /* (on BANKS: the unsaved steps a switch replaced) */
+    else if (save == BT_HOLD && answer_back())
+        ;                                                /* (on ANSWER: the pattern the last one went to) */
     else if (save == BT_HOLD)                                /* SAVE held: undo the last sound load */
         undo_swap();
     else if (save == BT_TAP && !ui.confirm)             /* SAVE acts on release (a hold is the undo) */
@@ -1653,9 +1664,8 @@ static void ui_input(void)
                 }
             } else if (kind == CF_CLEAR_SONG) {
                 if (!chain_busy()) { chain_defaults(&chain_config); ui.song_row = 0; ui_message("SONG CLEARED"); }
-            } else if (kind == CF_DREAM) {               /* GHOULBOX 2.3 */
-                dream.asked = 1;
-                dream_go(ui.confirm_trk);
+            } else if (kind == CF_ANSWER) {              /* GRAVEDRIFT 3.3 */
+                answer_put();
             } else if (kind == CF_ORACLE) {
                 ora_do(ui.confirm_trk);
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
@@ -1752,8 +1762,8 @@ static void ui_input(void)
     lock_keys();                                        /* (a grid key on a hit let go: the hit goes) */
     if (song.grid == 3u) {
         song_keys(notes);
-    } else if (song.grid == 4u) {                       /* GHOULBOX 2.3: DREAM, a key composes */
-        dream_keys(notes);
+    } else if (song.grid == 4u) {                       /* GRAVEDRIFT 3.3: ANSWER, a key answers */
+        answer_keys(notes);
     } else if (song.grid == 5u) {                       /* GHOULBOX 2.4: SCENES, a key switches */
         scene_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
@@ -1813,7 +1823,7 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS || pg->graph == GR_ORACLE) && k == 0u)
-            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

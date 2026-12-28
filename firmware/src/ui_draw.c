@@ -1043,6 +1043,20 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
+    if (cur_page()->graph == GR_ANSWER) {                /* GRAVEDRIFT 3.3: the phrase's steps, the answer, where to, KEEP */
+        uint32_t p = aw.have ? aw.p : an_phrase(), r = aw.bank ? answer_room() : PB_N;
+        fmt_int(val, (int32_t)p);
+        draw_column(0, "PHRASE", p ? val : "--", "", VAL(0u), -1, ICON_X_PATTERN);
+        fmt_int(val, (int32_t)song.sel + 1);
+        draw_column(1, "TRACK", val, "", T_MID, -1, ICON_NONE);
+        if (aw.bank && r < PB_N)
+            bank_name(val, r);
+        else
+            str_cpy(val, aw.bank ? "FULL" : "AFTER", 8);
+        draw_column(2, "TO", val, "", VAL(2u), -1, ICON_X_FOLDER);
+        draw_act_column(3, "KEEP", aw.have ? T_THEME : T_DIM, ICON_AUTO);
+        return;
+    }
     if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
         uint32_t m = lowway_min();
         fmt_int(val, hn.amt);
@@ -1339,13 +1353,13 @@ static void confirm_text(char *a, char *b)
     case CF_CLEAR_SONG:
         str_cpy(a, "CLEAR SONG ORDER?", 24);
         break;
-    case CF_DREAM:                                   /* GHOULBOX 2.3: "DREAM IN D DOR?" */
-        str_cpy(a, "DREAM IN ", 24);
-        str_cpy(a + str_len(a), N_GURDY_DRN[k % 12u], 4);
-        str_cpy(a + str_len(a), " ", 2);
-        str_cpy(a + str_len(a), N_DMOOD[clamp(song.g[G_DMOOD], 0, 5)], 6);
+    case CF_ANSWER:                                  /* GRAVEDRIFT 3.3: "REPLACE STEPS 17-32?" */
+        str_cpy(a, "REPLACE ", 24);
+        fmt_int(a + str_len(a), (int32_t)k + 1);
+        str_cpy(a + str_len(a), "-", 2);
+        fmt_int(a + str_len(a), 2 * (int32_t)k);
         str_cpy(a + str_len(a), "?", 2);
-        str_cpy(b, "REPLACES ALL 4 TRACKS", 24);
+        str_cpy(b, "YOUR PHRASE STAYS", 24);
         break;
     case CF_ORACLE:                                  /* GRAVEDRIFT 3 */
         str_cpy(a, k < 12u ? "DRAW A CARD?" : "GO BACK A CARD?", 24);

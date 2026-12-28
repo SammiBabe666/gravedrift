@@ -8,17 +8,19 @@ switched while the music plays, from the keys or over MIDI.
 its sounds and engines are his work. GRAVEDRIFT is unofficial: not affiliated with or endorsed by him, Roland or M-VAVE.
 It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
-<!-- STATUS: replace this note when v3.2.1 is released -->
-> **This page describes version 3.2.1, which is not released yet.** It is a test version. The released version is **2.0**:
+<!-- STATUS: replace this note when v3.3 is released -->
+> **This page describes version 3.3, which is not released yet.** It is a test version. The released version is **2.0**:
 > [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
 >
-> **Not yet tested on a real FM-1.** 3.2.1 passes its tests on a computer. The version before it, 3.2, is installed and
+> **Not yet tested on a real FM-1.** 3.3 passes its tests on a computer. The version before it, 3.2.1, is installed and
 > working on Nola Drift's own (one unit, 28 December 2026). It is custom firmware: save a backup first, and install it at your own risk.
 
-## New in 3.2.1
+## New in 3.3
 
-Everything since 2.0. (3.0 to 3.2 were not public.)
+Everything since 2.0. (3.0 to 3.2.1 were not public.)
 
+- **Answer.** Give it a short phrase of your own and it answers with variations: higher, lower, backwards, sparser, busier, or
+  the same rhythm with new notes. Nothing is written until you keep one. [How](#answer)
 - **Haunt.** Notes you delete leave ghosts. Turn HAUNT up and they come back now and then, faint and a little late. It is
   off until you turn it up, and a delete is still a delete. [How](#haunt)
 - **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, flapping about, one of 111 lines
@@ -32,11 +34,13 @@ Everything since 2.0. (3.0 to 3.2 were not public.)
   (WHEEL), BELL TOWER (PHYS), and two made from Nola Drift's own recordings, MOTHLIGHT and DROWNED KEYS (GRAIN).
 - **A new look:** Nola Drift's colours (DRIFT, the default), her moth and her Drift Glyphs. GHOULBOX's look is still in the
   menu as CRYPT.
+- **Gone: DREAM's page**, which wrote a whole piece at a key. ANSWER is there now. The Oracle still writes pieces, with the
+  same composer. A project saved with DREAM's EVOL on loads with it off: its notes stay as you saved them.
 - **Gone: SAX.** It made the room for the Oracle and the backup. It was already hidden; an old project that used it plays FLUTE.
 
 ## The Oracle
 
-1. Tap HOME until ORACLE shows (after DREAM).
+1. Tap HOME until ORACLE shows (after ANSWER).
 2. Press any key. The music fades, a card turns over, and its piece plays.
 3. Press another key for another card.
 
@@ -47,6 +51,24 @@ Everything since 2.0. (3.0 to 3.2 were not public.)
 - **To keep a card**, save it as a PROJECT: that holds the sounds and the notes. A pattern holds only the notes.
 
 All 22 cards and their sounds: [docs/ORACLE.md](docs/ORACLE.md).
+
+## Answer
+
+1. Pick a track and put a short phrase on it, by recording or on SEQ › STEP.
+2. Tap HOME until ANSWER shows (after KEYS).
+3. Press one of the first six white keys, from the left: **1** higher, **2** lower, **3** backwards, **4** sparser, **5** busier,
+   **6** same rhythm, new notes. Press it again for another. Any other key surprises you.
+4. To keep one, press **OCT+**. To undo that, hold **SAVE**.
+
+- Stopped, you hear the answer alone. While playing, you hear your phrase and then the answer.
+- **Your phrase never changes**, and nothing is written until you keep an answer. Leave the page and it is gone.
+- It goes right after your phrase, as ordinary steps. The track's length grows if it has to. It asks before it replaces
+  anything there.
+- **KNOB 1** sets how many steps your phrase has, if it guessed wrong (4 to 32).
+- **KNOB 3** sends it to the next empty pattern instead: your four tracks, with the answer in your phrase's place. Stop first.
+- Notes stay in the track's scale (SCL page). With no scale set, they use the notes your phrase uses.
+- On drums, higher and lower do nothing; the other four work.
+- It works on the Oracle's pieces too. Not in SONG mode, and not while recording.
 
 ## Haunt
 
@@ -121,13 +143,14 @@ patterns do not work there.
 ## Building
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.2.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.3` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
 |---|---|---|
 | Pattern banks, start-up sequence | `banks.c`, `bank_store.c`, `bank_ui.c`, `nola_seq.c` | `banks_test.c` |
 | The Oracle | `oracle.c` (its composer: `dream.c`), `tools/gen_oracle_art.py` | `oracle_test.c` |
+| Answer | `answer.c`, `answer_ui.c` | `answer_test.c` |
 | Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
 | The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |
 | Backup | `editor_backup.c`, `web/fm1backup.js` | `banks_test.c`, `web/test_backup.mjs` |
