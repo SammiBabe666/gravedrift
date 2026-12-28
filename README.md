@@ -70,7 +70,7 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
 
 Switch the FM-1 off and on, and the sounds, knobs, steps and tempo are as you left them. It writes them down about three
 seconds after your last change, when the sequencer is stopped and nothing sounds, and at most every 30 seconds. So before you
-switch off: press stop, and count to five. While the sequencer plays, nothing is written. MENU > SYSTEM > RESTORE LAST turns
+switch off: press stop, and give it half a minute to be sure (five seconds is enough if you had changed nothing for a while). While the sequencer plays, nothing is written. MENU > SYSTEM > RESTORE LAST turns
 it off. To hear the four starting instruments again: tap HOME until SCENES shows, and press the first white key.
 
 ## Answer
