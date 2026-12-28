@@ -97,6 +97,8 @@ a { color: inherit; }
 .start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
          background: rgba(0, 0, 0, .5); border-radius: 4% / 6%; }
 .start[hidden] { display: none; }
+.device:has(.start:not([hidden])) canvas { z-index: 1; pointer-events: none; }   /* the picture lit, over the dimmed panel */
+.start button, .start p { position: relative; top: 24px; z-index: 2; }
 .start button { min-height: 56px; padding: 14px 40px; font: 15px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--void);
                 background: var(--silver); border: 1px solid var(--silver); border-radius: 2px; cursor: pointer; transition: background .3s, box-shadow .4s; }
 .start button:hover:not(:disabled) { background: #fff; box-shadow: 0 0 2.2rem rgba(179, 166, 201, .35); }
@@ -548,6 +550,11 @@ addEventListener("blur", () => {
 
 // ------------------------------------------------------------------ screen and lights
 const ctx = document.getElementById("screen").getContext("2d");
+{   // before Switch on: the start screen's picture (docs/card.png, the firmware's own drawing), not a black screen
+  const im = new Image();
+  im.onload = () => { if (!document.getElementById("start").hidden) ctx.drawImage(im, 0, 0, 240, 240); };
+  im.src = "art/start.png";
+}
 const img = ctx.createImageData(240, 240);
 function drawScreen(fb) {
   const d = img.data;
