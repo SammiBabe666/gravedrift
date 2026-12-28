@@ -35,7 +35,6 @@ PRESETS = {
         ("DIRGE BASS", [1, 0, 0, 0, 34, 10, 20, 32], [10, 80, 110, 60], 15, 1, (10, 0, 0, 40), 8),
         # GRAVEDRIFT 3: Nola Drift's sounds, last in each engine
         ("STATIC VEIL", [0, 28, 64, 14, 30, 22, 34, 24], [100, 90, 118, 112], 8, 0, (14, 90, 20, 112), 5),   # a worn, detuned haze
-        ("HOLLOW SUB", [3, 2, 50, 0, 44, 6, 60, 20], [4, 80, 118, 50], 10, 1, (24, 0, 0, 30), 8),            # a pushed sine under it all
     ],
     "VOICE": [  # VOWL (A 0, E 32, I 64, O 95, U 127) VOWL2 TALK SHIFT | BUZZ BRTH Q RAND
         ("MONKS", [105, 120, 0, -5, 75, 18, 70, 6], [70, 90, 120, 100], 0, 0, (0, 60, 0, 110), 5),
