@@ -9525,8 +9525,8 @@ static int test_hidden_presets(void)
             ;
         if (k == en->npresets) { printf("  no %s preset %s\n", en->name, GB_HIDDEN[i].name); ok = 0; }
     }
-    bad += check("hidden presets: 54 names (PIANO covers SAMPLE's two), each one a real preset",
-                 ok && NELEM(GB_HIDDEN) == 54u);
+    bad += check("hidden presets: 53 names (PIANO covers SAMPLE's two), each one a real preset",
+                 ok && NELEM(GB_HIDDEN) == 53u);
     preset_all_pos(&total);
     ok = total == 69u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8) */
     for (i = 0; i < total; i++) {
@@ -9556,9 +9556,9 @@ static int test_hidden_presets(void)
         bad += check("1.1: GURDY has BAGPIPE, browsable", k < ENGINES[ENGI_GURDY]->npresets && !preset_hidden(ENGINES[ENGI_GURDY], k));
         {   /* review: an old GRAIN sound on SRC 1 or 4 (aliases, at the order's end): a turn either way leaves it */
             const param_desc_t *gd = &ENGINES[8]->edit[0];
-            bad += check("1.1: GRAIN SRC on an alias (1, 4): turning right or left moves to a real set",
-                         param_turn(gd, 1, 1) == 3 && param_turn(gd, 4, 1) == 3 && param_turn(gd, 1, -1) == 3 &&
-                         param_turn(gd, 4, -1) == 3);
+            bad += check("1.1: GRAIN SRC on an alias (1, 3, 4): turning right or left moves to a real set",
+                         param_turn(gd, 1, 1) == 2 && param_turn(gd, 4, 1) == 2 && param_turn(gd, 1, -1) == 2 &&
+                         param_turn(gd, 4, -1) == 2 && param_turn(gd, 3, 1) == 2 && param_turn(gd, 3, -1) == 2);
         }
         {   /* 1.2: LOW DRONE (VOICE) and SHAWM (TRIO), browsable */
             uint32_t a2, b2;
@@ -9586,7 +9586,7 @@ static int test_hidden_presets(void)
         bad += check("1.2: patterns 18..21 MARCH LAMENT ARPEGGIO ANTIPHON, after 1.0's (none renumbered)", NPATTERNS >= 21u &&
                      str_eq(PATTERNS[13].name, "DIRGE") && str_eq(PATTERNS[16].name, "PEDAL") && str_eq(PATTERNS[17].name, "MARCH") &&
                      str_eq(PATTERNS[18].name, "LAMENT") && str_eq(PATTERNS[19].name, "ARPEGGIO") && str_eq(PATTERNS[20].name, "ANTIPHON"));
-        bad += check("1.1: the SET knob never stops on an alias (1, 4)", param_turn(sd, 3, 1) == 3 && param_turn(sd, 3, 2) == 3 &&
+        bad += check("1.1: the SET knob never stops on an alias (1, 3, 4)", param_turn(sd, 2, 1) == 2 && param_turn(sd, 2, 2) == 2 &&
                      param_turn(sd, 0, 1) == 2 && param_turn(sd, 2, -1) == 0);
     }
     select_engine(0);
