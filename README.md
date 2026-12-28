@@ -39,6 +39,11 @@ for those.
 The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once
 you save patterns. The web editor's backup does not include the 64 patterns.
 
+## Its ID
+
+An FM-1 running this edition answers as **FM-1_66614402** (the last two digits are the edition). Until 27 December 2026
+it used GHOULBOX's number, FM-1_914.
+
 ## Going back
 
 Use [GHOULBOX's own installer](https://ghoulbox.messy.quest/webapp/installer/). Your projects and sounds stay; the 64
