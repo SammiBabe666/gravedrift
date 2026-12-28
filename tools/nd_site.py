@@ -45,6 +45,8 @@ def main(pkg, version, out):
     s = p.read_text(encoding="utf-8")
     p.write_text(sub(s, '<div class="stage">', '<nav class="calls"><a class="slab" href="../installer/">Install on your FM-1</a></nav>\n'
                      '<div class="stage">'), encoding="utf-8")
+    if (ROOT / "web/test/index.html").exists():         # the next edition's test installer: no firmware in it, not linked
+        shutil.copytree(ROOT / "web/test", out / "webapp/test", dirs_exist_ok=True)
     print(f"nd site: {out}, edition {ed}")
 
 
