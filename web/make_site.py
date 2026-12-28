@@ -21,6 +21,7 @@ The package must be one made by tools/fm1pkg_make.py (Felucca's own loader, no v
 Its identity (FM-1_9xx) is read from the package; the device must report it after
 the install.
 """
+import hashlib
 import json
 import re
 import shutil
@@ -56,8 +57,9 @@ def main(pkg, version, out):
     lib = strip_module((HERE / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
         strip_module((HERE / "fm1ota.js").read_text(encoding="utf-8")) + "\n" + \
         strip_module((HERE / "fm1backup.js").read_text(encoding="utf-8"))
-    name = f"felucca-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
-    meta = json.dumps({"version": version, "product": product, "pkg": "../../firmware/" + name})
+    sha = hashlib.sha256(raw).hexdigest()           # Nola Drift edition: in the name (a browser never plays an older file
+    name = f"felucca-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}-{sha[:8]}.fwsc"   # from its cache) and checked by the page
+    meta = json.dumps({"version": version, "product": product, "pkg": "../../firmware/" + name, "sha256": sha})
     for mark in ("/*LIB*/", "/*META*/"):
         if html.count(mark) != 1:
             raise SystemExit(f"index_pkg.html must contain {mark} once; update make_site.py")

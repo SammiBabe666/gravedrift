@@ -281,10 +281,10 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
 (async () => {
   if (!navigator.requestMIDIAccess) { sayK("nomidi"); return; }
   try {
-    const r = await fetch(meta.pkg);
+    const r = await fetch(meta.pkg, { cache: "no-store" });
     if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
     const pkg = new Uint8Array(await r.arrayBuffer());
-    if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
+    if (productOf(pkg) !== meta.product || (await sha256hex(pkg)) !== meta.sha256) { sayK("badpkg"); return; }
     image = logicalImage(pkg);
     say(`Ready: GHOULBOX ${VER}, Nola Drift edition ${ED}`);
     $("go").disabled = false;
