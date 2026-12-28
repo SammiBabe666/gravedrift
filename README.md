@@ -1,13 +1,13 @@
-# GHOULBOX: Nola Drift edition
+# GRAVEDRIFT
 
-Dungeon synth for the M-VAVE FM-1: a cathedral hall reverb, tape and crush, a hurdy-gurdy engine, choirs, organs and
-recorded psaltery and harp, an old-RPG screen with wall torches. With Roland P-6 inspired sequencing: 64 patterns in 4
-banks of 16, switched while the music plays, from the keys or over MIDI.
+Nola Drift's dungeon synth for the M-VAVE FM-1: a cathedral hall reverb, tape and crush, a hurdy-gurdy engine, choirs,
+organs and recorded psaltery and harp, an old-RPG screen with wall torches. With Roland P-6 inspired sequencing: 64
+patterns in 4 banks of 16, switched while the music plays, from the keys or over MIDI.
 
-**[GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) is made by Jason Persinger**, and that
-description of its sounds is his. This is an unofficial edition by Nola Drift that adds the pattern banks, two sounds
-of her own and in-scale keys. Not
-affiliated with or endorsed by him, Roland or M-VAVE.
+**It is made from [GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) by Jason Persinger**, and that
+description of its sounds is his. GRAVEDRIFT adds the pattern banks, two sounds of Nola Drift's own and in-scale keys. It
+was called "GHOULBOX: Nola Drift edition" until 27 December 2026. It is unofficial: not affiliated with or endorsed by
+him, Roland or M-VAVE.
 
 > **Tested on a real FM-1.** Edition 2, with the new sounds and keys, is installed and working on Nola Drift's own (one
 > unit, December 2026), and it passes its tests on a computer. Yours may differ, and it is still unofficial custom firmware.
@@ -39,9 +39,13 @@ for those.
 The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once
 you save patterns. The web editor's backup does not include the 64 patterns.
 
+**Coming from another firmware?** Save a backup with that firmware's own editor first. Saving patterns writes to the
+FM-1's memory from 0xA0000 to 0xDBFFF: samples or other work kept there are overwritten, and what another firmware
+saved may not load here.
+
 ## Its ID
 
-An FM-1 running this edition answers as **FM-1_66614402** (the last two digits are the edition). Until 27 December 2026
+An FM-1 running GRAVEDRIFT answers as **FM-1_66614402** (the last two digits are the edition). Until 27 December 2026
 it used GHOULBOX's number, FM-1_914.
 
 ## Going back

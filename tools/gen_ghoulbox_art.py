@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
 # GHOULBOX: the boot / ABOUT artwork as 4-bit alpha bitmaps (run by tools/build.py generate()):
-#   GB_LOGO     "GHOULBOX" in Pirata One (assets/fonts/PirataOne-Regular.ttf, SIL OFL 1.1), boot size
+#   GB_LOGO     "GRAVEDRIFT" (this edition's name; GHOULBOX's art otherwise) in Pirata One (assets/fonts/PirataOne-Regular.ttf, SIL OFL 1.1), boot size
 #   GB_LOGO_S   the same, ABOUT size (the height of the large UI face's line)
 #   GB_NOLA     the Nola Drift logo (assets/nola-drift/logo-alpha.png), under the word on the boot screen
 #   GB_SKULL    a skull, drawn here at 4x and scaled down (smooth edges)
@@ -18,6 +18,7 @@ from gen_aa_font import huff_pack, huff_unpack  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ROOT / "assets/fonts/PirataOne-Regular.ttf"
+WORD = "GRAVEDRIFT"
 SS = 4                                                  # supersampling of the drawn art
 
 
@@ -26,12 +27,12 @@ def logo(max_w, max_h):
     size = max_h * 2
     while True:
         f = ImageFont.truetype(str(FONT), size)
-        x0, y0, x1, y1 = f.getbbox("GHOULBOX")
+        x0, y0, x1, y1 = f.getbbox(WORD)
         if x1 - x0 <= max_w and y1 - y0 <= max_h:
             break
         size -= 1
     im = Image.new("L", (x1 - x0 + 2, y1 - y0 + 2), 0)
-    ImageDraw.Draw(im).text((1 - x0, 1 - y0), "GHOULBOX", font=f, fill=255)
+    ImageDraw.Draw(im).text((1 - x0, 1 - y0), WORD, font=f, fill=255)
     return im.crop(im.getbbox())
 
 

@@ -1,0 +1,16 @@
+{
+  "what": "A dungeon synth groovebox: choirs, organs, hurdy-gurdy, cathedral reverb and tape. Made from GHOULBOX by Jason Persinger, it adds 64 patterns in 4 banks that switch as you play or over MIDI, in-scale keys, and a piano and a music box recorded by Nola Drift.",
+  "displayname": "GRAVEDRIFT",
+  "author": "Nola Drift",
+  "kinds": [
+    "groove",
+    "synth"
+  ],
+  "devices": [
+    "m-vave-fm-1"
+  ],
+  "play": "https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/emu/",
+  "image": "docs/card.png",
+  "color": "#D86475",
+  "sounds": "own: Scale Piano and Music Box, recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL"
+}

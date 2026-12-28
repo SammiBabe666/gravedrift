@@ -1414,8 +1414,8 @@ static void draw(int s)
     if (s == S_SPLASH) {                          /* the power-on splash (main.c, before the UI): its lines, the version
                                                    * shown FELUCCA_VERSION (run_tests.sh: src/felucca.c's) */
         /* GHOULBOX: its own splash (ui_draw.c draw_splash): the skull (rows 34 ..) and the wordmark (100 ..) inked, then
-         * EDITION (under the Nola Drift logo) the only text */
-        static const char WANT[] = "EDITION";
+         * MADE FROM GHOULBOX (under the Nola Drift logo) the only text */
+        static const char WANT[] = "MADE FROM GHOULBOX";
         splash_seen[0] = 0;
         in_splash = 1;
         draw_splash();

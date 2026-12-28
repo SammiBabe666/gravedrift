@@ -1206,7 +1206,7 @@ static void draw_splash(void)
     draw_art_box(SPL_SKULL_Y, GB_SKULL_W, GB_SKULL_H, GB_SKULL, T_TEXT);    /* GHOULBOX: bone */
     draw_art_box(SPL_LOGO_Y, GB_LOGO_W, GB_LOGO_H, GB_LOGO, T_THEME);
     draw_art_box(SPL_NOLA_Y, GB_NOLA_W, GB_NOLA_H, GB_NOLA, T_TEXT);        /* the Nola Drift edition */
-    draw_text_box(0, 218, 240, &AF_S, "EDITION", T_MID, 1);
+    draw_text_box(0, 218, 240, &AF_S, "MADE FROM GHOULBOX", T_MID, 1);
     lcd_sync();
 }
 

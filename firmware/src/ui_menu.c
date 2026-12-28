@@ -111,9 +111,9 @@ static int32_t menu_document(int32_t y, int draw)
 {
     uint32_t i;
     if (draw) {
-        cv_alpha_hc(6, y + 2, GB_LOGO_S_W, GB_LOGO_S_H, GB_LOGO_S, GB_HC, ramp(T_THEME, T_BG));   /* GHOULBOX's wordmark */
-        cv_text(6, y + 38, &AF_S, "Dungeon synth firmware", T_TEXT);
-        cv_text(6, y + 58, &AF_M, GHOULBOX_VERSION " ND" ND_EDITION, T_THEME);   /* the Nola Drift edition */
+        cv_alpha_hc(6, y + 2, GB_LOGO_S_W, GB_LOGO_S_H, GB_LOGO_S, GB_HC, ramp(T_THEME, T_BG));   /* GRAVEDRIFT */
+        cv_text(6, y + 38, &AF_S, "From GHOULBOX " GHOULBOX_VERSION, T_TEXT);
+        cv_text(6, y + 58, &AF_M, "EDITION " ND_EDITION, T_THEME);
         cv_text_r(232, y + 61, &AF_S, __DATE__, T_MID, T_BG);
         cv_text(6, y + 82, &AF_S, "on Felucca " FELUCCA_VERSION " (C) 2026", T_TEXT);
         cv_text(6, y + 100, &AF_S, "Leo Kuroshita, H\xFCgelton", T_TEXT);
@@ -124,6 +124,7 @@ static int32_t menu_document(int32_t y, int draw)
         draw_about_qr(158, y + 122);
     }
     y = menu_text("CREDITS", y + 216, T_THEME, draw) + 8;
+    y = menu_text("GRAVEDRIFT: Nola Drift, from GHOULBOX by Jason Persinger", y, T_TEXT, draw) + 8;
     for (i = 0; i < NELEM(MENU_CREDITS); i++) {
         const menu_credit_t *c = &MENU_CREDITS[i];
         const char *text = c->text;
