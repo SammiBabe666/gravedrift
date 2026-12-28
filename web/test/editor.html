@@ -2485,11 +2485,11 @@ async function readDevicePreferences(rq, info, names, previous = null) {
 }
 /* an enum value or a preset named like another is an alias kept for stored numbers: the device loads the original,
    the lists hide the alias (shown when set). The original: the first entry when it has that name (SAMPLE / GRAIN 1
-   and 4, once TRANH and PERC: PIANO 0), else the last with it (DRUM KIT 1..3, once HAND CYM H+CYM: 66 10 77 at 6 5 8;
+   and 4, once TRANH and PERC: PIANO 0; 3, once SAX: FLUTE 2), else the last with it (DRUM KIT 1..3, once HAND CYM H+CYM: 66 10 77 at 6 5 8;
    EDITOR_PROTOCOL.md). -> the original's index */
 function aliasOf(names, i) {
   if (!names || names[i] == null) return i;
-  const k = names[0] === names[i] ? 0 : names.lastIndexOf(names[i]);
+  const k = names[0] === names[i] ? 0 : names[i] === "FLUTE" ? names.indexOf("FLUTE") : names.lastIndexOf(names[i]);
   return k >= 0 ? k : i;
 }
 
