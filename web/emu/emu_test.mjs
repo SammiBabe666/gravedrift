@@ -80,7 +80,7 @@ check(`a key sounds (peak ${a.peak.toFixed(3)}) and lights its LED`, a.peak > 0.
 { // Browser-only affordance: locally generated chord tones join the firmware's physical-key LED.
   const c = await device(null);
   c.render(1000);
-  c.turn(EN.ALGO, 1);                                   // T2: the power-on scene's polyphonic ANALOG track
+  c.turn(EN.ALGO, 1); c.turn(EN.ALGO, 1);               // T3: the power-on scene's polyphonic ANALOG track (STATIC VEIL)
   c.tap(B.SCL); c.render(500); c.tap(B.SCL);            // SCL, let its quick layer settle, then CHORD
   c.turn(EN.K1, 1);                                     // CHRD DIA3
   c.ex.web_keys(1 << 7);                                // C4 -> C E G with the default chromatic/C-major scale
