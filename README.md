@@ -9,8 +9,8 @@ description of its sounds is his. This is an unofficial edition by Nola Drift th
 of her own and in-scale keys. Not
 affiliated with or endorsed by him, Roland or M-VAVE.
 
-> **Edition 1 is tested on a real FM-1**: installed and working on Nola Drift's own (one unit, December 2026). Edition 2,
-> with the new sounds and keys, passes its tests on a computer and has not been confirmed on a real FM-1 yet. Yours may differ, and it is still unofficial custom firmware.
+> **Tested on a real FM-1.** Edition 2, with the new sounds and keys, is installed and working on Nola Drift's own (one
+> unit, December 2026), and it passes its tests on a computer. Yours may differ, and it is still unofficial custom firmware.
 > Save a backup first, and install it at your own risk.
 
 - **[Install it](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)
