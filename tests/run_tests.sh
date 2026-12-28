@@ -248,7 +248,7 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "DREAM (GHOULBOX 2.3): the parts by sound, pieces in key, DENS, the keys and the dialog, EVOL, saved" "$OUT/dream_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/oracle_test" tests/oracle_test.c -lm
     run "ORACLE (GRAVEDRIFT 3): 22 cards, their sounds, pieces in key, reversed, the readings before, the dialog, 40 cards while playing, levels" "$OUT/oracle_test"
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
     run "ANSWER (GRAVEDRIFT 3.3): nothing written until kept, 4000 phrases, ties, scale, keep, undo, a pattern, playing, 7500 random moves" "$OUT/answer_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/haunt_test" tests/haunt_test.c -lm
     run "HAUNT and the Low Way screen (GRAVEDRIFT 3.2): a delete stays a delete, 0 is as without, quiet, gives way, REST; the screen's wake" "$OUT/haunt_test"
