@@ -183,6 +183,13 @@ int main(void)
     bad += check("LOW WAY: 2 MIN to begin with; OFF 1 2 5 10 20", ok);
 
     /* ---- the Low Way screen ---- */
+    ok = NELEM(LW_SAY) % LW_NEXT != 0u; { static uint8_t sn[256];
+      for (i = n = 0; i < NELEM(LW_SAY); i++, n = (n + LW_NEXT) % NELEM(LW_SAY)) {
+          ok &= !sn[n]; sn[n] = 1;
+          for (j = 0; j < 2u; j++) { const char *c; int w = text_w(&AF_M, LW_SAY[i][j]); if (w > 234) printf("        too wide: %s\n", LW_SAY[i][j]), ok = 0;
+              for (c = LW_SAY[i][j]; *c; c++) ok &= *c == ' ' || glyph_at(&AF_M, fold(&AF_M, (uint8_t)*c)) >= 0; } } }
+    printf("        (%u lines)\n", (unsigned)NELEM(LW_SAY));
+    bad += check("LOW WAY: every line fits, has its letters, and comes once before any comes twice", ok);
     fresh(); run_ms(400); go_home(); frame();
     frames(118000); ok = !lw.on; frames(4000); ok &= lw.on && !scrn.eat && scrn.st == SCR_ON;
     bad += check("LOW WAY: after 2 minutes alone, not before", ok);

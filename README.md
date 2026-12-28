@@ -21,8 +21,8 @@ Everything since 2.0. (3.0 and 3.1 were not public.)
 
 - **Haunt.** Notes you delete leave ghosts. Turn HAUNT up and they come back now and then, faint and a little late. It is
   off until you turn it up, and a delete is still a delete. [How](#haunt)
-- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, a line of her
-  [Oath of the Low Way](https://noladrift.com/the-low-way/) and one of her Drift Glyphs. [How](#the-low-way-screen)
+- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, one of 111 lines
+  from her [Low Way](https://noladrift.com/the-low-way/), and one of her Drift Glyphs. [How](#the-low-way-screen)
 - **The Oracle.** A key draws one of the 22 major tarot cards, and the card becomes a piece of music. [How](#the-oracle)
 - **Long notes in one turn.** On SEQ › STEP, the PRESETS knob makes a note longer or shorter. [How](#long-notes)
 - **All 64 patterns in the backup.** The web editor's *Save backup* and *Restore backup* include them. [How](#backup)

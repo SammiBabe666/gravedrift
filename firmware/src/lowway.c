@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Nola Drift (on GHOULBOX by Jason Persinger, on Felucca by Leo Kuroshita, Hügelton Instruments) */
 /* GRAVEDRIFT 3.2: the Low Way screen. The panel left alone for HOME > HAUNT's LOW WAY minutes (2; OFF: never): the moth
- * drifts in the dark over a line of the Oath of the Low Way and a Drift Glyph (tools/gen_drift_glyphs.py). The sound goes on
+ * drifts in the dark over a line of The Low Way and a Drift Glyph (tools/gen_drift_glyphs.py). The sound goes on
  * and MIDI plays; nothing is swallowed: the first press, key or turn does its job and brings the page back in the same
  * frame (unlike SCREEN OFF, which comes later and darkens this too). Never over a dialog, the count-in or UPDATE MODE:
  * they count as input (ui.c scr_frame) */
 #define LW_SAY_MS 14000u
 #define LW_FADE_MS 1500u
-static const char *const LW_SAY[][2] = {              /* her words, noladrift.com/the-low-way */
+/* her words, all of them from The Low Way and its Oath (noladrift.com/the-low-way) */
+static const char *const LW_SAY[][2] = {
     {"I WALK THE LOW WAY", ""},
     {"NOT BENEATH OTHERS,", "BUT BENEATH THE SURFACE"},
     {"NOT TOWARD PERFECTION,", "BUT TOWARD BECOMING"},
@@ -17,10 +18,110 @@ static const char *const LW_SAY[][2] = {              /* her words, noladrift.co
     {"SURVIVAL TAUGHT ME", "HOW TO BECOME"},
     {"GRACE OVER CRUELTY", ""},
     {"BECOMING OVER PERFECTION", ""},
+    {"BOUNDARIES", "OVER OBLIGATION"},
     {"BEAUTY WITHIN DARKNESS", ""},
-    {"I WILL NOT APOLOGIZE", "FOR BECOMING"},
+    {"JOY AS DEFIANCE", ""},
+    {"I WILL WALK WITH GRACE", ""},
+    {"I WILL MAKE BEAUTY", "FROM DARKNESS"},
+    {"I WILL NEVER APOLOGIZE", "FOR BECOMING"},
+    {"I WILL SEEK JOY,", "EVEN HERE"},
+    {"I WILL NOT ABANDON MYSELF", ""},
+    {"AND I WILL KEEP BECOMING", ""},
+    {"WE WILL SHARE WHAT WE KNOW", ""},
+    {"I WILL NOT BE ASHAMED", "OF THE PERSON WHO SURVIVED"},
     {"I GIVE MYSELF", "PERMISSION TO REST"},
+    {"DARKNESS DOES NOT HAVE", "TO MAKE YOU CRUEL"},
+    {"SURVIVAL CAN BECOME", "SOMETHING BEAUTIFUL"},
+    {"GRIEF CAN TEACH GRACE", ""},
+    {"REST IS NOT FAILURE", ""},
+    {"JOY CAN BE AN ACT", "OF RESISTANCE"},
+    {"BECOMING YOURSELF", "IS AN ONGOING PROCESS"},
+    {"A LITTLE DARKNESS. A LITTLE", "BEAUTY. A LITTLE GRACE"},
+    {"I LIKE KEEPING", "A RECORD OF BECOMING"},
+    {"ROOTS DO NOT NEED", "AN AUDIENCE"},
+    {"DARKNESS CAN BE WITNESSED", "WITHOUT BEING WORSHIPPED"},
+    {"WE DO NOT HAVE TO", "CONQUER EVERY SHADOW"},
+    {"WE CARRY THINGS", "DIFFERENTLY"},
+    {"IT CAN BECOME MUSIC", ""},
+    {"WE ARE ALLOWED", "TO REMEMBER"},
+    {"WE ARE ALLOWED TO MOURN", ""},
+    {"YOU CAN BE LOVING", "AND STILL LEAVE"},
+    {"PROTECT WHAT IS BECOMING", ""},
+    {"RETURN TO THE WORK", ""},
+    {"RETURN TO THE RITUAL", ""},
+    {"RETURN TO YOURSELF", ""},
+    {"A SMALL VICTORY", "IS STILL A VICTORY"},
+    {"A QUIET DAY", "CAN STILL BE MEANINGFUL"},
+    {"YOU DO NOT NEED TO", "TRANSFORM OVERNIGHT"},
+    {"YOU ARE ALLOWED", "TO CHANGE YOUR MIND"},
+    {"YOU ARE ALLOWED", "TO REINVENT YOURSELF"},
+    {"A SOUND CAN", "PRESERVE A FEELING"},
+    {"SOMETIMES REMEMBERING", "IS AN ACT OF LOVE"},
+    {"SOMETIMES MAKING SOMETHING", "IS AN ACT OF SURVIVAL"},
+    {"SOME THINGS", "DESERVE PATIENCE"},
+    {"SOME THINGS", "DESERVE PRIVACY"},
+    {"REST IS NOT", "A BETRAYAL OF PROGRESS"},
+    {"JOY IS NOT", "A DENIAL OF GRIEF"},
+    {"AND STILL, WE ARE HERE", ""},
+    {"WE WILL TEND THE EMBER", "WHEN THE FIRE IS SMALL"},
+    {"WE WILL REST WHEN WE MUST", ""},
+    {"WE WILL REMAIN CURIOUS", ""},
+    {"WE BELIEVE THAT", "REST IS SACRED"},
+    {"WE BELIEVE THAT", "JOY IS RESISTANCE"},
+    {"WE CARRY WHAT", "WE HAVE LIVED"},
+    {"WE PROTECT WHAT", "WE ARE BECOMING"},
+    {"WE CREATE WHAT", "WE CANNOT EXPLAIN"},
+    {"WE FIND BEAUTY", "WHERE WE CAN"},
+    {"WE REST WITHOUT SHAME", ""},
+    {"WE LOVE WITHOUT", "SURRENDERING OURSELVES"},
+    {"WE MAKE OUR OWN NOISE", ""},
+    {"WE KEEP WALKING", ""},
+    {"WE REMEMBER WITHOUT", "BECOMING TRAPPED"},
+    {"A SMALL FLAME", "IS STILL A FLAME"},
+    {"YOU CAN ENTER THE DARKNESS", "WITHOUT BELONGING TO IT"},
+    {"HEALING DOES NOT", "REQUIRE FORGETTING"},
+    {"YOUR PAST CAN SHAPE YOU", "WITHOUT OWNING YOU"},
+    {"NEVER CONFUSE KINDNESS", "WITH SURRENDER"},
+    {"YOU ARE ALLOWED", "TO CHANGE THE LOCKS"},
+    {"REMAIN CURIOUS", ""},
+    {"LET WHAT YOU CARRY BECOME", "SOMETHING YOU CREATE"},
+    {"YOUR WORTH IS NOT", "MEASURED BY PRODUCTIVITY"},
+    {"CARRY IT DIFFERENTLY", ""},
+    {"TEND THE EMBER", ""},
+    {"MAKE YOUR OWN NOISE", ""},
+    {"BECOME YOURSELF", ""},
+    {"KEEP WALKING", ""},
+    {"PROTECTING OUR DIGNITY", "DOES NOT MAKE US CRUEL"},
+    {"WE CREATE BECAUSE", "WE ARE CURIOUS"},
+    {"LIFE IS SOMETHING", "WE ARE ALREADY LIVING"},
+    {"JOY IS PART", "OF THE REASON WE BECOME"},
+    {"CHANGING YOUR MIND", "IS NOT WEAKNESS"},
+    {"THERE IS VALUE IN WONDER", ""},
+    {"THERE IS VALUE", "IN UNCERTAINTY"},
+    {"EVEN THE DEEPEST", "ROOTS CONTINUE TO GROW"},
+    {"DARK ART CAN BE DARK", ""},
+    {"BEAUTIFUL ART", "CAN BE STRANGE"},
+    {"WE ARE TEMPORARY", ""},
+    {"A LIFE CONTINUALLY", "PRACTICED"},
+    {"GRIEF DESERVES", "ACKNOWLEDGMENT"},
+    {"LONELINESS", "DESERVES COMPASSION"},
+    {"THE UNFAMILIAR", "DESERVES CURIOSITY"},
+    {"THERE IS BEAUTY IN", "THE UNCONVENTIONAL"},
+    {"THERE IS BEAUTY IN", "THE THINGS THAT SURVIVE"},
+    {"YOU DO NOT HAVE", "TO PERFORM DARKNESS"},
+    {"MAKE THE MUSIC", ""},
+    {"WRITE THE POEM", ""},
+    {"PAINT THE STRANGE", "CREATURE"},
+    {"PLANT THE UNUSUAL FLOWERS", ""},
+    {"EXPERIMENT WITH SOUNDS", ""},
+    {"SOMETIMES YOU", "NEED TO PLAY"},
+    {"SOMETIMES YOU NEED TO", "MAKE SOMETHING TERRIBLE"},
+    {"WE WILL MAKE MISTAKES", ""},
+    {"WE WILL LEARN TO SEE", ""},
+    {"WE WILL SEEK", "WITHOUT POSSESSING"},
+    {"TO LEAVE SOMETHING", "BEAUTIFUL BEHIND"},
 };
+#define LW_NEXT 34u                          /* the next line is this many on: every line once, none beside its neighbours */
 static struct {
     uint8_t on, lvl, say;                    /* shown; the words' brightness drawn (0..15) and which */
     uint8_t mx, my;                          /* the moth's corner */
@@ -77,7 +178,7 @@ static int lowway_frame(uint32_t idle)
     }
     t = fm1_ms - lw.t0;
     p = t % LW_SAY_MS;
-    say = (lw_first + t / LW_SAY_MS) % NELEM(LW_SAY);
+    say = (lw_first + t / LW_SAY_MS * LW_NEXT) % NELEM(LW_SAY);
     p = p < LW_SAY_MS - p ? p : LW_SAY_MS - p;         /* (ms from its nearer end) */
     lvl = p >= LW_FADE_MS ? 15u : p * 15u / LW_FADE_MS;
     if (lvl != lw.lvl || (lvl && say != lw.say)) {
@@ -94,7 +195,7 @@ static void lowway_end(void)
     if (!lw.on)
         return;
     lw.on = 0;
-    lw_first = (uint8_t)((lw.say + 1u) % NELEM(LW_SAY));
+    lw_first = (uint8_t)((lw.say + LW_NEXT) % NELEM(LW_SAY));
     ui.force = 1;
 }
 static void haunt_knob(uint32_t slot, int32_t steps)   /* (haunt_ui.c) */
