@@ -5,7 +5,7 @@ name: build and installer
 
 on:
   push:
-    branches: [main]
+    branches: [main, "edition-*"]
   workflow_dispatch:
 
 permissions:
@@ -32,8 +32,13 @@ jobs:
         run: sh tools/get_toolchain.sh
       - name: The chip maker's SDK
         run: |
-          git clone --depth 1 https://github.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK ||
-          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+          for i in 1 2 3 4 5; do   # (its GitHub copy is gone at times, and Gitee drops the connection now and then)
+            rm -rf ~/fw-AC79_AIoT_SDK
+            GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
+            sleep 20
+          done
+          test -d ~/fw-AC79_AIoT_SDK/.git
       - name: Firmware
         run: FELUCCA_SPARE_MIN=2048 sh build.sh --release 1.4.1 | tee build.log
       - name: Pattern bank test
@@ -58,6 +63,7 @@ jobs:
 
   site:
     needs: build
+    if: github.ref == 'refs/heads/main'   # (an edition-* branch: built, not put on the site)
     runs-on: ubuntu-24.04
     permissions:
       pages: write
