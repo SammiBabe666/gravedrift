@@ -4,7 +4,7 @@
 #   GB_LOGO     "GRAVEDRIFT" (this edition's name; GHOULBOX's art otherwise) in Pirata One (assets/fonts/PirataOne-Regular.ttf, SIL OFL 1.1), boot size
 #   GB_LOGO_S   the same, ABOUT size (the height of the large UI face's line)
 #   GB_NOLA     the Nola Drift logo (assets/nola-drift/logo-alpha.png), under the word on the boot screen
-#   GB_SKULL    a skull, drawn here at 4x and scaled down (smooth edges)
+#   GB_MOTH     the Nola Drift moth (assets/nola-drift/moth-alpha.png), over the word (GHOULBOX: a skull, skull())
 # Format as the icons: alpha 0..15, rows back to back, Huffman-coded with one code for the three (GB_HC,
 # gen_aa_font.py huff_pack); the firmware draws them with cv_alpha_hc in any colour.
 #   gen_ghoulbox_art.py OUT.h
@@ -63,9 +63,15 @@ def nola(max_w, max_h):
     return im.point([round(255 * min(1.0, (v / 255) ** 0.7 * 1.08)) for v in range(256)])
 
 
+def moth(w):
+    """the moth, w px wide"""
+    im = Image.open(ROOT / "assets/nola-drift/moth-alpha.png").convert("L")
+    return im.resize((w, round(im.height * w / im.width)), Image.BOX)
+
+
 def main():
     out = Path(sys.argv[1])
-    arts = (("GB_LOGO", logo(224, 52)), ("GB_LOGO_S", logo(180, 34)), ("GB_SKULL", skull(48, 56)),
+    arts = (("GB_LOGO", logo(224, 52)), ("GB_LOGO_S", logo(180, 34)), ("GB_MOTH", moth(66)),
             ("GB_NOLA", nola(150, 92)))
     vals = [[min(15, (v + 8) // 17) for v in im.tobytes()] for _, im in arts]
     hc, packed = huff_pack(vals)

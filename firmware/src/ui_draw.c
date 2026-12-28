@@ -1197,13 +1197,13 @@ static void draw_columns(void)
 /* The power-on splash (main.c fm1_main, web/emu felucca_web.c): GHOULBOX's skull in bone, the blackletter wordmark in
  * the theme's colour, the Nola Drift logo under them (gfx.c draw_art_box: ghoulbox_art.h). In the saved palette
  * (settings_init before it) */
-#define SPL_SKULL_Y 4
+#define SPL_MOTH_Y 18
 #define SPL_LOGO_Y 66
 #define SPL_NOLA_Y 122
 static void draw_splash(void)
 {
     lcd_fill(0, 0, 240, 240, T_BG);
-    draw_art_box(SPL_SKULL_Y, GB_SKULL_W, GB_SKULL_H, GB_SKULL, T_TEXT);    /* GHOULBOX: bone */
+    draw_art_box(SPL_MOTH_Y, GB_MOTH_W, GB_MOTH_H, GB_MOTH, T_ACCENT);
     draw_art_box(SPL_LOGO_Y, GB_LOGO_W, GB_LOGO_H, GB_LOGO, T_THEME);
     draw_art_box(SPL_NOLA_Y, GB_NOLA_W, GB_NOLA_H, GB_NOLA, T_TEXT);        /* the Nola Drift edition */
     draw_text_box(0, 218, 240, &AF_S, "MADE FROM GHOULBOX", T_MID, 1);

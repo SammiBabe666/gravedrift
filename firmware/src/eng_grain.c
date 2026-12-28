@@ -438,6 +438,10 @@ static const preset_t GRAIN_PRESETS[] = {
     {"GLITCH", {3, 64, 24, 112, 0, 100, 90, 127}, {0, 70, 100, 30}, 0, 0, FX(10, 0, 50, 25), PAT(4)},
     {"FROZEN", {0, 40, 108, 72, 0, 0, 10, 92}, {50, 100, 127, 100}, 0, 0, FX(0, 30, 20, 95), PAT(5)},
     {"SHIMMER", {0, 30, 70, 100, 12, 30, 24, 110}, {30, 90, 110, 90}, 0, 0, FX(0, 50, 40, 90), PAT(7)},
+    /* GHOULBOX presets (tools/ghoulbox_presets.py) */
+    {"MOTHLIGHT", {13, 20, 104, 96, 0, 60, 4, 100}, {40, 90, 120, 110}, 0, 0, FX(0, 50, 40, 118), PAT(5)},
+    {"DROWNED KEYS", {12, 4, 112, 120, -12, 8, 2, 110}, {50, 95, 127, 112}, 0, 0, FX(8, 60, 25, 115), PAT(5)},
+    /* GHOULBOX end */
 };
 
 static const engine_t ENG_GRAIN = {

@@ -614,10 +614,10 @@ static int test_sound_loads(void)
         static uint16_t f0[12 * 30], f2[12 * 30];
         uint32_t i, diff = 0, ink = 0;
         cv_begin(12, 30, T_SURF);
-        torch_draw(0, 0, 0);
+        torch_draw(0, 0, 0, 0);
         memcpy(f0, cv_px, sizeof f0);
         cv_begin(12, 30, T_SURF);
-        torch_draw(0, 0, 2);
+        torch_draw(0, 0, 2, 0);
         memcpy(f2, cv_px, sizeof f2);
         for (i = 0; i < 12u * 30u; i++) {
             diff += f0[i] != f2[i];
@@ -649,7 +649,7 @@ static int test_sound_loads(void)
                 int32_t tx = side ? TORCH_RX : TORCH_LX;
                 cv_begin(12, 30, T_SURF);
                 cv_stone(0, 0, 12, 30, tx, TORCH_Y);
-                torch_draw(0, 0, side ? ui.torch_f ^ 2u : ui.torch_f);
+                torch_draw(0, 0, side ? ui.torch_f ^ 2u : ui.torch_f, side);
                 for (y = 0; y < 30u; y++)
                     for (x = 0; x < 12u; x++)
                         n += host_screen[(Y_GRAPH + TORCH_Y + y) * 240u + (uint32_t)tx + x] != cv_px[y * 12u + x];
@@ -1627,11 +1627,12 @@ static int test_display_preferences(void)
                  settings.palette == 6 && T_BG == UI_PALETTES[6].bg && ux.light && ui.menu == 1 && !song.octave &&
                  memcmp(before, host_screen, sizeof before) && !memcmp(sounds, trk, sizeof sounds));
     turn(EN_K1, 1);
-    bad += check("COLOR KNOB 1 steps on to HI-CON, CRYPT (GHOULBOX, id 8), NIGHT, MONO (black and white), then wraps to GREY",
-                 settings.palette == 7 && (turn(EN_K1, 1), settings.palette == UI_CRYPT_INDEX) &&
-                 str_eq(UI_PALETTES[UI_CRYPT_INDEX].name, "CRYPT") && (turn(EN_K1, 1), settings.palette == 9u) &&
+    bad += check("COLOR KNOB 1 steps on to HI-CON, DRIFT (id 8), NIGHT, MONO (black and white), CRYPT (GHOULBOX), then wraps to GREY",
+                 settings.palette == 7 && (turn(EN_K1, 1), settings.palette == UI_DRIFT_INDEX) &&
+                 str_eq(UI_PALETTES[UI_DRIFT_INDEX].name, "DRIFT") && (turn(EN_K1, 1), settings.palette == 9u) &&
                  T_BG == 0u && str_eq(UI_PALETTES[9].name, "NIGHT") && (turn(EN_K1, 1), settings.palette == UI_BW_INDEX) &&
                  str_eq(UI_PALETTES[UI_BW_INDEX].name, "MONO") && T_BG == 0u && T_TEXT == 0xFFFFu &&
+                 (turn(EN_K1, 1), settings.palette == UI_CRYPT_INDEX) && str_eq(UI_PALETTES[UI_CRYPT_INDEX].name, "CRYPT") &&
                  (turn(EN_K1, 1), settings.palette == UI_GREY_INDEX) && str_eq(UI_PALETTES[UI_GREY_INDEX].name, "GREY"));
     settings.lowcut = 2;
     ui.menu_sel = MI_LOWCUT;

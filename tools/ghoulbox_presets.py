@@ -22,6 +22,7 @@ ENGINES = {
     "PHASE": ("eng_phase.c", "PHASE_PRESETS"),
     "NOISE": ("eng_noise.c", "NOISE_PRESETS"),
     "GURDY": ("eng_gurdy.c", "GURDY_PRESETS"),
+    "GRAIN": ("eng_grain.c", "GRAIN_PRESETS"),   # GRAVEDRIFT 3
 }
 
 # name, EDIT 1..8, {A D S R}, filter env, mono, FX(dist, chorus, delay, reverb), suggested pattern
@@ -32,12 +33,16 @@ PRESETS = {
         ("FROST STR", [4, 9, 50, 0, 58, 5, 0, 48], [70, 90, 115, 95], 4, 0, (0, 90, 10, 95), 5),
         ("WAR HORN", [0, 6, 64, 0, 30, 18, 12, 64], [45, 80, 105, 70], 40, 0, (5, 20, 15, 85), 4),
         ("DIRGE BASS", [1, 0, 0, 0, 34, 10, 20, 32], [10, 80, 110, 60], 15, 1, (10, 0, 0, 40), 8),
+        # GRAVEDRIFT 3: Nola Drift's sounds, last in each engine
+        ("STATIC VEIL", [0, 28, 64, 14, 30, 22, 34, 24], [100, 90, 118, 112], 8, 0, (14, 90, 20, 112), 5),   # a worn, detuned haze
+        ("HOLLOW SUB", [3, 2, 50, 0, 44, 6, 60, 20], [4, 80, 118, 50], 10, 1, (24, 0, 0, 30), 8),            # a pushed sine under it all
     ],
     "VOICE": [  # VOWL (A 0, E 32, I 64, O 95, U 127) VOWL2 TALK SHIFT | BUZZ BRTH Q RAND
         ("MONKS", [105, 120, 0, -5, 75, 18, 70, 6], [70, 90, 120, 100], 0, 0, (0, 60, 0, 110), 5),
         ("CRYPT CHOIR", [95, 0, 100, -2, 45, 30, 55, 10], [100, 90, 120, 110], 0, 0, (0, 80, 10, 115), 5),
         ("WRAITH", [127, 64, 110, 0, 20, 100, 40, 30], [110, 90, 110, 115], 0, 0, (0, 50, 30, 115), 5),
         ("LOW DRONE", [127, 95, 0, -8, 95, 15, 85, 4], [90, 90, 127, 110], 0, 1, (0, 40, 0, 115), 17),   # 1.2
+        ("HAUNTED OOH", [127, 32, 100, 3, 30, 64, 60, 22], [84, 90, 118, 112], 0, 0, (0, 70, 30, 118), 5),   # GRAVEDRIFT 3
     ],
     "WHEEL": [  # REG (FLUTE MELLO HOLLW SMOOT 3BAR BLUES GOSPL ROCK TOPS CLARI REED STRNG CHAPL BRITE BASS FULL)
                 # SUB BODY TOP | PERC CLICK DRV ROTR (OFF SLOW FAST)
@@ -45,23 +50,27 @@ PRESETS = {
         ("CATHEDRAL", [15, 3, 0, -2, 0, 0, 10, 0], [30, 64, 127, 90], 0, 0, (0, 0, 0, 115), 5),
         ("HARMONIUM", [10, 0, 1, -4, 0, 10, 25, 1], [15, 64, 127, 50], 0, 0, (5, 20, 0, 85), 6),
         ("TOWER FLUTE", [0, 0, -3, -6, 0, 0, 30, 1], [25, 64, 127, 60], 0, 1, (0, 30, 20, 95), 4),
+        ("TAPE ORGAN", [1, 1, -2, -5, 0, 8, 60, 1], [18, 64, 127, 64], 0, 0, (10, 80, 0, 96), 5),   # GRAVEDRIFT 3
     ],
     "PHYS": [  # STRNG: MODEL STRC BRIT DAMP POS ACC BOW EXC; SYMP: MODEL CHRD BRIT DAMP SYMP ACC BUZZ EXC
         ("LUTE", [1, 48, 55, 70, 30, 127, 0, 0], [0, 100, 127, 70], 0, 0, (0, 15, 20, 80), 3),
         ("HARPSICHORD", [1, 80, 110, 78, 12, 127, 0, 0], [0, 100, 127, 50], 0, 0, (0, 10, 10, 75), 3),
         ("DUNGEON HARP", [3, 4, 50, 80, 70, 127, 0, 0], [0, 100, 127, 90], 0, 0, (0, 20, 20, 95), 3),
         ("GURDY DRONE", [3, 1, 70, 95, 80, 127, 110, 0], [30, 100, 127, 90], 0, 0, (5, 10, 0, 90), 5),
+        ("BELL TOWER", [0, 70, 44, 122, 20, 110, 0, 20], [0, 110, 127, 120], 0, 0, (0, 30, 35, 120), 7),   # GRAVEDRIFT 3
     ],
     "TRIO": [  # WAVE INT2 INT3 DTN | MODE CUT RES PW
         ("FANTASY PAD", [0, 12, 7, 14, 0, 55, 20, 64], [90, 90, 115, 100], 10, 0, (0, 90, 25, 110), 5),
         ("MOURN HORN", [1, 0, -12, 5, 0, 40, 25, 50], [40, 85, 105, 70], 35, 0, (5, 20, 10, 90), 4),
         ("STRING MACH", [0, 12, 0, 18, 0, 70, 5, 64], [60, 90, 120, 95], 0, 0, (0, 110, 0, 100), 5),
         ("SHAWM", [1, 12, 19, 4, 1, 85, 70, 25], [6, 70, 115, 45], 10, 1, (20, 0, 10, 85), 19),   # 1.2: a nasal reed
+        ("THE LOW WAY", [0, -12, 7, 16, 0, 34, 18, 64], [70, 90, 118, 100], 12, 0, (12, 80, 10, 108), 5),   # GRAVEDRIFT 3
     ],
     "LOFI": [  # CHIP (4BIT 4B/2 8BIT 1BIT STEP) WAVE (PLS TRI SAW NOIS WRAM) DUTY CRSH | SWP VIB ARP TONE
         ("TOWER LEAD", [0, 1, 64, 0, 0, 30, 0, 70], [5, 70, 110, 60], 0, 1, (0, 20, 35, 90), 4),
         ("CASIO CHOIR", [0, 4, 92, 0, 0, 20, 0, 80], [60, 90, 115, 90], 0, 0, (0, 70, 20, 100), 5),
         ("RECORDER", [2, 1, 64, 0, 0, 24, 0, 60], [12, 70, 115, 50], 0, 1, (0, 20, 25, 90), 4),
+        ("GHOST RADIO", [1, 4, 70, 70, 0, 40, 0, 46], [30, 80, 110, 90], 0, 0, (20, 60, 45, 100), 4),   # GRAVEDRIFT 3
     ],
     "PHASE": [  # WAVE WAVE2 DCW ENV | DTN LINE SUB -
         ("GRIM BRASS", [0, 0, 25, 70, 6, 0, 30, 0], [50, 80, 100, 70], 0, 0, (0, 20, 15, 90), 4),
@@ -78,6 +87,10 @@ PRESETS = {
         ("TROMPETTE", [2, 60, 0, 95, 110, 0, 60, 30], [4, 64, 127, 40], 0, 1, (15, 0, 0, 85), 18),        # a constant snarl
         ("VIELLE", [2, 0, 0, 70, 0, 0, 100, 45], [35, 64, 120, 70], 0, 1, (0, 25, 10, 100), 19),          # a bowed fiddle
         ("BAGPIPE", [2, 127, 90, 127, 0, 0, 25, 0], [4, 64, 127, 30], 0, 1, (18, 0, 0, 80), 15),   # 1.1: a chanter over its drones
+    ],
+    "GRAIN": [  # SRC (12 SCALE PIANO, 13 MUSIC BOX: her recordings) POS SIZE DENS | PTCH SPRD RAND TONE
+        ("MOTHLIGHT", [13, 20, 104, 96, 0, 60, 4, 100], [40, 90, 120, 110], 0, 0, (0, 50, 40, 118), 5),       # the music box, slowed to a cloud
+        ("DROWNED KEYS", [12, 4, 112, 120, -12, 8, 2, 110], [50, 95, 127, 112], 0, 0, (8, 60, 25, 115), 5),  # the piano under water
     ],
 }
 

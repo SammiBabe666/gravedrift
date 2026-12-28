@@ -118,7 +118,7 @@ int main(int argc, char **argv)
     bad += check("settings: SCENE CHAPEL (favorites.factory[15][27])", ui_scene == 3u && str_eq(GB_SCENES[ui_scene].name, "CHAPEL"));
     bad += check("settings: USB SERIAL OFF as saved", (ui_prefs & PREF_SERIAL_OFF) != 0u);
     bad += check("settings: GURDY's starred sounds (favorites.factory[14]) kept", favorites.factory[ENGI_GURDY][0] == 0x05u);
-    bad += check("settings: the CRYPT palette", str_eq(UI_PALETTES[settings.palette].name, "CRYPT"));
+    bad += check("settings: the saved CRYPT (id 8) shows as DRIFT", str_eq(UI_PALETTES[settings.palette].name, "DRIFT"));
     bad += check("settings: SCREEN OFF NEVER (not SCENE's byte read as SCREEN OFF)", scr_get() == 0u && ui_scr == 0u);
     bad += check("settings: CLICK OFF, CLICK LEVEL MID, COUNT-IN OFF, SCALE LEDS OFF (not GHOULBOX's marks)",
                  rp_get(0) == 0u && rp_get(1) == 1u && rp_get(2) == 0u && ui_rec_prefs == 0u);   /* (its byte: none of the marks) */

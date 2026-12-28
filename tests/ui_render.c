@@ -1423,7 +1423,7 @@ static void draw(int s)
         {
             uint16_t bg = host_screen[0];
             uint32_t sk = 0, lg = 0, i;
-            for (i = SPL_SKULL_Y * 240u; i < (SPL_SKULL_Y + GB_SKULL_H) * 240u; i++) sk += host_screen[i] != bg;
+            for (i = SPL_MOTH_Y * 240u; i < (SPL_MOTH_Y + GB_MOTH_H) * 240u; i++) sk += host_screen[i] != bg;
             for (i = SPL_LOGO_Y * 240u; i < (SPL_LOGO_Y + GB_LOGO_H) * 240u; i++) lg += host_screen[i] != bg;
             if (sk < 200u || lg < 200u) {
                 if (rep) fprintf(rep, "FIND %-26s the splash's skull (%u px) or wordmark (%u px) missing\n", cur_name, sk, lg);
@@ -1891,7 +1891,7 @@ int main(int argc, char **argv)
     const char *out = argc > 1 ? argv[1] : "build/ui_new";
     char path[600];
     uint32_t p, s;
-    static const char *const SHOW[] = {"GREY", "MONO", "GREEN", "PAPER", "NIGHT", "CRYPT"};   /* (NIGHT: #50, to review;
+    static const char *const SHOW[] = {"GREY", "MONO", "GREEN", "PAPER", "NIGHT", "CRYPT", "DRIFT"};   /* (NIGHT: #50, to review;
                                                                                              * CRYPT: GHOULBOX's default) */
     snprintf(path, sizeof path, "%s/report.txt", out);
     rep = fopen(path, "w");

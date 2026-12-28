@@ -45,12 +45,14 @@ PALETTES = [
     ("PAPER",  (244, 239, 228), (226, 218, 202), (34, 30, 24),    (10, 84, 70),    (172, 56, 8)),
     ("HI-CON", (0, 0, 0),       (40, 40, 40),    (255, 255, 255), (255, 232, 0),   (0, 230, 255)),
     # GHOULBOX: index 8 (its devices saved CRYPT as 8 before Felucca 1.0.2 appended NIGHT and MONO here)
-    ("CRYPT",  (14, 11, 8),     (36, 28, 20),    (232, 220, 196), (232, 154, 44),  (232, 76, 64)),   # stone, bone, torch, blood
+    # GRAVEDRIFT 3: noladrift.com's colours in its place (so an FM-1 on CRYPT, the old default, gets them); CRYPT is last
+    ("DRIFT",  (9, 8, 14),      (30, 25, 42),    (232, 229, 240), (186, 168, 226), (240, 96, 124)),  # void, violet, silver, lavender, crimson
     # appended (saved ids are indices: append only). #50, the 0.9 look: true black, green-tinted text and lines
     # (the derived MID / DIM / LINE are tints of TEXT), phosphor-green values, white for the one active thing
     ("NIGHT",  (0, 0, 0),       (0, 24, 10),     (150, 230, 170), (56, 220, 100),  (255, 255, 255)),
     # 1.0.2: black and white (the derived tokens are set, not blended: bw()); the old MONO is GREY (id 0)
     ("MONO",   (0, 0, 0),       (0, 0, 0),       (255, 255, 255), (255, 255, 255), (255, 255, 255)),
+    ("CRYPT",  (14, 11, 8),     (36, 28, 20),    (232, 220, 196), (232, 154, 44),  (232, 76, 64)),   # stone, bone, torch, blood
 ]
 BW = "MONO"
 BW_GREY = (82, 82, 82)             # MONO's one mid grey (RGB565 10/20/10): DIM LINE RAISE LANE
@@ -186,9 +188,9 @@ def main():
         for p in PALETTES:
             v = [to565(c, p[0] == BW) for c in p[1:]]
             out.append(f'    {{"{p[0]}", ' + ", ".join(f"0x{x:04x}" for x in v) + "},")
-        crypt = [p[0] for p in PALETTES].index("CRYPT")
         out += ["};", f"#define UI_NPALETTES {len(PALETTES)}u", "#define UI_GREY_INDEX 0u",
-                f"#define UI_CRYPT_INDEX {crypt}u   /* GHOULBOX: a fresh device's palette */",
+                f"#define UI_DRIFT_INDEX {names.index('DRIFT')}u   /* a fresh device's palette */",
+                f"#define UI_CRYPT_INDEX {names.index('CRYPT')}u  /* GHOULBOX's */",
                 f"#define UI_BW_INDEX {names.index(BW)}u          /* MONO: black and white (src/gfx.c palette_set) */",
                 f"#define UI_BW_GREY 0x{to565(BW_GREY):04x}u          /* MONO's one grey: DIM LINE RAISE LANE */",
                 f"#define UI_PAL_TAG {PAL_TAG}u          /* stored id = UI_PAL_TAG + index; below 20: an old id */"]

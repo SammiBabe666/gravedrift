@@ -24,7 +24,7 @@
 #define FELUCCA_FM4 0            /* the DIGITAL engine (eng_digital.c, four-operator FM): kept in the tree, not built
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
-#define ND_EDITION "2"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
+#define ND_EDITION "3"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif

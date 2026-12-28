@@ -2181,28 +2181,35 @@ static void graph_song(void)
                      i < 4u ? "[K3] ADD SECTION" : "[SAVE] PROJECT A-D", T_MID, T_SURF, x0 - 10 - SG_X0);
     }
 }
-/* GHOULBOX: a wall torch, 12 x 30: the flame (rows 0..11, frame f 0..3: its tip sways and the core rises), the
- * cup (12..17), the handle (18..29). Colours: ACCENT outer flame, THEME middle, TEXT core, EDGE wood */
+/* GRAVEDRIFT: beside the stage, 12 x 30: a moth (rows 0..10; frames open, half, folded, half) over a letter of the
+ * Drift Glyph alphabet (rows 17..28; r 0 the left one, 1 the right one). Colours: THEME upper wings, SEL lower wings,
+ * ACCENT eyes, TEXT body. (Where GHOULBOX has its wall torches: the names below are its) */
 #define TORCH_LX 8
 #define TORCH_RX 220
 #define TORCH_Y 10
-static void torch_draw(int32_t x, int32_t y, uint32_t f)
+static void torch_draw(int32_t x, int32_t y, uint32_t f, uint32_t r)
 {
-    static const uint8_t OUTER[12] = {2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 8, 6};
-    static const uint8_t MIDW[12] = {0, 0, 0, 2, 2, 4, 4, 6, 6, 6, 6, 4};
-    static const uint8_t CORE[12] = {0, 0, 0, 0, 0, 2, 2, 2, 4, 4, 2, 2};
-    static const int8_t SWAY[4] = {-1, 0, 1, 0};
-    int32_t j;
-    for (j = (int32_t)(f & 1u); j < 12; j++) {        /* (odd frames: one row shorter) */
-        int32_t dx = j < 5 ? SWAY[f & 3u] : 0, cx = x + 6 + dx;
-        cv_rect(cx - OUTER[j] / 2, y + j, OUTER[j], 1, T_ACCENT);
-        if (MIDW[j]) cv_rect(cx - MIDW[j] / 2, y + j, MIDW[j], 1, T_THEME);
-        if (CORE[j] && j + (int32_t)(f & 2u) / 2 < 12) cv_rect(cx - CORE[j] / 2, y + j, CORE[j], 1, T_TEXT);
-    }
-    for (j = 0; j < 6; j++)                            /* the cup: narrowing */
-        cv_rect(x + j / 2, y + 12 + j, 12 - (j / 2) * 2, 1, j == 0 ? T_THEME : T_EDGE);
-    cv_rect(x + 4, y + 18, 4, 12, T_EDGE);             /* the handle */
-    cv_rect(x + 5, y + 18, 1, 12, T_STONE);
+    static const uint8_t WING[3][8] = {{0x18, 0x1E, 0x1F, 0x1F, 0x0F, 0x07, 0x0F, 0x06},   /* bit k: k px from the body */
+                                       {0x0C, 0x0E, 0x0F, 0x0F, 0x07, 0x07, 0x07, 0x02},
+                                       {0x04, 0x06, 0x07, 0x07, 0x03, 0x03, 0x03, 0x01}};
+    static const uint16_t RUNE[2][12] = {{0x400, 0x780, 0x3F0, 0x1D8, 0x0C4, 0x006, 0x006, 0x006, 0x004, 0x07C, 0x07C, 0x078},
+                                         {0x002, 0x003, 0x0FF, 0x0FF, 0x03E, 0x002, 0x802, 0x403, 0x001, 0x1C3, 0x0FF, 0x03E}};
+    uint32_t w = f == 3u ? 1u : f, j, k;
+    int32_t my = y + (w == 2u);                        /* (folded: 1 px lower) */
+    for (j = 0; j < 8u; j++)
+        for (k = 0; k < 5u; k++)
+            if (WING[w][j] >> k & 1u) {
+                uint16_t c = j == 2u && k == 3u - w ? T_ACCENT : j < 5u ? T_THEME : T_SEL;
+                cv_rect(x + 4 - (int32_t)k, my + 1 + (int32_t)j, 1, 1, c);
+                cv_rect(x + 7 + (int32_t)k, my + 1 + (int32_t)j, 1, 1, c);
+            }
+    cv_rect(x + 4, my, 1, 1, T_MID);                   /* the feelers */
+    cv_rect(x + 7, my, 1, 1, T_MID);
+    cv_rect(x + 5, my + 1, 2, 7, T_TEXT);              /* the body */
+    for (j = 0; j < 12u; j++)
+        for (k = 0; k < 12u; k++)
+            if (RUNE[r][j] >> k & 1u)
+                cv_rect(x + (int32_t)k, y + 17 + (int32_t)j, 1, 1, f == 2u ? T_THEME : T_SEL);
     GFX_HOOK_TEXT(x, y + cv_oy, x + 12, y + cv_oy + 30, "torch", 4u);   /* the lint: nothing may overlap it */
 }
 /* the pages whose stage has room for the torches: HOME's scope, the envelope, the LFO, FX, and an engine page
@@ -2226,19 +2233,19 @@ static int torch_page(void)
         return 0;
     }
 }
-static void torch_tick(void)                          /* only the two torch rectangles, every 8 UI frames */
+static void torch_tick(void)                          /* only the two torch rectangles, every 16 UI frames */
 {
-    uint32_t f = (ui.frame >> 3) & 3u;
+    uint32_t f = (ui.frame >> 4) & 3u;
     if (!ui.torches || f == ui.torch_f)
         return;
     ui.torch_f = (uint8_t)f;
     cv_begin(12, 30, T_SURF);
     cv_stone(0, 0, 12, 30, TORCH_LX, TORCH_Y);
-    torch_draw(0, 0, f);
+    torch_draw(0, 0, f, 0);
     cv_blit(TORCH_LX, graph_y() + TORCH_Y);
     cv_begin(12, 30, T_SURF);
     cv_stone(0, 0, 12, 30, TORCH_RX, TORCH_Y);
-    torch_draw(0, 0, f ^ 2u);                          /* (the other one out of step) */
+    torch_draw(0, 0, f ^ 2u, 1);                          /* (the other one out of step) */
     cv_blit(TORCH_RX, graph_y() + TORCH_Y);
 }
 
@@ -2269,9 +2276,9 @@ static void draw_graph(void)
     panel_x0 = ui.torches ? 24 : 10;
     panel_w = ui.torches ? 192 : 220;
     if (ui.torches) {
-        ui.torch_f = (uint8_t)((ui.frame >> 3) & 3u);
-        torch_draw(TORCH_LX, TORCH_Y, ui.torch_f);
-        torch_draw(TORCH_RX, TORCH_Y, ui.torch_f ^ 2u);
+        ui.torch_f = (uint8_t)((ui.frame >> 4) & 3u);
+        torch_draw(TORCH_LX, TORCH_Y, ui.torch_f, 0);
+        torch_draw(TORCH_RX, TORCH_Y, ui.torch_f ^ 2u, 1);
     }
     cv_oy = GOY;                                     /* graphs on a 100 px scale */
     if (strip_kind() != SK_NONE) {                   /* MENU > LARGE: the strip */
