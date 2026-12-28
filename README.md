@@ -27,6 +27,8 @@ him, Roland or M-VAVE.
   readings, note for note. Save a PROJECT to keep the sounds and the steps, or a pattern to keep the steps.
 - **All 64 patterns in the backup** *(edition 3)*. The editor's *Save backup* and *Restore backup* include them. Older backups
   still work and leave your patterns alone.
+- **Long notes in one turn** *(edition 3)*. On SEQ › STEP, the PRESETS knob makes the note longer or shorter, up to the next
+  note. KNOB 1 moves along the steps.
 - **It starts with its own sequence** *(edition 3)*, made from Nola Drift's *A Mirror Without a Face*. It is also pattern A01
   until you save something there. GHOULBOX's DUNGEON is still on HOME › SCENES.
 - **Program changes.** Numbers 0 to 63 are A01 to D16, the same range the Roland P-6 uses for its 64 patterns. The

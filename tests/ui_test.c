@@ -2647,6 +2647,7 @@ static int test_song_timeline(void)
  * NUDGE, 1.2: tests/fun10_test.c), the sound and the steps untouched; AUTOMATION, USER, PROJECT, PHRASES, SONG: the
  * selection, as KNOB 1; TOOLS: nothing; HOME, PRESETS and every other page: the next sound, the steps untouched, SAVE
  * held undoes it */
+static void tap_k(uint32_t k);
 static int test_presets_knob(void)
 {
     int bad = 0, cur_ok = 1, sel_ok = 1, snd_ok = 1, undo_ok = 1, tools_ok = 1, grid_ok;
@@ -2670,7 +2671,10 @@ static int test_presets_knob(void)
                            !memcmp(TSEL->p, before.p, sizeof before.p);
             int same_steps = !memcmp(TSEL->step, before.step, sizeof before.step);
             if (g == GR_ROLL) {
-                cur_ok &= ui.cursor == 1u && same_snd && same_steps && ui.page == i;
+                step_t want[NSTEP];                    /* (GRAVEDRIFT 3: the note's length) */
+                memcpy(want, before.step, sizeof want);
+                step_clear(&want[1]); want[1].time = ST_TIE;
+                cur_ok &= ui.cursor == 0u && same_snd && !memcmp(want, TSEL->step, sizeof want) && ui.page == i;
                 n_cur++;
             } else if (g == GR_USER) {
                 sel_ok &= ui.uslot == uslot + 1u && same_snd && same_steps;
@@ -2693,7 +2697,7 @@ static int test_presets_knob(void)
             }
         }
     }
-    bad += check("#92 PRESETS on STEP: the step cursor; the sound and the steps stay", cur_ok && n_cur == 1u);
+    bad += check("PRESETS on STEP (GRAVEDRIFT 3): the note a step longer; the cursor and the sound stay", cur_ok && n_cur == 1u);
     bad += check("#94 PRESETS on USER, PROJECT, PHRASES, SONG, AUTOMATION: the selection (KNOB 1's); nothing loaded", sel_ok);
     bad += check("#94 PRESETS on TOOLS does nothing", tools_ok);
     bad += check("#94 PRESETS elsewhere (EDIT, ENV, LFO, FX, SCL, ARP, MIXER, GLOBAL, ...): the next sound, the steps stay",
@@ -2710,6 +2714,49 @@ static int test_presets_knob(void)
     turn(EN_PRESET, -18);
     grid_ok &= ui.cursor == 31u;
     bad += check("#92 the DRUM grid: PRESETS moves the cursor (and the page), as KNOB 1; wraps", grid_ok);
+    {   /* GRAVEDRIFT 3: a note's length with PRESETS on STEP */
+        track_t *t;
+        step_t was[NSTEP];
+        int ok;
+        ui_power_on();
+        t = TSEL;
+        track_defaults_steps(t);
+        t->p[P_SLEN] = 16;
+        t->step[2] = (step_t){{60, 64, 67}, 3, ST_NOTE, SF_ACCENT, 100};
+        t->step[8] = (step_t){{62}, 1, ST_NOTE, 0, 90};
+        go_page(GR_ROLL); cursor_set(2); frame();
+        turn(EN_PRESET, 1); turn(EN_PRESET, 2);
+        ok = msg_is("LENGTH 4") && t->step[3].time == ST_TIE && t->step[5].time == ST_TIE && t->step[6].time == ST_REST &&
+             t->step[2].n == 3u && t->step[2].flags == SF_ACCENT && ui.cursor == 2u;
+        bad += check("  a chord stretched: 4 steps, the chord as it was", ok);
+        turn(EN_PRESET, 9);
+        ok = msg_is("NEXT NOTE") && t->step[7].time == ST_TIE && t->step[8].time == ST_NOTE && t->step[8].note[0] == 62 && t->step[8].vel == 90;
+        bad += check("  up to the next note, which stays", ok);
+        cursor_set(6); turn(EN_PRESET, -2);
+        ok = msg_is("LENGTH 4") && t->step[5].time == ST_TIE && t->step[6].time == ST_REST && t->step[7].time == ST_REST && ui.cursor == 5u;
+        turn(EN_PRESET, -20);
+        ok &= msg_is("LENGTH 1") && t->step[3].time == ST_REST && ui.cursor == 2u;   /* (the cursor stays on the note) */
+        turn(EN_PRESET, 3);
+        cursor_set(2); turn(EN_PRESET, -20);
+        ok &= msg_is("LENGTH 1") && t->step[2].time == ST_NOTE && t->step[2].n == 3u && t->step[3].time == ST_REST;
+        bad += check("  left: shorter, from any step of it; never less than the note", ok);
+        cursor_set(8); turn(EN_PRESET, 30);
+        ok = msg_is("END OF PATTERN") && t->step[15].time == ST_TIE && t->step[16].time == ST_REST && t->step[0].time == ST_REST;
+        bad += check("  up to the pattern's end, not past it", ok);
+        cursor_set(5); memcpy(was, t->step, sizeof was); turn(EN_PRESET, 1); turn(EN_PRESET, -1);
+        ok = msg_is("NO NOTE HERE") && !memcmp(was, t->step, sizeof was) && ui.cursor == 5u;
+        bad += check("  on an empty step with no note before it: nothing", ok);
+        track_defaults_steps(t); cursor_set(0); song.rec = 1u << song.sel; frame();
+        tap_k(7); ok = ui.cursor == 1u && t->step[0].n == 1u;
+        turn(EN_PRESET, 3); ok &= ui.cursor == 4u && t->step[3].time == ST_TIE;
+        tap_k(9); ok &= t->step[4].time == ST_NOTE && t->step[4].n == 1u && ui.cursor == 5u && t->step[3].time == ST_TIE;
+        bad += check("  step entry: a key, stretched, the next key right after it", ok);
+        song.rec = 0;
+        chain.running = 1; memcpy(was, t->step, sizeof was); turn(EN_PRESET, 1);
+        ok = msg_is("STOP TO EDIT") && !memcmp(was, t->step, sizeof was); chain.running = 0;
+        turn(EN_K1, -1); ok &= ui.cursor == 4u;
+        bad += check("  a song playing: STOP TO EDIT; KNOB 1 still moves the cursor", ok);
+    }
     ui_power_on();
     hold(B_HOME);
     i = ui.menu_sel;
@@ -4648,14 +4695,14 @@ static int test_step_preview_chord_entry(void)
     blocks(div_samples(2) / CTL + 2u);
     ok &= !gated(t, 128u);
     bad += check("STEP PREVIEW ON: KNOB 1 to a step sounds it once on the track (a chord whole; chance not rolled), a 1/16 at GATE", ok);
-    turn(EN_PRESET, 1);
+    turn(EN_K1, 1);
     blocks(1);
     ok = ui.cursor == 4u && gated(t, 67) == 1u;
     blocks(div_samples(2) / CTL + 2u);
     turn(EN_K1, -3);                                    /* (an empty step: nothing) */
     blocks(1);
     ok &= ui.cursor == 1u && !gated(t, 128u);
-    bad += check("STEP PREVIEW: PRESETS moves the cursor too and sounds it; an empty step sounds nothing", ok);
+    bad += check("STEP PREVIEW: the next step too; an empty step sounds nothing", ok);
     ok = !memcmp(before, t->step, sizeof before) && song.rec == rec0 && motion.count == mc0 && !song.playing;
     bad += check("STEP PREVIEW never writes: the steps, the arming and the motion as they were", ok);
     song.playing = 1;
