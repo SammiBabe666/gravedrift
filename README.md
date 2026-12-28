@@ -12,8 +12,8 @@ It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
 > **This page describes version 3.1, which is not released yet.** It is a test version. The released version is **2.0**:
 > [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
 >
-> Test builds of edition 3 run on Nola Drift's own FM-1 (one unit, December 2026), and 3.1 passes its tests on a computer.
-> Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
+> **Tested on a real FM-1.** 3.1 is installed and working on Nola Drift's own (one unit, 28 December 2026), and it passes
+> its tests on a computer. Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
 
 ## New in 3.1
 
