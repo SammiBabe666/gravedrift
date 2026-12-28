@@ -246,6 +246,8 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "RING (GHOULBOX 2.3): a GURDY's drones through the rests, what ends them, the presets, kept from stealing" "$OUT/ring_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/dream_test" tests/dream_test.c -lm
     run "DREAM (GHOULBOX 2.3): the parts by sound, pieces in key, DENS, the keys and the dialog, EVOL, saved" "$OUT/dream_test"
+    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/oracle_test" tests/oracle_test.c -lm
+    run "ORACLE (GRAVEDRIFT 3): 22 cards, their sounds, pieces in key, reversed, the readings before, the dialog, 40 cards while playing, levels" "$OUT/oracle_test"
     $CC -O1 -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/digital_test" tests/digital_test.c -lm
     run "DIGITAL (retired, built here with FELUCCA_FM4=1): operator envelopes/levels" "$OUT/digital_test"
     $CC -O2 -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/fm4_test" tests/fm4_test.c -lm

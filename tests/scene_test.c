@@ -39,7 +39,7 @@ int main(void)
     int bad = 0, ok;
     uint32_t i, n;
 
-    ui_power_on();                                       /* DUNGEON at power-on */
+    ui_power_on();                                       /* (the scene at power-on: the test's own) */
     go_title("SCENES");
     bad += check("HOME > SCENES: the page is there, after DREAM", str_eq(cur_page()->title, "SCENES") && !ui.home);
     seq_start();
@@ -52,7 +52,7 @@ int main(void)
     bad += check("SCENES: G3 switches to CRYPT (its sounds, tempo), still playing, full level after the fade", ok);
     scene_key(white(7));                                   /* F4: not a scene */
     run_ms(2000);
-    bad += check("SCENES: a key past the five changes nothing", !strcmp(preset_name(0), "LOW DRONE") &&
+    bad += check("SCENES: a key past the six changes nothing", !strcmp(preset_name(0), "LOW DRONE") &&
                  song.g[G_BPM] == 60);
 
     /* two presses during one switch: the last one wins */

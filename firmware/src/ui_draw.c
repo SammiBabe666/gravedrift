@@ -1043,6 +1043,24 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
+    if (cur_page()->graph == GR_ORACLE) {                /* CARD: which of the last readings; its mood and tempo */
+        const ora_read_t *r = ora.n && !ora.wait ? &ora.r[ora.at] : 0;
+        char u[8];
+        str_cpy(val, "--", 8);
+        u[0] = 0;
+        if (ora.n) {
+            fmt_int(val, ora.wait ? ora.wait : ora.at + 1);
+            str_cpy(u, "/", 8);
+            fmt_int(u + 1, ora.n);
+        }
+        draw_column(0, "CARD", val, u, VAL(0u), -1, ICON_X_STAR);
+        draw_column(1, "KEY", r ? N_GURDY_DRN[r->root] : "--", "", T_MID, -1, ICON_NONE);
+        draw_column(2, "MOOD", r ? N_DMOOD[ora_mood(r)] : "--", "", T_MID, -1, ICON_NONE);
+        if (r)
+            fmt_int(val, (int32_t)ora_bpm(r));
+        draw_column(3, "BPM", r ? val : "--", "", T_MID, -1, ICON_AUTO);
+        return;
+    }
     if (cur_page()->graph == GR_USER) {                  /* SLOT, then three GO buttons */
         int used = up_used(ui.uslot);
         up_slot_label(val, ui.uslot);
@@ -1316,6 +1334,10 @@ static void confirm_text(char *a, char *b)
         str_cpy(a + str_len(a), " ", 2);
         str_cpy(a + str_len(a), N_DMOOD[clamp(song.g[G_DMOOD], 0, 5)], 6);
         str_cpy(a + str_len(a), "?", 2);
+        str_cpy(b, "REPLACES ALL 4 TRACKS", 24);
+        break;
+    case CF_ORACLE:                                  /* GRAVEDRIFT 3 */
+        str_cpy(a, k < 12u ? "DRAW A CARD?" : "GO BACK A CARD?", 24);
         str_cpy(b, "REPLACES ALL 4 TRACKS", 24);
         break;
     case CF_BANK_OVR: case CF_BANK_ERASE:             /* PATTERN BANKS: "OVERWRITE A01?" */

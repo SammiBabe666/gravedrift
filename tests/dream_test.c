@@ -72,14 +72,17 @@ static uint32_t notes_of(const track_t *t)
     return n;
 }
 
+/* (sc 0: DUNGEON, the last of GB_SCENES since GRAVEDRIFT 3) */
+#define SCN(sc) ((sc) ? (sc) : GB_NSCENE - 1u)
 static void scene(uint32_t sc)
 {
     ui_power_on();
-    gb_scene_load(sc);
+    gb_scene_load(SCN(sc));
     song.playing = 0;
     transport_req = 0;
 }
 
+#ifndef DREAM_TEST_NO_MAIN                           /* (tests/oracle_test.c takes the checks above) */
 int main(void)
 {
     int bad = 0, ok;
@@ -122,7 +125,7 @@ int main(void)
         dr_roles();
         for (i = 0; i < NTRK; i++)
             if (dream.role[i] != ROLES[sc][i]) {
-                printf("    scene %s T%u: role %u, not %u\n", GB_SCENES[sc].name, i + 1u, dream.role[i], ROLES[sc][i]);
+                printf("    scene %s T%u: role %u, not %u\n", GB_SCENES[SCN(sc)].name, i + 1u, dream.role[i], ROLES[sc][i]);
                 ok = 0;
             }
     }
@@ -139,7 +142,7 @@ int main(void)
                     song.g[G_DMOOD] = (int16_t)m;
                     song.g[G_DDENS] = (int16_t)d;
                     dream_compose((sc * 5u + m * 7u + k) % 12u);
-                    snprintf(w, sizeof w, "%s %s DENS %u #%u", GB_SCENES[sc].name, N_DMOOD[m], d, k);
+                    snprintf(w, sizeof w, "%s %s DENS %u #%u", GB_SCENES[SCN(sc)].name, N_DMOOD[m], d, k);
                     ok = dream.valid && transport_req == 1u && piece_ok(w);
                 }
     bad += check("pieces (4 scenes x 6 moods x DENS 1 4 8 x 3): 64 steps 1/8, in key and range, ties on notes", ok);
@@ -317,3 +320,4 @@ int main(void)
     printf(bad ? "dream: %d FAILED\n" : "dream: all ok\n", bad);
     return bad != 0;
 }
+#endif

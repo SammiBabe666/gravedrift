@@ -494,10 +494,10 @@ static int test_sound_loads(void)
     project_load(1);
     bad += check("a project load drops the copy and takes none", undo.trk == 0 && undo_depth == 0);
     ui_power_on();
-    bad += check("SAMPLE factory presets: 1.0's four (PIANO .. SAX), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's two",
+    bad += check("SAMPLE factory presets: 1.0's four (PIANO, FLUTE, SAX's alias), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's two",
                  ENGINES[4]->npresets == 11u && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
                  str_eq(ENGINES[4]->presets[10].name, "MUSIC BOX") && str_eq(ENGINES[4]->presets[0].name, "PIANO") &&
-                 str_eq(ENGINES[4]->presets[3].name, "SAX") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
+                 str_eq(ENGINES[4]->presets[3].name, "FLUTE") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
                  str_eq(ENGINES[4]->presets[8].name, "FOLK HARP") && preset_hidden(ENGINES[4], 4));
     {   /* TRANH (SET 1, preset 1) is gone: both are PIANO aliases, kept for old data, never offered */
         const param_desc_t *sd = &ENGINES[4]->edit[0];
@@ -520,7 +520,7 @@ static int test_sound_loads(void)
                      enum_orig(&ENGINES[8]->edit[0], 1) == 0);
         bad += check("SAMPLE / GRAIN SET 4 (PERC, retired): a PIANO alias, knobs skip it, USR1..3 stay 5..7",
                      str_eq(sd->names[SMP_SET_PERC], "PIANO") && enum_orig(sd, SMP_SET_PERC) == 0 &&
-                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 3 && str_eq(sd->names[5], "USR1") &&
+                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 2 && enum_orig(sd, 3) == 2 &&   /* (3: SAX until GRAVEDRIFT 3, FLUTE's alias) */ str_eq(sd->names[5], "USR1") &&
                      str_eq(sd->names[7], "USR3") && sd->max == 13 &&
                      enum_orig(&ENGINES[8]->edit[0], SMP_SET_PERC) == 0 && SMP_SETS[SMP_SET_PERC].z0 == SMP_SETS[0].z0);
     }
@@ -2752,7 +2752,7 @@ static int test_page_cycles(void)
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
               str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "DREAM") ||
-              str_eq(PAGES[i].title, "SCENES");   /* HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
+              str_eq(PAGES[i].title, "ORACLE") || str_eq(PAGES[i].title, "SCENES");   /* (ORACLE: GRAVEDRIFT 3) HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
         ok &= FAM_BTN[cur_fam()] == (f == FAM_TRK ? B_HOME : f == FAM_GLO ? B_GLO : f == FAM_SEQ ? B_SEQ :
@@ -2934,6 +2934,8 @@ static int test_product_ux(void)
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");   /* (GRAVEDRIFT 3) */
+    press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: > SCENES > HOME) */
     press(B_HOME);
     ok &= ui.home && !ui.menu;
@@ -2962,10 +2964,12 @@ static int test_product_ux(void)
         memcpy(song.g, g0, sizeof g0);
     }
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");
+    press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: SCENES after DREAM) */
     press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > SCENES > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
                  "DREAM: EVOL DENS DRFT MOOD); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
@@ -9217,11 +9221,12 @@ static int test_home_tracks(void)
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "CLOCK");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4) */
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > SCENES > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();
@@ -9640,17 +9645,19 @@ static int test_sample_values(void)
 static int test_scenes(void)
 {
     static const char *const WANT[GB_NSCENE][NTRK] = {
-        {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
+        {"MUSIC BOX", "DIRGE BASS", "STATIC VEIL", "CRYPT KIT"},
         {"LOW DRONE", "CRYPT CHOIR", "CAVE WIND", "TOMB DRUMS"},
         {"DANCE GURDY", "DUNGEON HARP", "LUTE", "CRYPT KIT"},
         {"CATHEDRAL", "MONKS", "TENOR RECORD", "VIELLE"},
         {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
+        {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
     };
     static const char *const PAT[GB_NSCENE][NTRK] = {
-        {"BALLAD", "DIRGE", "CHANT", "PEDAL"}, {"PEDAL", "DIRGE", "PEDAL", "TOMBBEAT"},
+        {0, 0, 0, 0}, {"PEDAL", "DIRGE", "PEDAL", "TOMBBEAT"},
         {"BALLAD", "ARPEGGIO", "MARCH", "TOMBBEAT"}, {"DIRGE", "CHANT", "LAMENT", "ANTIPHON"}, {0, 0, 0, 0},
+        {"BALLAD", "DIRGE", "CHANT", "PEDAL"},
     };
-    static const int16_t BPM[GB_NSCENE] = {72, 60, 96, 66, 72};
+    static const int16_t BPM[GB_NSCENE] = {85, 60, 96, 66, 72, 72};
     int bad = 0, ok = 1;
     uint32_t s, i, k, row = MI_SCENE;
     for (s = 0; s < GB_NSCENE; s++) {
@@ -9660,28 +9667,32 @@ static int test_scenes(void)
         for (i = 0; i < NTRK; i++) {
             const track_t *t = &trk[i];
             ok &= t->engine == t->eng_req && !strcmp(ENGINES[t->engine]->presets[t->preset].name, WANT[s][i]) &&
-                  t->p[P_SDIV] == 1;
-            if (PAT[s][i])
+                  t->p[P_SDIV] == (s ? 1 : 2);
+            if (!s) {                                          /* GRAVEDRIFT 3's own: four bars of 1/16, not the user's */
+                static step_t want[NSTEP];
+                nola_steps(want, i);
+                ok &= t->p[P_SLEN] == 64 && !memcmp(want, t->step, sizeof want) && pat_sig[i] == steps_sig(t) && !seq_is_empty(t);
+            } else if (PAT[s][i])
                 ok &= pat_last[i] && !strcmp(PATTERNS[pat_last[i] - 1u].name, PAT[s][i]) && pat_sig[i] == steps_sig(t);
             else
                 for (k = 0; k < NSTEP; k++)
                     ok &= !t->step[k].n && !t->step[k].hit;
         }
     }
-    bad += check("1.3 SCENE: DUNGEON CRYPT TAVERN CHAPEL BLANK load their sounds, patterns (BLANK: none), tempo, HALL", ok);
+    bad += check("1.3 SCENE: DRIFT CRYPT TAVERN CHAPEL BLANK DUNGEON load their sounds, patterns (BLANK: none), tempo, HALL", ok);
     ui_power_on();
     ok = MI_TAB[row] == MTAB_SYSTEM && MI_TAB[row + 1u] == MTAB_SYSTEM && row + 1u == MI_SLEEP &&   /* (2.4: SLEEP after it) */
          menu_n(row) == GB_NSCENE && str_eq(MI_NAME[row], "SCENE") && menu_get(row) == 0 &&
-         str_eq(menu_vname(row, 0), "DUNGEON") && str_eq(menu_vname(row, 4), "BLANK");
+         str_eq(menu_vname(row, 0), "DRIFT") && str_eq(menu_vname(row, 4), "BLANK") && str_eq(menu_vname(row, 5), "DUNGEON");
     menu_put(row, 2);
     ok &= menu_get(row) == 2 && ui_scene == 2 && menu_step(row, 1) == 3 && menu_step(row, -1) == 1;
-    menu_put(row, 4);
-    ok &= menu_step(row, 1) == 4;                              /* (stops at the end) */
+    menu_put(row, 5);
+    ok &= menu_step(row, 1) == 5;                              /* (stops at the end) */
     ui_scene = 200;                                            /* a value from a later version: DUNGEON */
     ok &= menu_get(row) == 0;
     gb_scene_load(ui_scene);
-    ok &= !strcmp(ENGINES[trk[0].engine]->presets[trk[0].preset].name, "HURDY GURDY") && song.g[G_BPM] == 72;
-    bad += check("1.3 SCENE: MENU > SYSTEM row (5 names, stops at the ends); a later version's value plays DUNGEON", ok);
+    ok &= !strcmp(ENGINES[trk[0].engine]->presets[trk[0].preset].name, "MUSIC BOX") && song.g[G_BPM] == 85;
+    bad += check("1.3 SCENE: MENU > SYSTEM row (6 names, stops at the ends); a later version's value plays DRIFT", ok);
     {   /* the row redraws at once when its value changes (ui_menu.c: the menu signature holds ui_scene) */
         static uint16_t before[240 * 240];
         ui_power_on();

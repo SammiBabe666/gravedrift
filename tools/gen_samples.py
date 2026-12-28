@@ -10,7 +10,8 @@ The ADPCM state at the loop start is stored so loops restart exactly.
 
 Libraries:
   cc0        assets/samples-cc0/ (tools/fetch_cc0.py, Versilian Studios, CC0):
-             PIANO, FLUTE, SAX (set 1, once TRANH, and set 4, once PERC, are aliases of PIANO).
+             PIANO, FLUTE (set 1, once TRANH, and set 4, once PERC, are aliases of PIANO; set 3, SAX until
+             GRAVEDRIFT 3 (31 KB, for the Oracle and the pattern backup), of FLUTE).
              PIANO is reduced material since 1.2 (PIANO_LO: two of its recordings at 11,025 Hz,
              8-bit resolution, 1.6 s); the 5-zone PIANO of 1.0 .. 1.1.5 is a user-slot file now
              (--user-slot below: PIANO HD, installed into USR1..3 from the web editor)
@@ -72,7 +73,7 @@ TR = 22050                                   # stored sample rate
 # from the web editor). TRANH was removed (66 KB of flash); its index 1 stays, an alias of PIANO
 # ("alias": the set named). PERC (the GM kit) was removed (66 KB); its index 4 stays, an alias of
 # PIANO too (PERC_SLOT; its sounds load as the DRUM engine)
-CC0_SETS = [("PIANO", "oneshot"), ("PIANO", "alias"), ("FLUTE", "sus"), ("SAX", "sus"), ("PIANO", "alias"),
+CC0_SETS = [("PIANO", "oneshot"), ("PIANO", "alias"), ("FLUTE", "sus"), ("FLUTE", "alias"), ("PIANO", "alias"),   # (3: SAX until GRAVEDRIFT 3)
             # GHOULBOX 1.1: appended (data sets 5..8); their SET values follow USR1..3 (8..11: eng_sample.c smp_set_at)
             ("PSALTERY", "sus"), ("RENORGAN", "sus"), ("RECORDER", "sus"), ("FOLKHARP", "oneshot")]
 USR_V0 = 5                                   # eng_sample.c SMP_USR_V0: the SET value of USR1 (1.0's, fixed)

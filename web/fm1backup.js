@@ -9,6 +9,10 @@ const BACKUP_IDS_V1 = BACKUP_IDS_V2.filter((id) => id !== 8);           // firmw
 const idsOf = (n) => [BACKUP_IDS, BACKUP_IDS_V2, BACKUP_IDS_V1].find((ids) => ids.length === n) || null;
 export const BACKUP_CMD = { LIST: 65, GET: 66, PUT: 67 };
 const BACKUP_CHUNK = 256;
+// GRAVEDRIFT 3: the 64 patterns, a pair (A01 A02 ..) an object, ids 64..95, 0 or 3840 bytes. Listed apart (LIST [1]): in the
+// file they are `patterns`, beside `objects`, so an older editor still reads the rest of it
+export const PATTERN_IDS = Array.from({ length: 32 }, (_, i) => 64 + i);
+const PATTERN_SIZE = 3840;
 export const bkU32 = (n) => Array.from({ length: 5 }, (_, i) => (n >>> (i * 7)) & (i === 4 ? 15 : 127));
 export const bkR32 = (a, off = 0) => {
   if (a.length < off + 5 || a[off + 4] > 15) throw new Error("Invalid archive number");
@@ -46,18 +50,33 @@ export function bkCrc(bytes) {
 function bkCheck(rc) {
   if (rc) throw new Error(({ 1: "Invalid archive object", 2: "Archive data failed validation", 3: "Stop playback first", 4: "Flash write failed", 5: "Start a fresh backup" })[rc] || `Archive error ${rc}`);
 }
-export function bkManifest(a) {
+export function bkManifest(a, want = null) {
   if (a[0] !== 1) throw new Error("Unsupported archive protocol");
   bkCheck(a[1]);
-  const ids = idsOf(a[2]);
-  if (!ids || a.length !== 3 + a[2] * 11) throw new Error("Incomplete archive manifest");
+  const ids = want || idsOf(a[2]);
+  if (!ids || ids.length !== a[2] || a.length !== 3 + a[2] * 11) throw new Error("Incomplete archive manifest");
   return ids.map((id, i) => {
     const p = 3 + i * 11;
     if (a[p] !== id) throw new Error("Unexpected archive object");
     const size = bkR32(a, p + 1), crc = bkR32(a, p + 6);
-    if (size > (id >= 32 ? 81920 : 3840) || (!size && crc)) throw new Error("Archive object too large");
+    if (size > (id >= 32 && id < 64 ? 81920 : 3840) || (id >= 64 && size && size !== PATTERN_SIZE) || (!size && crc)) throw new Error("Archive object too large");
     return { id, size, crc };
   });
+}
+/* one object of a file -> its bytes, checked */
+function bkObject(o, id, max) {
+  if (!o || o.id !== id || !Number.isInteger(o.size) || o.size < 0 || o.size > max ||
+      !Number.isInteger(o.crc) || o.crc < 0 || o.crc > 0xffffffff || typeof o.data !== "string" ||
+      o.data.length !== 4 * Math.ceil(o.size / 3) || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(o.data))
+    throw new Error("Invalid backup object");
+  const bytes = Uint8Array.from(atob(o.data), (c) => c.charCodeAt(0));
+  if (bytes.length !== o.size || bkCrc(bytes) !== o.crc) throw new Error("Backup checksum mismatch");
+  return bytes;
+}
+/* how many patterns a file holds (0 = none; null = made before the patterns were saved) */
+export function patternCount(file) {
+  if (!Array.isArray(file.patterns)) return null;
+  return file.patterns.reduce((n, o) => n + (o.size ? [0, 1920].filter((k) => o.bytes[k] !== 255 || o.bytes[k + 1] !== 255).length : 0), 0);
 }
 const bkBase64 = (bytes) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
 export function readBackup(file) {
@@ -66,12 +85,7 @@ export function readBackup(file) {
   if (!file || file.format !== "felucca-backup" || file.version !== 1 || !ids)
     throw new Error("Not a complete Felucca backup");
   const objects = file.objects.map((o, i) => {
-    if (!o || o.id !== ids[i] || !Number.isInteger(o.size) || o.size < 0 || o.size > (o.id >= 32 ? 81920 : 3840) ||
-        !Number.isInteger(o.crc) || o.crc < 0 || o.crc > 0xffffffff || typeof o.data !== "string" ||
-        o.data.length !== 4 * Math.ceil(o.size / 3) || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(o.data))
-      throw new Error("Invalid backup object");
-    const bytes = Uint8Array.from(atob(o.data), (c) => c.charCodeAt(0));
-    if (bytes.length !== o.size || bkCrc(bytes) !== o.crc) throw new Error("Backup checksum mismatch");
+    const bytes = bkObject(o, ids[i], ids[i] >= 32 ? 81920 : 3840);
     if (o.id >= 32 && o.size) {
       if (o.size < 512) throw new Error("Short sample backup");
       const view = new DataView(bytes.buffer), length = view.getUint32(16, true), count = bytes[6];
@@ -87,12 +101,30 @@ export function readBackup(file) {
     return { ...o, bytes };
   });
   if (!objects[0].size || !objects[1].size) throw new Error("Backup is missing the current music or settings");
-  return { ...file, objects };
+  if (file.patterns === undefined) return { ...file, objects };
+  if (!Array.isArray(file.patterns) || file.patterns.length !== PATTERN_IDS.length) throw new Error("Not a complete Felucca backup");
+  const patterns = file.patterns.map((o, i) => {
+    const bytes = bkObject(o, PATTERN_IDS[i], PATTERN_SIZE);
+    if (o.size && o.size !== PATTERN_SIZE) throw new Error("Invalid pattern backup");
+    for (const k of o.size ? [0, 1920] : []) {           // (a half: empty, or its length first and version 1)
+      const n = bytes[k] | bytes[k + 1] << 8;
+      if (n !== 0xffff && (n < 61 || n > 1920 || bytes[k + 2] !== 1)) throw new Error("Invalid pattern backup");
+    }
+    return { ...o, bytes };
+  });
+  return { ...file, objects, patterns };
 }
 export async function captureBackup(request, firmware, onProgress = () => {}) {
   const manifest = bkManifest(await request([BACKUP_CMD.LIST, []], { timeout: 3000, retries: 0 }));
-  const objects = [], total = manifest.reduce((n, o) => n + o.size, 0); let done = 0;
-  for (const o of manifest) {
+  // the patterns: a firmware without them answers with an error (or, older still, not at all)
+  let pats = null;
+  try {
+    const a = await request([BACKUP_CMD.LIST, [1]], { timeout: 3000, retries: 0 });
+    if (a[0] === 1 && a[1] === 0) pats = bkManifest(a, PATTERN_IDS);
+    else if (a[1] !== 1) bkCheck(a[1] || 1);
+  } catch (e) { if (!/timed? ?out|no (reply|answer)/i.test(String(e?.message))) throw e; }
+  const objects = [], patterns = [], all = [...(pats || []), ...manifest], total = all.reduce((n, o) => n + o.size, 0); let done = 0;
+  for (const o of all) {
     const bytes = new Uint8Array(o.size);
     for (let off = 0; off < o.size; off += BACKUP_CHUNK) {
       const size = Math.min(BACKUP_CHUNK, o.size - off);
@@ -103,19 +135,20 @@ export async function captureBackup(request, firmware, onProgress = () => {}) {
       done += size; onProgress(done, total);
     }
     if (bkCrc(bytes) !== o.crc) throw new Error("The device changed during backup. Try again while stopped.");
-    objects.push({ ...o, data: bkBase64(bytes) });
+    (o.id >= 64 ? patterns : objects).push({ ...o, data: bkBase64(bytes) });
   }
-  const file = { format: "felucca-backup", version: 1, firmware, created: new Date().toISOString(), objects };
+  const file = { format: "felucca-backup", version: 1, firmware, created: new Date().toISOString(), objects, ...(pats ? { patterns } : {}) };
   readBackup(file); return file;
 }
 export async function restoreBackup(request, file, onProgress = () => {}) {
   const archive = readBackup(file); // Validate every byte before the first destructive request.
-  const total = archive.objects.reduce((n, o) => n + o.size, 0); let done = 0;
+  const all = [...(archive.patterns || []), ...archive.objects];
+  const total = all.reduce((n, o) => n + o.size, 0); let done = 0;
   const ask = async (r, o = {}) => request(r, { timeout: 4000, retries: 0, ...o });
   const put = async (args) => { const a = await ask([BACKUP_CMD.PUT, args]); bkCheck(a[2]); return a; };
   // Restore live music last. Other objects commit individually; a disconnect can leave a partial restore.
-  for (const o of [...archive.objects.slice(2), archive.objects[1], archive.objects[0]]) {
-    if (o.id >= 32) {
+  for (const o of [...(archive.patterns || []), ...archive.objects.slice(2), archive.objects[1], archive.objects[0]]) {
+    if (o.id >= 32 && o.id < 64) {
       const slot = o.id - 32;
       const check = (a) => { if (a[0] !== slot) throw new Error("Unexpected sample reply"); bkCheck(a.at(-1)); };
       if (!o.size) check(await ask([14, [slot]]));
@@ -131,7 +164,8 @@ export async function restoreBackup(request, file, onProgress = () => {}) {
         done += 512; onProgress(done, total);
       }
     } else {
-      if (o.id === 9) {                    // firmware before 1.0.3 does not take id 9 (rc 1 at begin, nothing written): skip it
+      if (o.id === 9 || o.id >= 64) {      // firmware before 1.0.3 does not take id 9, nor one without patterns 64.. (rc 1 at
+                                           // begin, nothing written): skip it
         const a = await ask([BACKUP_CMD.PUT, [0, o.id, ...bkU32(o.size), ...bkU32(o.crc)]]);
         if (a[2] === 1) { done += o.size; onProgress(done, total); continue; }
         bkCheck(a[2]);

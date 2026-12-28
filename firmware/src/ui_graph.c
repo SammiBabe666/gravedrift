@@ -1082,6 +1082,66 @@ static void graph_title(void)
     cv_text_in(0, y, 240, f, ti, T_THEME, T_SURF);
 }
 
+/* HOME > ORACLE (oracle.c): the card at the left (its back, a moth, while none is drawn or one is coming; it turns over in
+ * a third of a second), its name, what it says and its four sounds at the right */
+#define OC_W 62
+#define OC_H 108
+#define OC_X 12
+#define OC_Y 7
+static void oracle_frame(int32_t w, uint16_t c)       /* the card, w wide, about its middle */
+{
+    int32_t x = OC_X + (OC_W - w) / 2;
+    cv_rect(x, OC_Y, w, OC_H, T_BG);
+    cv_frame(x, OC_Y, w, OC_H, c);
+    if (w > 24)
+        cv_frame(x + 3, OC_Y + 3, w - 6, OC_H - 6, T_EDGE);
+}
+static void graph_oracle(void)
+{
+    static const char *const NUM[ORA_N] = {"0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII",
+                                           "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"};
+    const ora_read_t *r = &ora.r[ora.at];
+    const ora_card_t *c = &ORA[r->card];
+    uint32_t t = ora.turn ? (uint8_t)(ui.frame - ora.t0) / 4u : 9u, i, j;
+    if (!ora.n || ora.wait || t < 2u) {               /* the back */
+        oracle_frame(ora.wait || t > 2u ? OC_W : t ? 14 : 40, T_THEME);
+        if (ora.wait || t > 2u)
+            cv_alpha_hc(OC_X + (OC_W - (int32_t)ORA_ART_W) / 2, OC_Y + (OC_H - (int32_t)ORA_ART_H) / 2, ORA_ART_W, ORA_ART_H,
+                        GB_ART + ORA_ART[ORA_N], GB_HC, ramp(T_THEME, T_BG));
+        if (ora.wait || !ora.n) {
+            cv_text_on(88, 26, &AF_M, "THE ORACLE", T_THEME, T_SURF);
+            cv_text_on(88, 52, &AF_S, ora.wait ? "THE CARD TURNS" : "PRESS ANY KEY", T_TEXT, T_SURF);
+            if (!ora.wait)
+                cv_text_on(88, 70, &AF_S, "TO DRAW A CARD", T_TEXT, T_SURF);
+        }
+        return;
+    }
+    if (t < 4u) {
+        oracle_frame(t == 2u ? 14 : 40, T_ACCENT);
+        return;
+    }
+    oracle_frame(OC_W, T_ACCENT);
+    cv_alpha_hc(OC_X + (OC_W - (int32_t)ORA_ART_W) / 2, OC_Y + 9, ORA_ART_W, ORA_ART_H, GB_ART + ORA_ART[r->card], GB_HC,
+                ramp(T_TEXT, T_BG));
+    GFX_HOOK_ALIGN(OC_X, 0, OC_X + OC_W, 0, AL_H, "card numeral centred");
+    cv_text_in(OC_X, OC_Y + 79, OC_W, &AF_S, NUM[r->card], T_ACCENT, T_BG);
+    if (r->rev)                                       /* reversed: the card's inside, upside down */
+        for (i = 0; i < (OC_H - 8u) * (OC_W - 8u) / 2u; i++) {
+            uint32_t x = i % (OC_W - 8u), y = i / (OC_W - 8u);
+            uint16_t *a = cv_px + (OC_Y + 4u + y) * cv_w + OC_X + 4u + x, v = *a,
+                     *b = cv_px + (OC_Y + OC_H - 5u - y) * cv_w + OC_X + OC_W - 5u - x;
+            *a = *b;
+            *b = v;
+        }
+    cv_text_on(84, 7, &AF_M, c->name, T_THEME, T_SURF);
+    cv_text_on(84, 27, &AF_S, r->rev ? "REVERSED" : c->say, r->rev ? T_ACCENT : T_TEXT, T_SURF);
+    for (j = 0; j < NTRK; j++) {                      /* the card's sounds */
+        char n[3] = {(char)('1' + j), 0, 0};
+        int32_t y = 48 + 16 * (int32_t)j;
+        cv_text_on(84, y, &AF_S, n, T_DIM, T_SURF);
+        cv_text_on(98, y, &AF_S, ENGINES[c->snd[j][0]]->presets[c->snd[j][1]].name, T_MID, T_SURF);
+    }
+}
 static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
@@ -1099,6 +1159,8 @@ static uint32_t graph_signature(void)
          ui.ppick * 1299709u;
     if (pg->graph == GR_BANKS)
         return h ^ graph_banks_sig() * 16777619u;
+    if (pg->graph == GR_ORACLE)
+        return h ^ (ora.n + ora.at * 16u + ora.wait * 256u + (ora.turn ? 1u + (uint8_t)(ui.frame - ora.t0) / 4u : 0u) * 4096u) * 16777619u;
     if (pg->graph == GR_CHORD) {                     /* the last chord played */
         h = (h ^ (chord_last[song.sel].root + 131u * chord_last[song.sel].mask)) * 16777619u;
         for (i = 0; i < CHORD_MAX; i++)
@@ -1323,10 +1385,10 @@ static void graph_user(void)
     }
 }
 /* SAVE > PHRASES: the pattern list around the one picked ("03  MELODY", "U07  MY BASS") */
-/* GHOULBOX 2.4: HOME > SCENES, the five keys and their scenes; the one playing (or coming) lit */
+/* GHOULBOX 2.4: HOME > SCENES, the six keys and their scenes; the one playing (or coming) lit */
 static void graph_scenes(void)
 {
-    static const char *const KEY[GB_NSCENE] = {"F3", "G3", "A3", "B3", "C4"};
+    static const char *const KEY[GB_NSCENE] = {"F3", "G3", "A3", "B3", "C4", "D4"};
     uint32_t i, on = scene_req < GB_NSCENE ? scene_req : scene_cur;
     for (i = 0; i < GB_NSCENE; i++)
         list_row(LIST_Y((int32_t)i), i == on, KEY[i], T_MID, GB_SCENES[i].name, T_TEXT, 232);
@@ -2336,6 +2398,10 @@ static void draw_graph(void)
         case GR_SCENES:                                 /* GHOULBOX 2.4 (scenes.c) */
             cv_oy = 0;
             graph_scenes();
+            break;
+        case GR_ORACLE:                                 /* GRAVEDRIFT 3 (oracle.c) */
+            cv_oy = 0;
+            graph_oracle();
             break;
         case GR_BANKS:                                  /* PATTERN BANKS (bank_ui.c) */
             cv_oy = 0;

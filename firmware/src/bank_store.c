@@ -171,8 +171,13 @@ static void bank_boot(void)
             bk_last = (uint8_t)s;
         }
     }
+    if (bk_first) {                                   /* (the start-up piece is on the tracks: A01, if it is that) */
+        bank_forget();
+        bank_first();
+    }
 }
-static int bank_used(uint32_t id) { return id < PB_N && ((bk_has[id / 2u] >> (id & 1u)) & 1u); }
+static int bank_stored(uint32_t id) { return id < PB_N && ((bk_has[id / 2u] >> (id & 1u)) & 1u); }
+static int bank_used(uint32_t id) { return !id || bank_stored(id); }   /* (A01 with nothing saved: the start-up piece) */
 
 /* pattern id -> q (playing too: reads only); 0 ok, 1 empty, 2 damaged. Automation of another engine's own controls is
  * left out, as a song does (chain_prepare) */
@@ -181,6 +186,18 @@ static uint32_t bank_fetch(uint32_t id, chain_pattern_t *q)
     uint8_t eng[NTRK];
     uint32_t i, n = 0;
     st_hdr_t h;
+    if (!id && !bank_stored(0)) {                     /* GRAVEDRIFT 3: A01 as it comes (nola_seq.c) */
+        memset(q, 0, sizeof *q);
+        for (i = 0; i < NTRK; i++) {
+            nola_steps(q->step[i], i);
+            q->timing[i][0] = NOLA_LEN;
+            q->timing[i][1] = 2;                      /* 1/16 */
+            q->timing[i][2] = TP[P_SSWING].def;
+            q->timing[i][3] = TP[P_SGATE].def;
+            q->qnt[i] = TP[P_SQNT].def != 0;
+        }
+        return 0;
+    }
     if (!bank_used(id))
         return 1;
     if (!bk_head(bk_at[id / 2u] - 1u, &h) || st_read(bk_off(bk_at[id / 2u] - 1u) + ST_PAYLOAD_OFF, st_buf, ST_PAYLOAD_MAX) ||
@@ -196,33 +213,11 @@ static uint32_t bank_fetch(uint32_t id, chain_pattern_t *q)
     return 0;
 }
 
-/* q into pattern id (q 0: erase it); stopped only: an erase holds the audio ~40 ms. 0 ok, 1 no flash, 2 too full, 3 a
- * write failed (the pattern as it was) */
-static uint32_t bank_write(uint32_t id, const chain_pattern_t *q)
+/* st_buf (its halves that hold a pattern: has) as pair's new sector; 0 ok, 3 a write failed (the pair as it was) */
+static uint32_t bank_store_buf(uint32_t pair, uint32_t has)
 {
-    uint32_t pair = id / 2u, half = id & 1u, i, j, s, off, has;
-    uint8_t eng[NTRK];
+    uint32_t i, j, s = 0, off;
     st_hdr_t h, chk;
-    if (!flash_ok || id >= PB_N)
-        return 1;
-    has = bk_has[pair];
-    if (has & ~(1u << half)) {                        /* the neighbour goes along */
-        if (!bk_head(bk_at[pair] - 1u, &h) || st_read(bk_off(bk_at[pair] - 1u) + ST_PAYLOAD_OFF, st_buf, ST_PAYLOAD_MAX))
-            return 3;
-        if (st_crc32(st_buf, ST_PAYLOAD_MAX) != h.crc)
-            has = 0;                                  /* (damaged: nothing of it can be kept) */
-    }
-    if (!(has & ~(1u << half)))
-        memset(st_buf, 0xFF, ST_PAYLOAD_MAX);
-    memset(st_buf + half * BK_HALF, 0xFF, BK_HALF);
-    has &= ~(1u << half);
-    if (q) {
-        for (i = 0; i < NTRK; i++)
-            eng[i] = trk[i].eng_req;
-        if (!bk_pack(st_buf + half * BK_HALF, BK_HALF, q, eng))
-            return 2;
-        has |= 1u << half;
-    }
     for (i = 1; i <= BK_SECTORS; i++) {               /* the next sector no pair uses, after the last one written */
         s = (bk_last + i) % BK_SECTORS;
         for (j = 0; j < BK_PAIRS && bk_at[j] != s + 1u; j++)
@@ -253,8 +248,80 @@ static uint32_t bank_write(uint32_t id, const chain_pattern_t *q)
     bk_has[pair] = (uint8_t)has;
     return 0;
 }
+
+/* q into pattern id (q 0: erase it); stopped only: an erase holds the audio ~40 ms. 0 ok, 1 no flash, 2 too full, 3 a
+ * write failed (the pattern as it was) */
+static uint32_t bank_write(uint32_t id, const chain_pattern_t *q)
+{
+    uint32_t pair = id / 2u, half = id & 1u, i, has;
+    uint8_t eng[NTRK];
+    st_hdr_t h;
+    if (!flash_ok || id >= PB_N)
+        return 1;
+    has = bk_has[pair];
+    if (has & ~(1u << half)) {                        /* the neighbour goes along */
+        if (!bk_head(bk_at[pair] - 1u, &h) || st_read(bk_off(bk_at[pair] - 1u) + ST_PAYLOAD_OFF, st_buf, ST_PAYLOAD_MAX))
+            return 3;
+        if (st_crc32(st_buf, ST_PAYLOAD_MAX) != h.crc)
+            has = 0;                                  /* (damaged: nothing of it can be kept) */
+    }
+    if (!(has & ~(1u << half)))
+        memset(st_buf, 0xFF, ST_PAYLOAD_MAX);
+    memset(st_buf + half * BK_HALF, 0xFF, BK_HALF);
+    has &= ~(1u << half);
+    if (q) {
+        for (i = 0; i < NTRK; i++)
+            eng[i] = trk[i].eng_req;
+        if (!bk_pack(st_buf + half * BK_HALF, BK_HALF, q, eng))
+            return 2;
+        has |= 1u << half;
+    }
+    return bank_store_buf(pair, has);
+}
+
+/* the editor's backup (editor_backup.c): pair p's sector as it is into st_buf -> ST_PAYLOAD_MAX, 0 = empty or damaged */
+static uint32_t bank_pair_read(uint32_t p)
+{
+    st_hdr_t h;
+    if (p >= BK_PAIRS || !bk_has[p] || !bk_head(bk_at[p] - 1u, &h) ||
+        st_read(bk_off(bk_at[p] - 1u) + ST_PAYLOAD_OFF, st_buf, ST_PAYLOAD_MAX) || st_crc32(st_buf, ST_PAYLOAD_MAX) != h.crc)
+        return 0;
+    return ST_PAYLOAD_MAX;
+}
+/* .. and back (b 0: the pair becomes empty). Stopped only. Every pattern in b must be one (bk_unpack, into the song's
+ * scratch); the same bytes already there: nothing is written. 0 ok, 2 not patterns, else a write failed. What plays is no
+ * pattern's then (its steps stay) */
+static uint32_t bank_pair_write(uint32_t p, const uint8_t *b)
+{
+    uint8_t eng[NTRK];
+    uint32_t i, has = 0;
+    if (p >= BK_PAIRS)
+        return 2;
+    bank_forget();                                     /* (chain.source[0] is free: nothing waits) */
+    for (i = 0; b && i < 2u; i++) {
+        const uint8_t *h = b + i * BK_HALF;
+        if (h[0] == 0xFFu && h[1] == 0xFFu)
+            continue;                                  /* (an empty half) */
+        if (!bk_unpack(&chain.source[0], eng, h))
+            return 2;
+        for (uint32_t t = 0; t < NTRK; t++)
+            if (eng[t] >= NENGINES)
+                return 2;
+        has |= 1u << i;
+    }
+    if (has == bk_has[p] && (!has || (bank_pair_read(p) && !memcmp(st_buf, b, ST_PAYLOAD_MAX))))
+        return 0;
+    if (!flash_ok)
+        return 1;
+    if (has)
+        memcpy(st_buf, b, ST_PAYLOAD_MAX);
+    else
+        memset(st_buf, 0xFF, ST_PAYLOAD_MAX);
+    return bank_store_buf(p, has);
+}
 #else
 static void bank_boot(void) {}
+static int bank_stored(uint32_t id) { (void)id; return 0; }
 static int bank_used(uint32_t id) { (void)id; return 0; }
 static uint32_t bank_fetch(uint32_t id, chain_pattern_t *q) { (void)id; (void)q; return 1; }
 static uint32_t bank_write(uint32_t id, const chain_pattern_t *q) { (void)id; (void)q; return 1; }

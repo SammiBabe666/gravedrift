@@ -135,7 +135,7 @@ static const struct { uint8_t e; const char *name; } GB_HIDDEN[] = {
     {0, "SAW LEAD"}, {0, "SQR BASS"}, {0, "ACID"}, {0, "SINE KEY"}, {0, "RAVE"}, {0, "PLUCK"}, {0, "BRASS"},
     {2, "BRASS"}, {2, "ORGAN"}, {2, "RESO"}, {2, "BELL"}, {2, "WIRE"},
     {3, "PULSE LD"}, {3, "WAVE BASS"}, {3, "ARP 8BIT"}, {3, "WAVE LEAD"}, {3, "STEP LEAD"},
-    {4, "PIANO"}, {4, "FLUTE"}, {4, "SAX"},
+    {4, "PIANO"}, {4, "FLUTE"},
     {5, "VOX LEAD"}, {5, "WOW BASS"}, {5, "WHISPER"},
     {6, "FAT BASS"}, {6, "ARP LEAD"}, {6, "SYNC LEAD"}, {6, "RING BELL"},
     {7, "JAZZ PERC"}, {7, "GOSPEL"}, {7, "ROCK DRIVE"},
@@ -235,11 +235,13 @@ static const uint8_t TRK_DEF[NPART][3] = {{0, 4, 0}, {ENGI_FM6, 4, 0}, {3, 0, 0}
                                                                        * FM6 PAD (was DIGITAL PAD), LOFI PULSE LD, DRUM KIT */
 /* GHOULBOX: what felucca_init plays instead (TRK_DEF stays Felucca's: an old project's missing parts are those), in D
  * minor, 1/8 steps, HALL (ui.c gb_scene_load). 1.3: MENU > SYSTEM > SCENE picks one (ui_scene; append-only: a saved
- * value keeps its scene, an unknown one plays DUNGEON). The patterns are the dungeon nine (PATTERNS[n - 1]) */
-#define GB_NSCENE 5u
+ * value keeps its scene, an unknown one plays the first). The patterns are the dungeon nine (PATTERNS[n - 1]) */
+#define GB_NSCENE 6u
+#define GB_MIRROR 255u   /* a part's pattern: its track of nola_seq.c */
 static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_SCENES[GB_NSCENE] = {
-    {"DUNGEON", 72, 40, {{ENGI_GURDY, 0, 15}, {0, 12, 14}, {5, 4, 16}, {ENGI_GURDY, 1, 17}}},   /* HURDY GURDY BALLAD,
-                                    * CRYPT PAD DIRGE, MONKS CHANT, DRONE WHEEL PEDAL: the scene up to 1.2 */
+    {"DRIFT", 85, 45, {{ENGI_SAMPLE, 10, GB_MIRROR}, {0, 15, GB_MIRROR}, {0, 16, GB_MIRROR}, {ENGI_DRUM, 1, GB_MIRROR}}},   /* GRAVEDRIFT
+                                    * 3, the default (0, where DUNGEON was: it is the last now): MUSIC BOX, DIRGE BASS, STATIC
+                                    * VEIL, CRYPT KIT; a sequence after "A Mirror Without a Face" (nola_seq.c) */
     {"CRYPT", 60, 55, {{5, 7, 17}, {5, 5, 14}, {11, 4, 17}, {ENGI_DRUM, 2, 22}}},              /* LOW DRONE PEDAL,
                                     * CRYPT CHOIR DIRGE, CAVE WIND PEDAL, TOMB DRUMS TOMBBEAT */
     {"TAVERN", 96, 30, {{ENGI_GURDY, 2, 15}, {ENGI_PHYS, 11, 20}, {ENGI_PHYS, 9, 18}, {ENGI_DRUM, 1, 22}}},   /* DANCE
@@ -248,6 +250,8 @@ static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_
                                     * MONKS CHANT, TENOR RECORD LAMENT, VIELLE ANTIPHON */
     {"BLANK", 72, 40, {{ENGI_GURDY, 0, 0}, {0, 12, 0}, {5, 4, 0}, {ENGI_GURDY, 1, 0}}},         /* DUNGEON's sounds, no
                                     * notes: a clean start */
+    {"DUNGEON", 72, 40, {{ENGI_GURDY, 0, 15}, {0, 12, 14}, {5, 4, 16}, {ENGI_GURDY, 1, 17}}},   /* HURDY GURDY BALLAD,
+                                    * CRYPT PAD DIRGE, MONKS CHANT, DRONE WHEEL PEDAL: the scene up to 1.2 */
 };
-#define GB_SCENE (GB_SCENES[0].part)   /* (the scene up to 1.2: tests/descdump.c, tests/ghoulbox_shots.c) */
+#define GB_SCENE (GB_SCENES[5].part)   /* (the scene up to 1.2: tests/descdump.c, tests/ghoulbox_shots.c) */
 static uint32_t trk_def_engine(uint32_t i) { return TRK_DEF[i % NPART][0]; }

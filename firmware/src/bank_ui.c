@@ -17,6 +17,7 @@ static uint32_t bank_write(uint32_t id, const chain_pattern_t *q);
 
 static uint8_t bk_sel;                        /* the pattern picked, 0..63 */
 static uint32_t bk_sig;                       /* the live sequences as they were loaded or saved (bank_sig), 0 never */
+static uint8_t bk_first;                      /* (bank_first, below) */
 static uint8_t bk_edited;                     /* the live steps differ from their pattern (looked at twice a second) */
 static uint8_t bk_swaps, bk_from_keep;        /* pb.swaps last seen; what waits is the unsaved work coming back */
 
@@ -40,6 +41,19 @@ static void bank_forget(void)
     pb.armed = PB_IDLE;
     pb.cur = pb.next = PB_NONE;
     bk_sig = 0;
+    bk_first = 0;
+}
+/* the start-up piece plays: that is pattern A01, while nothing is saved there (bank_store.c gives it: bank_stored) */
+static int bank_stored(uint32_t id);
+static uint8_t bk_first;                      /* .. since power-on (the flash is read after the scene: bank_boot asks again) */
+static void bank_first(void)
+{
+    bk_first = 1;
+    if (!GB_BANKS || bank_stored(0))
+        return;
+    pb.cur = 0;
+    bk_sig = bank_sig();
+    bk_edited = 0;
 }
 static void bank_name(char *b, uint32_t id)            /* "A01" */
 {
@@ -188,7 +202,7 @@ static void bank_put(uint32_t id, int erase)
     }
     if (!erase)
         pb_capture(&chain.source[0]);
-    rc = bank_write(id, erase ? 0 : &chain.source[0]);
+    rc = erase && !bank_stored(id) ? 0u : bank_write(id, erase ? 0 : &chain.source[0]);   /* (A01 as it came: nothing there) */
     if (rc) {
         ui_message(rc == 2u ? "PATTERN TOO FULL" : "SAVE ERROR");
         return;
@@ -203,7 +217,7 @@ static void bank_put(uint32_t id, int erase)
         bk_sig = bank_sig();
         bk_edited = 0;
     }
-    bank_say(id, erase ? " ERASED" : " SAVED");
+    bank_say(id, erase ? id ? " ERASED" : " AS IT CAME" : " SAVED");
     ui.force = 1;
 }
 static void bank_act(uint32_t c)                      /* OCT+: column 2 ERASE, 3 SAVE */

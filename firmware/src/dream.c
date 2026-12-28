@@ -31,7 +31,17 @@ static struct {
 static void bank_forget(void);
 static void dream_forget(void) { dream.valid = 0; seq_heard_forget(); }   /* (2.4: FREEZE too: new steps) */
 
-static uint32_t dr_rnd(uint32_t n) { return n ? rng() % n : 0u; }
+static uint32_t dr_seed;                                    /* not 0: the ORACLE's reading, the same from the same seed */
+static uint32_t dr_rnd(uint32_t n)
+{
+    if (dr_seed) {
+        dr_seed ^= dr_seed << 13;
+        dr_seed ^= dr_seed >> 17;
+        dr_seed ^= dr_seed << 5;
+        return n ? dr_seed % n : 0u;
+    }
+    return n ? rng() % n : 0u;
+}
 
 static int dr_has(const char *s, const char *w)            /* the word w (up to a space) in s */
 {
@@ -50,7 +60,7 @@ static int dr_has(const char *s, const char *w)            /* the word w (up to 
 static uint32_t dr_role(const track_t *t)
 {
     static const char KW[] = "0DRONE 1BASS 1TUBA 6TOMS 6DRUM 4LEAD 4FLUTE 2PAD 2STR 2CHOIR 2ORGAN 2BOWED "
-                             "3ARP 3LUTE 3VIRGINAL 3BELL 3PLUCK 3MARIMBA 3PIANO 3KEY 3EP";
+                             "3ARP 3LUTE 3VIRGINAL 3BELL 3PLUCK 3MARIMBA 3PIANO 3KEY 3EP 2VEIL 2LOW";
     const engine_t *e = ENGINES[t->eng_req % NENGINES];
     uint32_t ei = t->eng_req % NENGINES;
     const char *w;
@@ -411,6 +421,7 @@ static void dream_keys(uint32_t notes)
 }
 
 /* every pass of the UI: EVOL's clock (track 1 back at its first step: a pass), the restart a dream asked for */
+static int ora_same(int set);                              /* (oracle.c) */
 static void dream_tick(void)
 {
     uint32_t idx = trk[0].seq_idx, every = 9u - (uint32_t)clamp(song.g[G_DDRFT], 1, 8);
@@ -420,8 +431,10 @@ static void dream_tick(void)
         return;
     }
     if (idx < dream.last && ++dream.passes >= every) {
+        int same = ora_same(0);
         dream.passes = 0;
         dream_evolve();
+        ora_same(same);                                    /* (an ORACLE's reading that changes by itself is still one) */
     }
     dream.last = (uint8_t)idx;
 }

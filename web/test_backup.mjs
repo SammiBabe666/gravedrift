@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
 // fm1backup.js against a simulated device: 7-bit packing, CRC, manifest checks, a full capture,
 // validation before the first write, restore order (live music last) and abort on a failed chunk.
-import { BACKUP_IDS, BACKUP_CMD, bkU32, bkR32, bkPack, bkUnpack, bkCrc, bkManifest, readBackup, captureBackup, restoreBackup } from "./fm1backup.js";
+import { PATTERN_IDS, patternCount, BACKUP_IDS, BACKUP_CMD, bkU32, bkR32, bkPack, bkUnpack, bkCrc, bkManifest, readBackup, captureBackup, restoreBackup } from "./fm1backup.js";
 
 let fails = 0;
 const ok = (c, what) => { console.log(`${what.padEnd(72)} ${c ? "ok" : "FAIL"}`); if (!c) fails++; };
@@ -19,6 +19,10 @@ ok(throws(() => bkUnpack([...bkPack(b.subarray(0, 14)), 0], 14)), "backup: trail
 function device(objs, opt = {}) {
   const d = { objs: new Map(objs), log: [], staged: null };
   d.request = async ([cmd, a]) => {
+    if (cmd === BACKUP_CMD.LIST && a.length) {                  // GRAVEDRIFT 3: the patterns' list
+      if (!opt.patterns) return [1, 1, 0];
+      return [1, 0, 32, ...PATTERN_IDS.flatMap((id) => { const v = d.objs.get(id) || new Uint8Array(0); return [id, ...bkU32(v.length), ...bkU32(v.length ? bkCrc(v) : 0)]; })];
+    }
     if (cmd === BACKUP_CMD.LIST) {
       const out = [1, 0, BACKUP_IDS.length];
       for (const id of BACKUP_IDS) { const v = d.objs.get(id) || new Uint8Array(0); out.push(id, ...bkU32(v.length), ...bkU32(v.length ? bkCrc(v) : 0)); }
@@ -31,7 +35,7 @@ function device(objs, opt = {}) {
     }
     if (cmd === BACKUP_CMD.PUT) {
       const [op, id] = a;
-      if (op === 0 && id > (opt.maxId ?? 9)) { d.log.push(`refused ${id}`); return [op, id, 1]; }   // (an older firmware)
+      if (op === 0 && id > (opt.maxId ?? 9) && !(opt.patterns && id >= 64 && id < 96)) { d.log.push(`refused ${id}`); return [op, id, 1]; }   // (an older firmware)
       if (op === 0) { d.staged = { id, size: bkR32(a, 2), crc: bkR32(a, 7), bytes: [] }; return [op, id, 0]; }
       if (op === 1) {
         if (opt.failChunk === id) return [op, id, 2];
@@ -81,7 +85,7 @@ ok([0, 1, 2, 6].every((id) => target.objs.get(id).every((v, i) => v === objs.fin
   const v2dev = device([...objs, [8, bankBytes]]);
   const v2file = await captureBackup(async ([cmd, a]) => {   // (a 1.0.2 device: 12 objects)
     const r = await v2dev.request([cmd, a]);
-    if (cmd !== BACKUP_CMD.LIST) return r;
+    if (cmd !== BACKUP_CMD.LIST || r[1]) return r;
     const n = r[2], keep = [];
     for (let i = 0; i < n; i++) if (r[3 + i * 11] !== 9) keep.push(...r.slice(3 + i * 11, 14 + i * 11));
     return [1, 0, keep.length / 11, ...keep];
@@ -99,6 +103,22 @@ ok([0, 1, 2, 6].every((id) => target.objs.get(id).every((v, i) => v === objs.fin
   const to103b = device([]);
   await restoreBackup(to103b.request, newFile);
   ok(to103b.objs.get(9).every((v, i) => v === patches[i]), "backup: a 1.0.3 archive restores id 9");
+}
+{   /* GRAVEDRIFT 3: the 64 patterns beside the objects */
+  const pair = (seed, both = true) => { const b = new Uint8Array(3840).fill(255); for (const k of both ? [0, 1920] : [1920]) { b.set(rnd(200, seed + k), k); b[k] = 200; b[k + 1] = 0; b[k + 2] = 1; } return b; };
+  const p0 = pair(3), p9 = pair(4, false), src = device([...objs, [64, p0], [73, p9]], { patterns: true });
+  const f = JSON.parse(JSON.stringify(await captureBackup(src.request, "3")));
+  ok(f.objects.length === 13 && f.patterns.length === 32 && patternCount(readBackup(f)) === 3 && patternCount(readBackup(file)) === null, "backup: the patterns in the file, beside the 13 objects; 3 counted; a file without them: null");
+  const to = device([[65, pair(9)]], { patterns: true }); await restoreBackup(to.request, f);
+  ok(to.objs.get(64).every((v, i) => v === p0[i]) && to.objs.get(73).every((v, i) => v === p9[i]) && to.objs.get(65).length === 0 && to.log.at(-1) === 0, "backup: the patterns restored first, the empty ones emptied, the live music last");
+  const old = device([]); await restoreBackup(old.request, f);
+  ok(old.log.includes("refused 64") && old.log.at(-1) === 0, "backup: onto firmware without them: skipped, the rest restored");
+  const keep = device([[64, p0]], { patterns: true }); await restoreBackup(keep.request, file);
+  ok(keep.objs.get(64) === p0, "backup: a file without patterns leaves the FM-1's alone");
+  const hurt = JSON.parse(JSON.stringify(f)); hurt.patterns[0].crc ^= 1; const none = device([], { patterns: true });
+  ok(await athrows(() => restoreBackup(none.request, hurt)) && !none.log.length, "backup: a damaged pattern refuses the file before the first write");
+  const short = JSON.parse(JSON.stringify(f)); short.patterns.pop();
+  ok(throws(() => readBackup(short)), "backup: a file missing a pair is refused");
 }
 const failing = device([], { failChunk: 2 });
 ok(await athrows(() => restoreBackup(failing.request, file)) && failing.log.includes("abort 2") && !failing.log.includes(0), "backup: a refused chunk aborts that object and stops before the live music");
