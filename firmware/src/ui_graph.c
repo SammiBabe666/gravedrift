@@ -327,7 +327,7 @@ static void graph_chord(const track_t *t, uint16_t c)
     uint16_t mask;
     char b[12];
     const char *cap = "LAST";
-    if (!t->p[P_CHRD]) {
+    if (!t->p[P_CHRD] && t->p[P_QUANT] != QN_INKEY) {
         panel_note("CHORD KEYS OFF", "[K1] DIA3: IN-KEY CHORDS", 0);   /* (the title says what they are) */
         return;
     }
@@ -342,7 +342,7 @@ static void graph_chord(const track_t *t, uint16_t c)
         for (i = 0; i < n; i++)
             nn[i] = chord_last[k].note[i];
     } else {
-        n = chord_make(t, (uint32_t)(60 + t->p[P_ROOT]), nn, &r, &mask);
+        n = chord_make_as(t, (uint32_t)(60 + t->p[P_ROOT]), t->p[P_CHRD] ? (uint32_t)t->p[P_CHRD] : (uint32_t)CH_DIA3, nn, &r, &mask);
         cap = "ON ROOT";
     }
     if (trk_vmode(t) != V_POLY)

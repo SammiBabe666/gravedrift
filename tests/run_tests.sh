@@ -148,7 +148,9 @@ CC="${CC:-cc} -O1 -Wall -Wno-unused-function"
 # them: nothing else may have changed); the pattern banks have tests/banks_test.c, and the screens are drawn with them
 CC="$CC -DGB_BANKS=0"
 fail=0
-run() { echo "== $1"; shift; "$@" || fail=1; }
+failed=""
+run() { name="$1"; echo "== $1"; shift; "$@" || { fail=1; failed="$failed
+  $name"; echo "!! FAILED: $name"; }; }
 
 $CC -o "$OUT/storage_test" tests/storage_test.c
 run "flash storage (A/B, torn writes)" "$OUT/storage_test"
@@ -447,4 +449,4 @@ else
         node web/emu/emu_test.mjs build/emu/felucca.wasm "$OUT/emu_native.f32"
 fi
 
-[ $fail -eq 0 ] && echo "ALL HOST TESTS PASSED" || { echo "HOST TESTS FAILED"; exit 1; }
+[ $fail -eq 0 ] && echo "ALL HOST TESTS PASSED" || { printf "HOST TESTS FAILED:%b\n" "$failed"; exit 1; }

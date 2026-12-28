@@ -68,13 +68,21 @@ static uint32_t chord_tones(const track_t *t, uint32_t mode, int32_t *root, int3
     }
 }
 
-/* the chord on note `root` as track t plays it now -> out (ascending), the number of notes (1..CHORD_MAX);
+/* the chord a key of track t asks for: CHRD, but with QNT INKEY (seq.c kb_map) the white keys play one note and the
+ * black ones the scale's chord (CHRD OFF: DIA3) */
+static uint32_t key_chrd(const track_t *t, uint32_t k)
+{
+    uint32_t c = (uint32_t)t->p[P_CHRD];
+    return t->p[P_QUANT] != QN_INKEY ? c : !key_black(k) ? (uint32_t)CH_OFF : c ? c : (uint32_t)CH_DIA3;
+}
+
+/* the chord (mode: CH_*) on note `root` as track t plays it now -> out (ascending), the number of notes (1..CHORD_MAX);
  * *rp its root, *maskp its tones above the root (bit i: i semitones; 0 = no chord). The root alone when CHRD
  * is OFF, on a kit, or for MONO / LEGATO / UNISON (their chord's root) */
-static uint32_t chord_make(const track_t *t, uint32_t root, uint8_t *out, int32_t *rp, uint16_t *maskp)
+static uint32_t chord_make_as(const track_t *t, uint32_t root, uint32_t mode, uint8_t *out, int32_t *rp, uint16_t *maskp)
 {
     int32_t iv[CHORD_MAX + 1u], r = (int32_t)root, x;
-    uint32_t mode = (uint32_t)t->p[P_CHRD], n, i, j, m = 0;
+    uint32_t n, i, j, m = 0;
     uint16_t mask = 0;
     *rp = r;
     *maskp = 0;
@@ -137,12 +145,17 @@ static uint32_t chord_make(const track_t *t, uint32_t root, uint8_t *out, int32_
     return m;
 }
 
+static uint32_t chord_make(const track_t *t, uint32_t root, uint8_t *out, int32_t *rp, uint16_t *maskp)
+{
+    return chord_make_as(t, root, (uint32_t)t->p[P_CHRD], out, rp, maskp);
+}
+
 /* chord_make for a note played now: a chord is kept in chord_last (the CHORD page shows it) */
-static uint32_t chord_build(track_t *t, uint32_t root, uint8_t *out)
+static uint32_t chord_build_as(track_t *t, uint32_t root, uint32_t mode, uint8_t *out)
 {
     int32_t r;
     uint16_t mask;
-    uint32_t m = chord_make(t, root, out, &r, &mask), i, k = trk_index(t);
+    uint32_t m = chord_make_as(t, root, mode, out, &r, &mask), i, k = trk_index(t);
     if (m > 1u) {
         chord_last[k].root = (uint8_t)clamp(r, 0, 127);
         chord_last[k].mask = mask;
@@ -153,6 +166,8 @@ static uint32_t chord_build(track_t *t, uint32_t root, uint8_t *out)
     }
     return m;
 }
+
+static uint32_t chord_build(track_t *t, uint32_t root, uint8_t *out) { return chord_build_as(t, root, (uint32_t)t->p[P_CHRD], out); }
 
 /* a chord's name from its root and tones (bit i: i semitones above the root): "C", "Cm7", "F#m7b5", "Gsus4",
  * "A5" -> b (12 bytes) */

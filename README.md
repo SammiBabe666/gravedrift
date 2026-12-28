@@ -5,11 +5,12 @@ recorded psaltery and harp, an old-RPG screen with wall torches. With Roland P-6
 banks of 16, switched while the music plays, from the keys or over MIDI.
 
 **[GHOULBOX](https://github.com/jasonpersinger/ghoulbox-fm1-dungeon-synth) is made by Jason Persinger**, and that
-description of its sounds is his. This is an unofficial edition by Nola Drift that adds the pattern banks. Not
+description of its sounds is his. This is an unofficial edition by Nola Drift that adds the pattern banks, two sounds
+of her own and in-scale keys. Not
 affiliated with or endorsed by him, Roland or M-VAVE.
 
-> **Tested on a real FM-1.** Installed and working on Nola Drift's own FM-1 (one unit, December 2026), and it passes its
-> tests on a computer. Yours may differ, and it is still unofficial custom firmware.
+> **Edition 1 is tested on a real FM-1**: installed and working on Nola Drift's own (one unit, December 2026). Edition 2,
+> with the new sounds and keys, passes its tests on a computer and has not been confirmed on a real FM-1 yet. Yours may differ, and it is still unofficial custom firmware.
 > Save a backup first, and install it at your own risk.
 
 - **[Install it](https://sammibabe666.github.io/Ghoulbox-Nola-Drift-edition-expanded-pattens-/webapp/installer/)** (Chrome or Edge on a computer, with a USB data cable)
@@ -25,6 +26,10 @@ affiliated with or endorsed by him, Roland or M-VAVE.
   channel is MENU › MIDI › PATTERN CH: 9 to begin with, 1 to 16, or OFF.
 - **Sounds carry on.** A long note in a playing sequence keeps sounding when you change the track's sound. Before, it
   went silent until the loop came round.
+
+- **Two sounds recorded by Nola Drift** (edition 2), under SAMPLE: **SCALE PIANO** and **MUSIC BOX**.
+- **In-scale keys** (edition 2). On the SCL page set QNT to INKEY and pick a scale: the white keys climb the scale from
+  the far-left one, the black keys play its chords. Any sound, and in step entry too.
 
 A pattern holds all four tracks' steps, lengths, timing and automation. It does not hold the sounds: save a project
 for those.
@@ -43,7 +48,8 @@ patterns do not work there.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware and the site on every push to `main`
 ([build.yml](.github/workflows/build.yml)). The code of the banks: `firmware/src/banks.c`, `bank_store.c`,
-`bank_ui.c`; its test: `tests/banks_test.c`.
+`bank_ui.c`; its test: `tests/banks_test.c`. INKEY: `kb_map` in `seq.c`, `key_chrd` in `chord.c`. The recordings:
+`assets/nola-drift/samples/`.
 
 ## Credits and licence
 
@@ -52,6 +58,6 @@ the originals: [GHOULBOX on Ko-fi](https://ko-fi.com/ghoulbox), [Felucca](https:
 GHOULBOX 2.4.1 (commit 3b61f24); changed by Nola Drift, December 2026. Report problems with this edition here, not to
 them. The original readme is in [docs/GHOULBOX-README.md](docs/GHOULBOX-README.md).
 
-GPL-3.0-only, see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). The Nola Drift logo is not covered by that
+GPL-3.0-only, see [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md). The two recordings are by Nola Drift, GPL-3.0-only with the rest. The Nola Drift logo is not covered by that
 licence: please don't use it for your own version. M-VAVE and FM-1 are trademarks of their owners; this project is
 not affiliated with or endorsed by them.

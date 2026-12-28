@@ -103,7 +103,7 @@ static int32_t scale_snap(const track_t *t, int32_t n)
     return n;
 }
 
-enum { QN_OFF, QN_SNAP, QN_WHITE, QN_SEQ };      /* P_QUANT */
+enum { QN_OFF, QN_SNAP, QN_WHITE, QN_SEQ, QN_INKEY };      /* P_QUANT */
 
 static uint32_t kb_map(const track_t *t, uint32_t k)
 {
@@ -138,6 +138,18 @@ static uint32_t kb_map(const track_t *t, uint32_t k)
                 degree--;
             }
         n = 60 + t->p[P_ROOT] + 12 * oct + (int32_t)i;
+    }
+    if (t->p[P_QUANT] == QN_INKEY) {
+        /* INKEY (Nola Drift edition, after her In Scale Piano): the white keys climb the scale from the leftmost one,
+         * the root; the black keys play the scale's chords in order (key_chrd), an octave lower. CHR: the major scale */
+        uint32_t mask = scale_mask(t) == 0xFFFu ? SCALE_MASK[1] : scale_mask(t), i, d = key_place(k), c = 0;
+        for (i = 0; i < 12u; i++)
+            c += (mask >> i) & 1u;
+        n = (key_black(k) ? 60 : 72) + t->p[P_ROOT] + 12 * (int32_t)(d / c);
+        for (i = 0, d %= c; i < 12u; i++)
+            if (((mask >> i) & 1u) && !d--)
+                break;
+        n += (int32_t)i;
     }
     return (uint32_t)clamp(n + 12 * song.octave + t->p[P_TRANS], 0, 127);
 }
@@ -672,9 +684,9 @@ static __attribute__((noinline)) void perf_key_remap(void)
  * holds already sounds: it is not started again (nor sent to MIDI OUT); the key keeps its notes */
 /* a key's note (and its chord) on track t: the notes into chord[], their count into *chn (GHOULBOX 2.1: the key's
  * own, or KEYS LAYER's second sound) */
-static void key_on_to(track_t *t, uint32_t note, uint8_t *chord, uint8_t *chn)
+static void key_on_to(track_t *t, uint32_t k, uint32_t note, uint8_t *chord, uint8_t *chn)
 {
-    uint32_t n = chord_build(t, note, chord), i, mc = trk_midi_ch(trk_index(t));
+    uint32_t n = chord_build_as(t, note, key_chrd(t, k), chord), i, mc = trk_midi_ch(trk_index(t));
     *chn = 0;
     for (i = 0; i < n; i++) {
         uint32_t x = chord[i];
@@ -688,7 +700,7 @@ static void key_on_to(track_t *t, uint32_t note, uint8_t *chord, uint8_t *chn)
 }
 static void key_on(uint32_t k, track_t *t)
 {
-    key_on_to(t, kb_note[k], kb_chord[k], &kb_chn[k]);
+    key_on_to(t, k, kb_note[k], kb_chord[k], &kb_chn[k]);
     last_note = kb_note[k];                         /* (step entry, the SAMPLE zone: the key's note) */
 }
 
@@ -795,7 +807,7 @@ static void keyboard_block(void)
                 uint32_t n2 = keys_note(keys_trk(), k);   /* GHOULBOX 2.1: KEYS LAYER: KTRK too */
                 if (n2 != KB_SILENT) {
                     kb_trk2[k] = (uint8_t)(keys_trk() + 1u);
-                    key_on_to(&trk[keys_trk()], n2, kb_chord2[k], &kb_chn2[k]);
+                    key_on_to(&trk[keys_trk()], k, n2, kb_chord2[k], &kb_chn2[k]);
                 }
             }
             if (kb_note[k] == KB_SILENT)

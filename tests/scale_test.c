@@ -63,6 +63,37 @@ static void mapping_test(void)
                     }
                 }
     }
+    /* INKEY (Nola Drift edition): white key n = degree n from the root (C5), black key n = the chord on degree n from
+     * the root an octave below; CHR as the major scale; a chord only from the black keys */
+    t->p[P_QUANT] = QN_INKEY;
+    song.octave = 0;
+    t->p[P_TRANS] = 0;
+    t->p[P_VOICE] = V_POLY;
+    for (s = 0; s <= (uint32_t)TP[P_SCALE].max; s++)
+        for (root = 0; root < 12; root++) {
+            const uint32_t e = s ? s : 1u, c = EXPECTED[e].count;
+            uint32_t b = 0;
+            t->p[P_SCALE] = (int16_t)s;
+            t->p[P_ROOT] = (int16_t)root;
+            for (k = w = 0; k < 27u; k++) {
+                uint8_t ch[CHORD_MAX];
+                int32_t r;
+                uint16_t m;
+                uint32_t white = k == WHITE_KEYS[w], d = white ? w : b, n, i, j;
+                int want = (white ? 72 : 60) + root + 12 * (int)(d / c) + EXPECTED[e].notes[d % c];
+                assert(kb_map(t, k) == (uint32_t)want);
+                n = chord_make_as(t, (uint32_t)want, key_chrd(t, k), ch, &r, &m);
+                assert(n == (white ? 1u : 3u) && ch[0] == want);
+                for (i = 0; i < n; i++) {                    /* every tone in the scale */
+                    for (j = 0; j < c && (ch[i] - root + 120) % 12 != EXPECTED[e].notes[j]; j++)
+                        ;
+                    assert(j < c);
+                }
+                if (white) w++; else b++;
+            }
+        }
+    printf("scales: INKEY: white keys climb from the root, black keys play the scale's chords ok\n");
+    t->p[P_ROOT] = 0;
     t->p[P_QUANT] = 0;
     song.octave = 0;
     t->p[P_TRANS] = -5;

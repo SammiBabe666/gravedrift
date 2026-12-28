@@ -282,7 +282,7 @@ static uint32_t scale_leds(uint32_t *root)
     for (k = 0; k < 27u; k++) {
         if (e->keys && e->keys(t, k) >= 0)
             continue;
-        if (t->p[P_QUANT] == QN_WHITE) {
+        if (t->p[P_QUANT] == QN_WHITE || t->p[P_QUANT] == QN_INKEY) {
             if ((note = kb_map(t, k)) > 127u)
                 continue;                               /* (a black key: silent) */
             pc = (int32_t)note - t->p[P_TRANS];         /* (WHITE walks the scale before TRN) */
@@ -1089,7 +1089,7 @@ static void seq_entry(uint32_t pressed)
                 st->time = ST_NOTE;
             }
         }
-        n = chord_make(t, note, ch, &r, &mask);        /* (CHRD OFF, a kit: the note alone; MONO: the root) */
+        n = chord_make_as(t, note, key_chrd(t, k), ch, &r, &mask);        /* (CHRD OFF, a kit: the note alone; MONO: the root) */
         if (add)
             step_toggle(t, st, ch, n);
         else if (t->p[P_VOICE] && !ENGINES[t->engine]->oneshot) {   /* (drums: hits stack as a chord) */
