@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+#include "haunt.c"                                  /* GRAVEDRIFT 3.2: the ghosts of deleted notes, how they sound */
 /* Voice allocation, envelopes, LFO and per-track rendering.
  * Runs in the audio ISR.
  *
@@ -286,6 +287,7 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
     v->note = (uint8_t)note;
     v->vel = (uint8_t)vel;
     v->gate = 1;
+    hn.vox[t - trk] &= (uint16_t)~(1u << (v - t->v));   /* (haunt_play marks its own after) */
     v->active = 1;
     v->stage = 1;
     v->age = ++vage;
@@ -387,6 +389,8 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
     uint32_t any = 0, i, mode = trk_vmode(t);
     if (t->p[P_MUTE])
         return;
+    if (hn.t[t - trk].ns)                               /* GRAVEDRIFT 3.2: a real note: the ghosts make room */
+        haunt_real((uint32_t)(t - trk), note);
     if (t->xf_on || t->eng_req != t->engine) {          /* engine switch under way: after the fade */
         for (i = 0; i < t->xp_n && t->xp_note[i] != note; i++)
             ;
@@ -641,7 +645,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
             if (e->amp)                                 /* the engine's own amplitude curve */
                 env = e->amp(t, v, env);
             m.envq15 = e->ownenv ? 0 : env;
-            m.amp1 = e->ownenv ? env : mulq15(env, v->vel * 258);
+            m.amp1 = e->ownenv && !((hn.vox[ti] >> i) & 1u) ? env : mulq15(env, v->vel * 258);   /* (a ghost: quiet on
+                                                                                                   * FM6 too) */
             if (p[P_LD_AMP])
                 m.amp1 = mulq15(m.amp1, 32767 - mulq15(p[P_LPOL] ? lfo : (lfo + 32768) >> 1, p[P_LD_AMP] * 258));
             if (fade)                                   /* linear to 0 over the fade */

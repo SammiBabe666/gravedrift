@@ -1142,6 +1142,41 @@ static void graph_oracle(void)
         cv_text_on(98, y, &AF_S, ENGINES[c->snd[j][0]]->presets[c->snd[j][1]].name, T_MID, T_SURF);
     }
 }
+/* HOME > HAUNT: the four tracks' steps (the bank of 32 that plays): a note a small dim tick, a ghost a tall one that
+ * breathes; the step playing in the accent */
+static uint32_t haunt_sig(void)
+{
+    uint32_t i, j, h = hn.amt * 131u + (ui.frame >> 2 & 15u);
+    for (i = 0; i < NTRK; i++) {
+        h = h * 31u + trk[i].seq_idx + song.playing * 77u;
+        for (j = 0; j < NSTEP; j++)
+            h = h * 31u + gh[i][j].n + gh[i][j].hit * 5u + trk[i].step[j].n * 3u + trk[i].step[j].hit;
+    }
+    return h;
+}
+static void graph_haunt(void)
+{
+    uint32_t i, j, b = ui.frame >> 2 & 15u;
+    uint16_t glow = swap16(ramp(T_ACCENT, T_SURF)[hn.amt ? 6u + (b < 8u ? b : 15u - b) : 7u]);
+    for (i = 0; i < NTRK; i++) {
+        const track_t *t = &trk[i];
+        uint32_t len = t->p[P_SLEN] ? (uint32_t)t->p[P_SLEN] : 1u, bk = t->seq_idx < len && song.playing ? t->seq_idx / 32u * 32u : 0u;
+        int32_t y = 8 + 25 * (int32_t)i;
+        char n[2] = {(char)('1' + i), 0};
+        cv_text_on(10, y + 4, &AF_S, n, T_DIM, T_SURF);
+        for (j = 0; j < 32u && bk + j < len; j++) {
+            const step_t *s = &t->step[bk + j];
+            int32_t x = 26 + 6 * (int32_t)j + (int32_t)(j / 4u) * 2;
+            int on = song.playing && t->seq_idx == bk + j;
+            if (haunt_has(i, bk + j))
+                cv_rect(x, y, 4, 20, glow);
+            else if (s->n || s->hit)
+                cv_rect(x, y + 6, 4, 8, on ? T_ACCENT : T_MID);
+            else
+                cv_rect(x, y + 9, 4, 2, on ? T_ACCENT : T_DIM);
+        }
+    }
+}
 static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
@@ -1159,6 +1194,8 @@ static uint32_t graph_signature(void)
          ui.ppick * 1299709u;
     if (pg->graph == GR_BANKS)
         return h ^ graph_banks_sig() * 16777619u;
+    if (pg->graph == GR_HAUNT)
+        return h ^ haunt_sig() * 16777619u;
     if (pg->graph == GR_ORACLE)
         return h ^ (ora.n + ora.at * 16u + ora.wait * 256u + (ora.turn ? 1u + (uint8_t)(ui.frame - ora.t0) / 4u : 0u) * 4096u) * 16777619u;
     if (pg->graph == GR_CHORD) {                     /* the last chord played */
@@ -2398,6 +2435,10 @@ static void draw_graph(void)
         case GR_SCENES:                                 /* GHOULBOX 2.4 (scenes.c) */
             cv_oy = 0;
             graph_scenes();
+            break;
+        case GR_HAUNT:                                  /* GRAVEDRIFT 3.2 (haunt.c) */
+            cv_oy = 0;
+            graph_haunt();
             break;
         case GR_ORACLE:                                 /* GRAVEDRIFT 3 (oracle.c) */
             cv_oy = 0;

@@ -364,6 +364,7 @@ static void dr_rebuild(void)
  * or back in */
 static void dream_evolve(void)
 {
+    haunt_same();                                          /* (GRAVEDRIFT 3.2: its own changes leave no ghosts) */
     uint32_t r = dr_rnd(4), s = 1u + dr_rnd(3), i = dr_rnd(NTRK), n, d;
     if (!dream.valid)
         dr_rebuild();

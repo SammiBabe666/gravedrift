@@ -2799,7 +2799,7 @@ static int test_page_cycles(void)
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
               str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "DREAM") ||
-              str_eq(PAGES[i].title, "ORACLE") || str_eq(PAGES[i].title, "SCENES");   /* (ORACLE: GRAVEDRIFT 3) HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
+              str_eq(PAGES[i].title, "ORACLE") || str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "SCENES");   /* (ORACLE: GRAVEDRIFT 3) HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
         ok &= FAM_BTN[cur_fam()] == (f == FAM_TRK ? B_HOME : f == FAM_GLO ? B_GLO : f == FAM_SEQ ? B_SEQ :
@@ -2985,6 +2985,8 @@ static int test_product_ux(void)
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: > SCENES > HOME) */
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");    /* (GRAVEDRIFT 3.2) */
+    press(B_HOME);
     ok &= ui.home && !ui.menu;
     press(B_HOME);
     ok &= cur_page()->graph == GR_TRK;
@@ -3015,8 +3017,10 @@ static int test_product_ux(void)
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: SCENES after DREAM) */
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
+    press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HAUNT > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
                  "DREAM: EVOL DENS DRFT MOOD); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
@@ -9270,10 +9274,11 @@ static int test_home_tracks(void)
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "DREAM");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ORACLE");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4) */
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > DREAM > ORACLE > SCENES > HAUNT > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();

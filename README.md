@@ -8,17 +8,21 @@ switched while the music plays, from the keys or over MIDI.
 its sounds and engines are his work. GRAVEDRIFT is unofficial: not affiliated with or endorsed by him, Roland or M-VAVE.
 It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
-<!-- STATUS: replace this note when v3.1 is released -->
-> **This page describes version 3.1, which is not released yet.** It is a test version. The released version is **2.0**:
+<!-- STATUS: replace this note when v3.2 is released -->
+> **This page describes version 3.2, which is not released yet.** It is a test version. The released version is **2.0**:
 > [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
 >
-> **Tested on a real FM-1.** 3.1 is installed and working on Nola Drift's own (one unit, 28 December 2026), and it passes
-> its tests on a computer. Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
+> **Not yet tested on a real FM-1.** 3.2 passes its tests on a computer. The version before it, 3.1, is installed and working
+> on Nola Drift's own (one unit, 28 December 2026). It is custom firmware: save a backup first, and install it at your own risk.
 
-## New in 3.1
+## New in 3.2
 
-Everything since 2.0. (There was no public 3.0.)
+Everything since 2.0. (3.0 and 3.1 were not public.)
 
+- **Haunt.** Notes you delete leave ghosts. Turn HAUNT up and they come back now and then, faint and a little late. It is
+  off until you turn it up, and a delete is still a delete. [How](#haunt)
+- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, a line of her
+  [Oath of the Low Way](https://noladrift.com/the-low-way/) and one of her Drift Glyphs. [How](#the-low-way-screen)
 - **The Oracle.** A key draws one of the 22 major tarot cards, and the card becomes a piece of music. [How](#the-oracle)
 - **Long notes in one turn.** On SEQ › STEP, the PRESETS knob makes a note longer or shorter. [How](#long-notes)
 - **All 64 patterns in the backup.** The web editor's *Save backup* and *Restore backup* include them. [How](#backup)
@@ -44,6 +48,26 @@ Everything since 2.0. (There was no public 3.0.)
 
 All 22 cards and their sounds: [docs/ORACLE.md](docs/ORACLE.md).
 
+## Haunt
+
+1. Tap HOME until HAUNT shows (the last one, after SCENES).
+2. Turn **KNOB 1** up while a sequence plays. 0 is OFF, 100 brings a ghost back every time round.
+
+- A ghost is a note or drum hit you deleted. It sounds where it was, a little late, short and much quieter than a note.
+- The page shows the four tracks: small marks are your notes, tall ones the ghosts.
+- **A delete is still a delete.** The step stays empty. Ghosts are never saved in a pattern, a project or a backup, and never
+  go out over MIDI.
+- **REST (KNOB 2)** shows how many there are. Turn it a few clicks and they are gone for good.
+- They make way: a ghost never cuts off or replaces a note that is playing.
+- Switching to another pattern, project, scene or card clears them. So does switching off, which also turns HAUNT to OFF.
+- They do not play in SONG mode.
+
+## The Low Way screen
+
+It comes after two minutes without a touch, also while music plays. Touch anything and the page is back, and that key, button
+or knob does its normal job. On HOME › HAUNT, **KNOB 3** sets the time: OFF, 1, 2, 5, 10 or 20 minutes. SCREEN OFF in the menu
+still works, and turns the screen off completely.
+
 ## Patterns
 
 - **SEQ › BANKS.** Tap SEQ until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys pick a pattern.
@@ -64,7 +88,7 @@ do the same as KNOB 1 on this page; on every other page, and on the drum grid, i
 ## Backup
 
 Open the web editor, connect, and on the Settings tab press *Save backup*. It says how many patterns are in the file.
-*Restore backup* replaces what is on the FM-1 with what is in the file. Backups made before 3.1 still work, and leave your
+*Restore backup* replaces what is on the FM-1 with what is in the file. Older backups still work, and leave your
 patterns alone.
 
 ## Also in it, since 2.0
@@ -97,13 +121,15 @@ patterns do not work there.
 ## Building
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.2` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
 |---|---|---|
 | Pattern banks, start-up sequence | `banks.c`, `bank_store.c`, `bank_ui.c`, `nola_seq.c` | `banks_test.c` |
 | The Oracle | `oracle.c` (its composer: `dream.c`), `tools/gen_oracle_art.py` | `oracle_test.c` |
+| Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
+| The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |
 | Backup | `editor_backup.c`, `web/fm1backup.js` | `banks_test.c`, `web/test_backup.mjs` |
 | Long notes | `ui_input.c` (`note_len_turn`) | `ui_test.c` |
 | In-scale keys | `seq.c` (`kb_map`), `chord.c` (`key_chrd`) | `scale_test.c` |

@@ -1043,6 +1043,17 @@ static void draw_columns(void)
         draw_act_column(3, "SAVE", T_THEME, ICON_AUTO);
         return;
     }
+    if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
+        uint32_t m = lowway_min();
+        fmt_int(val, hn.amt);
+        draw_column(0, "HAUNT", hn.amt ? val : "OFF", hn.amt ? "%" : "", VAL(0u), (int32_t)hn.amt * 10, ICON_X_EYE);
+        fmt_int(val, (int32_t)haunt_count());
+        draw_column(1, "REST", val, "", VAL(1u), -1, ICON_NONE);
+        fmt_int(val, (int32_t)m);
+        draw_column(2, "LOW WAY", m ? val : "OFF", m ? "MIN" : "", VAL(2u), -1, ICON_X_STAR);
+        draw_column(3, "", "", "", T_THEME, -1, ICON_AUTO);
+        return;
+    }
     if (cur_page()->graph == GR_ORACLE) {                /* CARD: which of the last readings; its mood and tempo */
         const ora_read_t *r = ora.n && !ora.wait ? &ora.r[ora.at] : 0;
         char u[8];

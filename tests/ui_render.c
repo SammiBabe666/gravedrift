@@ -759,7 +759,7 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_HEAD_BPM_LOCKED, S_HEAD_GLO_TURN, S_HEAD_DOWNBEAT, S_HEAD_BEAT_2,
        S_SONG_LANES, S_SONG_LANES_PLAYING, S_SONG_LANES_SILENT, S_SONG_PICTURES, S_HEAD_SLOT, S_HEAD_SLOT_EDITED, S_HEAD_SLOT_SONG,
        S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME,
-       S_ORACLE_BACK, S_ORACLE, S_ORACLE_REV, S_ORACLE_LONG, S_COUNT };   /* GRAVEDRIFT 3 */
+       S_ORACLE_BACK, S_ORACLE, S_ORACLE_REV, S_ORACLE_LONG, S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_COUNT };   /* GRAVEDRIFT 3 */
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -782,7 +782,7 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "head_bpm_locked", "head_glo_turn", "head_downbeat", "head_beat_2",
     "song_lanes", "song_lanes_playing", "song_lanes_silent", "song_pictures", "head_slot", "head_slot_edited", "head_slot_song",
     "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home",
-    "oracle_back", "oracle", "oracle_rev", "oracle_long"};
+    "oracle_back", "oracle", "oracle_rev", "oracle_long", "haunt", "haunt_off", "lowway", "lowway_two"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1059,6 +1059,13 @@ static void setup(int s)
         memset(&ora, 0, sizeof ora); ora.n = 8; ora.at = 7;
         ora.r[7] = (ora_read_t){s == S_ORACLE ? 18 : s == S_ORACLE_REV ? 16 : 10, s == S_ORACLE_REV, s == S_ORACLE ? 2 : 10, 1};
         go_title("ORACLE"); break;
+    case S_HAUNT: case S_HAUNT_OFF:                   /* GRAVEDRIFT 3.2: ghosts on T1 and the drums; a small HAUNT; 0 */
+        gb_scene_load(0); song.playing = s == S_HAUNT; trk[0].seq_idx = trk[1].seq_idx = trk[2].seq_idx = trk[3].seq_idx = 5;
+        haunt_forget(); haunt_scan(); haunt_scan();
+        for (uint32_t i = 0; i < 32u; i += 3u) step_clear(&trk[0].step[i]), step_clear(&trk[1].step[i + 1u]), step_clear(&trk[3].step[i]);
+        haunt_scan(); hn.amt = s == S_HAUNT ? 35 : 0; ui.frame = 28; ui_lowway = s == S_HAUNT ? 0 : 1; go_title("HAUNT"); break;
+    case S_LOWWAY: case S_LOWWAY_TWO:                 /* the Low Way screen, 5 s on: one line; two (the widest) */
+        go_home(); ui_lowway = 0; lw_first = s == S_LOWWAY ? 4 : 3; lw.on = 0; break;
     case S_CLOCK: go_title("CLOCK"); break;          /* (1.2: HOME > MIXER > CLOCK; up to 1.1.5 GLO > GLOBAL) */
     /* 1.2: the old SYSTEM page's items in the MENU: MIDI > MIDI IN (ROUT) on CH5-8; AUDIO > TUNE (-12 ct) selected;
      * SYSTEM > INFO (the USB state, the CPU load) */
@@ -1446,6 +1453,14 @@ static void draw(int s)
     ui.force = 1;
     mt.frame = ui.frame + 7u;                         /* (the MENU's tabs settled, as when it opens) */
     if (s == S_MENU_SLIDE) mt.pos = 0, mt.frame = ui.frame;   /* (one step of the slide from DISPLAY) */
+    if (s == S_LOWWAY || s == S_LOWWAY_TWO) {
+        uint32_t was = scrn.idle = fm1_ms;
+        uint32_t k;
+        fm1_ms += 120000u;
+        for (k = 0; k < 300u; k++) fm1_ms += 16u, ui_draw();
+        fm1_ms = was; lowway_end();
+        return;
+    }
     ui_draw();
 }
 

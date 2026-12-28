@@ -356,6 +356,8 @@ static const char *tl_do(track_t *t, uint32_t p, uint32_t l)
             }
     }
     tl_undo_take(t);
+    if (p != TL_CLEAR && p != TL_LCLR)
+        haunt_same();                                   /* (GRAVEDRIFT 3.2: only a delete leaves ghosts) */
     switch (p) {
     case TL_CLEAR:
         for (i = 0; i < len; i++)

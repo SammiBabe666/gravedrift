@@ -901,6 +901,7 @@ static void seq_stop(void)
                 arp_off(&trk[i]);
     for (i = 0; i < NTRK; i++) {
         seq_release(&trk[i]);
+        haunt_hush(i);
         trk[i].rh_n = 0;                           /* a recorded note held over the stop: as far as it got */
         trk[i].rat_left = 0;
         trk[i].nd_late = trk[i].nd_early = ND_NONE;   /* (a nudged step not played yet: not after the stop) */
@@ -1140,6 +1141,8 @@ static void seq_tick(track_t *t, uint32_t n)
         else
             t->seq_off -= n;
     }
+    if (hn.t[t - trk].ns | hn.t[t - trk].nw)           /* GRAVEDRIFT 3.2: the ghosts on this track */
+        haunt_run((uint32_t)(t - trk), n);
     if (!song.playing)
         return;
     period = div_samples((uint32_t)t->p[P_SDIV]);
@@ -1159,6 +1162,8 @@ static void seq_tick(track_t *t, uint32_t n)
             seq_play(t, t->seq_idx, period);        /* QUANTIZE ON: every step on its start, as before 1.2 */
         else
             seq_nd_start(t, period, len);
+        if (hn.amt && !chain.running)
+            haunt_step(t, (uint32_t)(t - trk), t->seq_idx, period);
     }
     if (t->rat_left)
         seq_ratchet(t, period);

@@ -221,6 +221,8 @@ static const uint8_t SCR_DEC[8] = {0, 2, 1, 0, 3, 0, 0, 4};   /* .. and back (3:
 #define SCR_EAT_MS 300u
 static const uint8_t SCR_MIN[5] = {0, 5, 15, 30, 60};  /* NEVER, minutes */
 enum { SCR_ON, SCR_OFF, SCR_WAKE, SCR_SLPOUT, SCR_SHOW };
+static int lowway_frame(uint32_t idle);
+static void lowway_end(void);
 static struct {
     uint8_t st;                  /* SCR_*: SCR_WAKE asked, SCR_SLPOUT sent, SCR_SHOW the frame that redraws */
     uint8_t eat;                 /* the wake gesture: panel input swallowed (ui_input) */
@@ -249,6 +251,7 @@ static void scr_wake_now(void)                         /* main.c: the crash scre
         lcd_wake_now();
     scrn.st = SCR_ON;
     scrn.idle = fm1_ms;
+    lowway_end();
 }
 /* ui_input, every pass: 1 = the pass is swallowed (the screen dark or waking, or the wake gesture going on) */
 static int scr_input(uint32_t pressed, uint32_t notes)
@@ -285,7 +288,8 @@ static int scr_frame(void)
     switch (scrn.st) {
     case SCR_ON:
         if (!lim || (int32_t)(fm1_ms - scrn.idle) < (int32_t)lim)   /* (signed: robust to a wrap) */
-            return 1;
+            return !lowway_frame(fm1_ms - scrn.idle);   /* GRAVEDRIFT 3.2: the Low Way screen (lowway.c) */
+        lowway_end();
         lcd_power(0);
         scrn.st = SCR_OFF;
         scrn.t = fm1_ms;
@@ -325,6 +329,7 @@ static void scr_shown(void)                            /* after the frame: the r
 
 static const page_t *page_over;   /* a quick layer's own four knobs (ui_layer.c), while it edits or draws them */
 static const page_t *cur_page(void) { return page_over ? page_over : &PAGES[ui.page]; }
+#include "haunt_ui.c"                   /* GRAVEDRIFT 3.2: deleted notes leave ghosts; HOME > HAUNT */
 
 /* MENU > LARGE (#15, Discussion #80: what KNOB 1..4 do, in bigger type). Per page type:
  *   LK_TALL  HOME and the value pages (EDIT ENV LFO MOD FX SLICER SCL CHORD ARP VOICE, MIXER, CLOCK,
@@ -348,7 +353,7 @@ static uint32_t large_kind(void)
         return home_tracks() ? LK_LABEL : LK_TALL;      /* a list page; the rows' names in M: draw_home_tracks) */
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_ORACLE ? LK_LABEL : LK_TALL;
+           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_ORACLE || g == GR_HAUNT ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height */
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : CARD_H; }
@@ -935,6 +940,7 @@ static void undo_swap(void)
             }
     }
     if (undo.what & UNDO_PAT) {
+        haunt_same();                             /* (GRAVEDRIFT 3.2: what the undo takes leaves no ghost) */
         uint32_t ps = pat_sig[trk_index(t)];
         uint8_t pn = pat_last[trk_index(t)];
         pat_sig[trk_index(t)] = undo.pat;
@@ -1047,6 +1053,7 @@ static void pat_label(uint32_t n, char *tag, char *name)   /* tag: 4 bytes ("01"
 static void pat_load(track_t *t, uint32_t n)
 {
     load_begin(t, UNDO_PAT);
+    haunt_new(trk_index(t));                        /* (GRAVEDRIFT 3.2: a phrase loaded is no delete) */
     if (n < NPATTERNS)
         load_pat16(t, PATTERNS[n].note, PATTERNS[n].flags);
     else
@@ -1571,6 +1578,7 @@ static void track_select(uint32_t i)
 #include "ui_events.c"                            /* SEQ > AUTOMATION: locks, events, CHANCE, RATCH as a list (an action page) */
 #include "dream.c"                                 /* GHOULBOX 2.3: HOME > DREAM, generative ambient */
 #include "sleep.c"                                 /* GHOULBOX 2.4: MENU > SYSTEM > SLEEP */
+#include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
 #include "oracle.c"                                /* GRAVEDRIFT 3: HOME > ORACLE, a card drawn, a piece from it */
 #include "scenes.c"                                /* GHOULBOX 2.4: HOME > SCENES, a live scene switch */
 static void confirm_open(uint32_t kind, uint32_t trk);

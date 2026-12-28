@@ -38,6 +38,7 @@ static uint32_t bank_sig(void)
 /* the live sequences are something else now (a project, a scene, DREAM): no pattern's, not saved in one */
 static void bank_forget(void)
 {
+    haunt_forget();                                /* GRAVEDRIFT 3.2: other music, no ghosts of the old */
     pb.armed = PB_IDLE;
     pb.cur = pb.next = PB_NONE;
     bk_sig = 0;
