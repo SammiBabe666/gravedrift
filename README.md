@@ -8,16 +8,16 @@ switched while the music plays, from the keys or over MIDI.
 its sounds and engines are his work. GRAVEDRIFT is unofficial: not affiliated with or endorsed by him, Roland or M-VAVE.
 It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
-<!-- STATUS: replace this note when v3.3 is released -->
-> **This page describes version 3.3, which is not released yet.** It is a test version. The released version is **2.0**:
+<!-- STATUS: replace this note when v3.3.1 is released -->
+> **This page describes version 3.3.1, which is not released yet.** It is a test version. The released version is **2.0**:
 > [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
 >
-> **Tested on a real FM-1.** 3.3 is installed and working on Nola Drift's own (one unit, 28 December 2026), and it passes
-> its tests on a computer. Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
+> **3.3.1 has only been tested on a computer so far.** It is 3.3 with seven new sounds, and 3.3 works on Nola Drift's own
+> FM-1 (one unit, 28 December 2026). Yours may differ. It is custom firmware: save a backup first, and install it at your own risk.
 
-## New in 3.3
+## New in 3.3.1
 
-Everything since 2.0. (3.0 to 3.2.1 were not public.)
+Everything since 2.0. (3.0 to 3.3 were not public.)
 
 - **Answer.** Give it a short phrase of your own and it answers with variations: higher, lower, backwards, sparser, busier, or
   the same rhythm with new notes. Nothing is written until you keep one. [How](#answer)
@@ -30,10 +30,13 @@ Everything since 2.0. (3.0 to 3.2.1 were not public.)
 - **All 64 patterns in the backup.** The web editor's *Save backup* and *Restore backup* include them. [How](#backup)
 - **Its own start-up sequence**, made from Nola Drift's *A Mirror Without a Face*. It is pattern A01 too, until you save
   something of yours there. GHOULBOX's DUNGEON is still on HOME › SCENES.
-- **Eight new sounds:** STATIC VEIL (ANALOG), GHOST RADIO (LOFI), HAUNTED OHHH (VOICE), THE LOW WAY (TRIO), TAPE ORGAN
+- **Fifteen new sounds.** New in 3.3.1: VELVET GRAVE and SLOW POISON (ANALOG), SICK LULLABY (PHASE), COLD PARLOR (SAMPLE,
+  made from Nola Drift's own piano), BLK MASCARA (TRIO), FOG VEIL (GRAIN), BONE CHIME (PHYS). Since 3.0: STATIC VEIL (ANALOG), GHOST RADIO (LOFI), HAUNTED OHHH (VOICE), THE LOW WAY (TRIO), TAPE ORGAN
   (WHEEL), BELL TOWER (PHYS), and two made from Nola Drift's own recordings, MOTHLIGHT and DROWNED KEYS (GRAIN).
 - **A new look:** Nola Drift's colours (DRIFT, the default), her moth and her Drift Glyphs. GHOULBOX's look is still in the
   menu as CRYPT.
+- **Gone: SOFT PAD and CLOUD PAD.** VELVET GRAVE and FOG VEIL are in their places. A project saved with either still sounds
+  as you saved it, under the new name.
 - **Gone: DREAM's page**, which wrote a whole piece at a key. ANSWER is there now. The Oracle still writes pieces, with the
   same composer. A project saved with DREAM's EVOL on loads with it off: its notes stay as you saved them.
 - **Gone: SAX.** It made the room for the Oracle and the backup. It was already hidden; an old project that used it plays FLUTE.
@@ -143,7 +146,7 @@ patterns do not work there.
 ## Building
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.3` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.3.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

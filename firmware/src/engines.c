@@ -132,15 +132,15 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
  * preset, an old format - still loads its sound) but not browsed: PRESETS, the knob, favourites, the editor
  * (ui.c preset_hidden). By name; every preset of that name in that engine. ui_test checks each name exists */
 static const struct { uint8_t e; const char *name; } GB_HIDDEN[] = {
-    {0, "SAW LEAD"}, {0, "SQR BASS"}, {0, "ACID"}, {0, "SINE KEY"}, {0, "RAVE"}, {0, "PLUCK"}, {0, "BRASS"},
-    {2, "BRASS"}, {2, "ORGAN"}, {2, "RESO"}, {2, "BELL"}, {2, "WIRE"},
+    {0, "SAW LEAD"}, {0, "SQR BASS"}, {0, "ACID"}, {0, "SINE KEY"}, {0, "PLUCK"}, {0, "BRASS"},
+    {2, "BRASS"}, {2, "ORGAN"}, {2, "RESO"}, {2, "WIRE"},
     {3, "PULSE LD"}, {3, "WAVE BASS"}, {3, "ARP 8BIT"}, {3, "WAVE LEAD"}, {3, "STEP LEAD"},
     {4, "PIANO"}, {4, "FLUTE"},
     {5, "VOX LEAD"}, {5, "WOW BASS"}, {5, "WHISPER"},
-    {6, "FAT BASS"}, {6, "ARP LEAD"}, {6, "SYNC LEAD"}, {6, "RING BELL"},
+    {6, "FAT BASS"}, {6, "ARP LEAD"}, {6, "RING BELL"},
     {7, "JAZZ PERC"}, {7, "GOSPEL"}, {7, "ROCK DRIVE"},
     {8, "GLITCH"}, {8, "SHIMMER"},
-    {9, "BELL TREE"}, {9, "MARIMBA"}, {9, "PLUCK"}, {9, "BOWED METAL"}, {9, "KALIMBA"}, {9, "HAND DRUM"}, {9, "TOMS"},
+    {9, "BELL TREE"}, {9, "PLUCK"}, {9, "BOWED METAL"}, {9, "KALIMBA"}, {9, "HAND DRUM"}, {9, "TOMS"},
     {9, "DRONE STRING"}, {9, "HARP"},
     {10, "DRUM KIT"},
     {11, "WIND"}, {11, "RAIN"}, {11, "ARCADE"}, {11, "METAL"},

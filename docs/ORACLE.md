@@ -1,6 +1,6 @@
 # The Oracle's 22 cards
 
-New in GRAVEDRIFT 3.3 (not released yet). HOME › ORACLE, press any key. How it works: [README](../README.md#the-oracle).
+New in GRAVEDRIFT 3.3.1 (not released yet). HOME › ORACLE, press any key. How it works: [README](../README.md#the-oracle).
 
 Reversed, a card is an eighth slower, usually sparser, with more tape, in the phrygian scale. The Wheel of Fortune keeps changing as it plays.
 

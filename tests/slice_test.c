@@ -270,6 +270,8 @@ static sine_run_t sine_run(uint32_t eng, int16_t src, uint32_t note)
     host_tracks_init();
     host_preset(t, eng, 0);
     t->p[P_E0] = src;
+    if (eng == 8u)
+        t->p[P_E0 + 4] = 0;                            /* (GRAIN's first sound, FOG VEIL, is an octave down: PTCH) */
     for (i = 0; i < 4u; i++)
         t->p[P_DIST + i] = 0;
     t->p[P_ATK] = 0;

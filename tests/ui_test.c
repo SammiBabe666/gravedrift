@@ -494,8 +494,8 @@ static int test_sound_loads(void)
     project_load(1);
     bad += check("a project load drops the copy and takes none", undo.trk == 0 && undo_depth == 0);
     ui_power_on();
-    bad += check("SAMPLE factory presets: 1.0's four (PIANO, FLUTE, SAX's alias), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's two",
-                 ENGINES[4]->npresets == 11u && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
+    bad += check("SAMPLE factory presets: 1.0's four (PIANO, FLUTE, SAX's alias), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's three",
+                 ENGINES[4]->npresets == 12u && str_eq(ENGINES[4]->presets[11].name, "COLD PARLOR") && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
                  str_eq(ENGINES[4]->presets[10].name, "MUSIC BOX") && str_eq(ENGINES[4]->presets[0].name, "PIANO") &&
                  str_eq(ENGINES[4]->presets[3].name, "FLUTE") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
                  str_eq(ENGINES[4]->presets[8].name, "FOLK HARP") && preset_hidden(ENGINES[4], 4));
@@ -514,7 +514,7 @@ static int test_sound_loads(void)
         apply_preset_to(TSEL, 1);
         bad += check("SAMPLE: old SET 1 / preset 1 (TRANH) play PIANO; browsing and knobs skip them",
                      SMP_SETS[1].z0 == SMP_SETS[0].z0 && SMP_SETS[1].nz == SMP_SETS[0].nz && pos == pos0 &&
-                     shown == 6u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's two) */
+                     shown == 7u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's three) */
                      str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 2 && enum_step(sd, 2, 1) == 0 &&
                      enum_step(sd, 1, 2) == 2 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
                      enum_orig(&ENGINES[8]->edit[0], 1) == 0);
@@ -4200,16 +4200,16 @@ static int test_quick_layers(void)
         eng_list_pos(&tot);
         btn_down(B_EDIT); frame();
         c0 = eng_list_pos(&tot);                        /* (GHOULBOX 1.1: SAMPLE's kept presets are its four CC0 sets) */
-        ok = c0 == 0u && tot == 6u && TSEL->preset == 5u;
-        for (n = 0; n < 12u; n++) {                     /* round both ways: the four and Nola Drift's two, never the aliases (1, 4) */
-            turn(EN_K2, n < 6u ? 1 : -1);
+        ok = c0 == 0u && tot == 7u && TSEL->preset == 5u;
+        for (n = 0; n < 14u; n++) {                     /* round both ways: the four and Nola Drift's three, never the aliases (1, 4) */
+            turn(EN_K2, n < 7u ? 1 : -1);
             seen |= 1u << TSEL->preset;
             alias |= TSEL->preset == 1u || TSEL->preset == 4u;
         }
         (void)c1; (void)c2;
-        ok &= !alias && seen == (0x3Fu << 5) && TSEL->eng_req == ENGI_SAMPLE;
+        ok &= !alias && seen == (0x7Fu << 5) && TSEL->eng_req == ENGI_SAMPLE;
         btn_up(B_EDIT); frame();
-        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's two both ways, never an alias", ok);
+        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's three both ways, never an alias", ok);
     }
     song.playing = 0;
     lay_combo(B_EDIT, white(LY_INIT));
@@ -9564,8 +9564,8 @@ static int test_edit_quick_actions(void)
  * DRUM, SLICE): not browsed, not picked, but every stored number still loads its sound */
 static int test_hidden_presets(void)
 {
-    static const char *const KEEP[] = {"CRYPT PAD", "MONKS", "HURDY GURDY", "FRENCH HORN", "SOFT PAD", "FULL ORGAN",
-                                       "CLOUD PAD", "LUTE", "CAVE WIND", "PAD", "BELL"};
+    static const char *const KEEP[] = {"CRYPT PAD", "MONKS", "HURDY GURDY", "FRENCH HORN", "VELVET GRAVE", "FULL ORGAN",
+                                       "FOG VEIL", "LUTE", "CAVE WIND", "PAD", "BELL"};
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, shown = 0;
     ui_power_on();
@@ -9575,17 +9575,17 @@ static int test_hidden_presets(void)
             ;
         if (k == en->npresets) { printf("  no %s preset %s\n", en->name, GB_HIDDEN[i].name); ok = 0; }
     }
-    bad += check("hidden presets: 53 names (PIANO covers SAMPLE's two), each one a real preset",
-                 ok && NELEM(GB_HIDDEN) == 53u);
+    bad += check("hidden presets: 49 names (PIANO covers SAMPLE's two), each one a real preset",
+                 ok && NELEM(GB_HIDDEN) == 49u);
     preset_all_pos(&total);
-    ok = total == 69u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8) */
+    ok = total == 74u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5) */
     for (i = 0; i < total; i++) {
         e = preset_all_at(i, &k);
         ok &= e < NENGINES && !preset_hidden(ENGINES[e], k);
         for (uint32_t j = 0; j < NELEM(KEEP); j++)
             shown += str_eq(ENGINES[e]->presets[k].name, KEEP[j]);
     }
-    bad += check("hidden presets: the PRESETS list holds the 69 kept, none hidden", ok && shown >= NELEM(KEEP));
+    bad += check("hidden presets: the PRESETS list holds the 74 kept, none hidden", ok && shown >= NELEM(KEEP));
     ok = NENG_SHOWN == 13u + FELUCCA_FM4 && eng_ok(ENGI_SLICE);
     for (i = 0, k = 0; i < NENG_SHOWN; i++) {
         ok &= eng_vis(i) != ENGI_SLICE;
@@ -9640,10 +9640,10 @@ static int test_hidden_presets(void)
                      param_turn(sd, 0, 1) == 2 && param_turn(sd, 2, -1) == 0);
     }
     select_engine(0);
-    ok = TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "SOFT PAD");
+    ok = TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "VELVET GRAVE");
     select_engine(ENGI_FM6);
     ok &= str_eq(ENGINES[ENGI_FM6]->presets[TSEL->preset].name, "BELL");
-    bad += check("hidden presets: picking an engine loads its first kept preset (ANALOG SOFT PAD, FM6 BELL)", ok);
+    bad += check("hidden presets: picking an engine loads its first kept preset (ANALOG VELVET GRAVE, FM6 BELL)", ok);
     set_engine(0);
     apply_preset(0);                                        /* (a stored ANALOG 0: an old project, a user preset) */
     bad += check("hidden presets: a stored hidden preset still loads its sound (ANALOG 0 SAW LEAD)",
@@ -9653,19 +9653,19 @@ static int test_hidden_presets(void)
     ok = TSEL->preset == 3u;                                /* PWM STR */
     apply_preset(4);
     turn(EN_PRESET, 1);
-    ok &= TSEL->preset == 7u;                               /* SUB BASS */
+    ok &= TSEL->preset == 6u;                               /* SLOW POISON */
     set_engine_of(TSEL, ENGI_SLICE);                        /* (an old project's SLICE track: still not offered) */
     turn(EN_PRESET, 1);
-    ok &= TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "SOFT PAD");
+    ok &= TSEL->eng_req == 0u && str_eq(ENGINES[0]->presets[TSEL->preset].name, "VELVET GRAVE");
     bad += check("hidden presets: from a retired sound or engine, browsing steps to the kept one beside it", ok);
-    set_engine_of(TSEL, 0);                                 /* SOFT PAD */
+    set_engine_of(TSEL, 0);                                 /* VELVET GRAVE */
     eng_list_step(1);
     ok = TSEL->preset == 3u;                                /* EDIT KNOB 2: PWM STR, the next kept */
     eng_list_step(-1);
     ok &= TSEL->preset == 1u;
     apply_preset(4);                                        /* ACID (retired) */
     eng_list_step(1);
-    ok &= TSEL->preset == 7u;                               /* SUB BASS */
+    ok &= TSEL->preset == 6u;                               /* SLOW POISON */
     for (i = 0; i < 40u; i++) {                             /* round the engine: never a retired one */
         eng_list_step(1);
         ok &= !preset_hidden(ENGINES[0], TSEL->preset);

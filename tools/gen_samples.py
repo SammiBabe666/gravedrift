@@ -433,7 +433,8 @@ class Builder:
         L.append(f"#define SMP_NSETS {max(1, len(sets))}")
         named = sets or [("NONE", 0, 0)]
         perc = PERC_SLOT if len(named) > PERC_SLOT else len(named)
-        L.append(f"#define SMP_NPRESETS {len(named) if len(named) > PERC_SLOT + 1 else perc}"
+        extra = next((i + NUSR for i, (n, _, _) in enumerate(named) if n == "SCALEPIANO"), 0)   # its SET value
+        L.append(f"#define SMP_NPRESETS {len(named) + (1 if extra else 0) if len(named) > PERC_SLOT + 1 else perc}"
                  "   /* GHOULBOX: the sets after PERC's alias have presets too (it stays hidden: SMP_SET_ORIG) */")
         if len(named) > PERC_SLOT:
             L.append(f"#define SMP_PERC_SLOT {PERC_SLOT}   /* once PERC (the GM kit): an alias, its sounds load as DRUM */")
@@ -448,6 +449,8 @@ class Builder:
             val = si if si < USR_V0 else si + NUSR      # its SET value (GHOULBOX: after USR1..3 from set 5 on)
             fx = ", " + GB_FX if name in PRESET_NAME else ""
             L.append(f'    {{"{PRESET_NAME.get(name, name)}", {{{val}, 0, 0, {loop}, 127, 0, 0, 0}}, {{{a}, {d}, {s_}, {r}}}, 0, 0{fx}{pat}}},')
+        if extra:                                       # GRAVEDRIFT 3.3.1: a second sound from Nola Drift's piano
+            L.append(f'    {{"COLD PARLOR", {{{extra}, 0, 44, 1, 50, 0, 30, 0}}, {{2, 92, 100, 80}}, 0, 0, FX(14, 127, 30, 110), PAT(3)}},')
         L.append("};")
         orig = [self.alias.get(i, i) for i in range(len(named))]
         L.append("/* SET i plays SMP_SET_ORIG[i]: != i for a retired set kept as an alias (its preset i too) */")
