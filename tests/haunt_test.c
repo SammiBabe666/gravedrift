@@ -183,6 +183,14 @@ int main(void)
     bad += check("LOW WAY: 2 MIN to begin with; OFF 1 2 5 10 20", ok);
 
     /* ---- the Low Way screen ---- */
+    for (ok = 1, n = 0, i = 0; i < 11200u; i++) { uint32_t o = moth_open(i); ok &= o >= 88u && o <= 256u; n += o < 100u; }
+    ok &= n > 500u && moth_open(0) > 250u && moth_open(280) < 100u && moth_open(5000) == 256u;
+    { uint32_t w[2] = {0, 0}, k, x;                       /* how wide she is, wings spread and raised; the body the same */
+      for (k = 0; k < 2u; k++) { lw.tm = 0; fm1_ms += 50u; lowway_moth(k ? 280u : 5000u);
+          for (x = 0; x < cv_w; x++) for (j = 0; j < cv_h; j++) if (cv_px[j * cv_w + x] != swap16(T_BG)) { w[k]++; break; } }
+      printf("        (the moth %u px wide, her wings raised %u)\n", w[0], w[1]);
+      ok &= w[0] >= 64u && w[1] > 20u && w[1] < 40u; lw.tm = 0; }
+    bad += check("LOW WAY: the moth beats her wings, and glides", ok);
     ok = NELEM(LW_SAY) % LW_NEXT != 0u; { static uint8_t sn[256];
       for (i = n = 0; i < NELEM(LW_SAY); i++, n = (n + LW_NEXT) % NELEM(LW_SAY)) {
           ok &= !sn[n]; sn[n] = 1;

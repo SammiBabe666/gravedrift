@@ -41,7 +41,7 @@ PRESETS = {
         ("CRYPT CHOIR", [95, 0, 100, -2, 45, 30, 55, 10], [100, 90, 120, 110], 0, 0, (0, 80, 10, 115), 5),
         ("WRAITH", [127, 64, 110, 0, 20, 100, 40, 30], [110, 90, 110, 115], 0, 0, (0, 50, 30, 115), 5),
         ("LOW DRONE", [127, 95, 0, -8, 95, 15, 85, 4], [90, 90, 127, 110], 0, 1, (0, 40, 0, 115), 17),   # 1.2
-        ("HAUNTED OOH", [127, 32, 100, 3, 30, 64, 60, 22], [84, 90, 118, 112], 0, 0, (0, 70, 30, 118), 5),   # GRAVEDRIFT 3
+        ("HAUNTED OHHH", [120, 95, 94, 0, 72, 26, 68, 3], [82, 90, 122, 112], 0, 0, (0, 75, 20, 118), 5),   # GRAVEDRIFT 3 (up to 3.2 HAUNTED OOH)
     ],
     "WHEEL": [  # REG (FLUTE MELLO HOLLW SMOOT 3BAR BLUES GOSPL ROCK TOPS CLARI REED STRNG CHAPL BRITE BASS FULL)
                 # SUB BODY TOP | PERC CLICK DRV ROTR (OFF SLOW FAST)

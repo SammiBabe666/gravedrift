@@ -8,27 +8,27 @@ switched while the music plays, from the keys or over MIDI.
 its sounds and engines are his work. GRAVEDRIFT is unofficial: not affiliated with or endorsed by him, Roland or M-VAVE.
 It was called "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
-<!-- STATUS: replace this note when v3.2 is released -->
-> **This page describes version 3.2, which is not released yet.** It is a test version. The released version is **2.0**:
+<!-- STATUS: replace this note when v3.2.1 is released -->
+> **This page describes version 3.2.1, which is not released yet.** It is a test version. The released version is **2.0**:
 > [its page](https://github.com/SammiBabe666/gravedrift/tree/main), [its installer](https://sammibabe666.github.io/gravedrift/webapp/installer/).
 >
-> **Not yet tested on a real FM-1.** 3.2 passes its tests on a computer. The version before it, 3.1, is installed and working
-> on Nola Drift's own (one unit, 28 December 2026). It is custom firmware: save a backup first, and install it at your own risk.
+> **Not yet tested on a real FM-1.** 3.2.1 passes its tests on a computer. The version before it, 3.2, is installed and
+> working on Nola Drift's own (one unit, 28 December 2026). It is custom firmware: save a backup first, and install it at your own risk.
 
-## New in 3.2
+## New in 3.2.1
 
-Everything since 2.0. (3.0 and 3.1 were not public.)
+Everything since 2.0. (3.0 to 3.2 were not public.)
 
 - **Haunt.** Notes you delete leave ghosts. Turn HAUNT up and they come back now and then, faint and a little late. It is
   off until you turn it up, and a delete is still a delete. [How](#haunt)
-- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, one of 111 lines
+- **The Low Way screen.** Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, flapping about, one of 111 lines
   from her [Low Way](https://noladrift.com/the-low-way/), and one of her Drift Glyphs. [How](#the-low-way-screen)
 - **The Oracle.** A key draws one of the 22 major tarot cards, and the card becomes a piece of music. [How](#the-oracle)
 - **Long notes in one turn.** On SEQ › STEP, the PRESETS knob makes a note longer or shorter. [How](#long-notes)
 - **All 64 patterns in the backup.** The web editor's *Save backup* and *Restore backup* include them. [How](#backup)
 - **Its own start-up sequence**, made from Nola Drift's *A Mirror Without a Face*. It is pattern A01 too, until you save
   something of yours there. GHOULBOX's DUNGEON is still on HOME › SCENES.
-- **Eight new sounds:** STATIC VEIL (ANALOG), GHOST RADIO (LOFI), HAUNTED OOH (VOICE), THE LOW WAY (TRIO), TAPE ORGAN
+- **Eight new sounds:** STATIC VEIL (ANALOG), GHOST RADIO (LOFI), HAUNTED OHHH (VOICE), THE LOW WAY (TRIO), TAPE ORGAN
   (WHEEL), BELL TOWER (PHYS), and two made from Nola Drift's own recordings, MOTHLIGHT and DROWNED KEYS (GRAIN).
 - **A new look:** Nola Drift's colours (DRIFT, the default), her moth and her Drift Glyphs. GHOULBOX's look is still in the
   menu as CRYPT.
@@ -121,7 +121,7 @@ patterns do not work there.
 ## Building
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.2` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v3.2.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

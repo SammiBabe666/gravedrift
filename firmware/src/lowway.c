@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Nola Drift (on GHOULBOX by Jason Persinger, on Felucca by Leo Kuroshita, Hügelton Instruments) */
 /* GRAVEDRIFT 3.2: the Low Way screen. The panel left alone for HOME > HAUNT's LOW WAY minutes (2; OFF: never): the moth
- * drifts in the dark over a line of The Low Way and a Drift Glyph (tools/gen_drift_glyphs.py). The sound goes on
+ * flies in the dark over a line of The Low Way and a Drift Glyph (tools/gen_drift_glyphs.py). The sound goes on
  * and MIDI plays; nothing is swallowed: the first press, key or turn does its job and brings the page back in the same
  * frame (unlike SCREEN OFF, which comes later and darkens this too). Never over a dialog, the count-in or UPDATE MODE:
  * they count as input (ui.c scr_frame) */
@@ -129,6 +129,33 @@ static struct {
 } lw;
 static uint8_t lw_first;                     /* the line the next one begins with */
 
+/* her wings, seen from above: the moth on the canvas drawn again with the wings narrower, open 256 (spread) .. 90 (raised).
+ * The body and the feelers (MO_BODY px to each side) stay. The copy goes behind the canvas, in cv_px's unused end */
+#define MO_BODY 5
+static void moth_fold(uint32_t open)
+{
+    const int32_t mid = 2 + (int32_t)GB_MOTH_W / 2;
+    uint32_t x, y;
+    uint16_t *was = cv_px + cv_w * cv_h, bg = swap16(T_BG);
+    memcpy(was, cv_px, cv_w * cv_h * 2u);
+    for (y = 0; y < cv_h; y++)
+        for (x = 0; x < cv_w; x++) {
+            int32_t d = (int32_t)x - mid, a = d < 0 ? -d : d;
+            if (a <= MO_BODY)
+                continue;
+            a = MO_BODY + (int32_t)((uint32_t)(a - MO_BODY) * 256u / open);
+            d = mid + (d < 0 ? -a : a);
+            cv_px[y * cv_w + x] = d >= 0 && d < (int32_t)cv_w ? was[y * cv_w + (uint32_t)d] : bg;
+        }
+}
+/* six beats, then a glide with the wings spread */
+static uint32_t moth_open(uint32_t t)
+{
+    uint32_t p = t % 5600u;
+    if (p >= 6u * 560u)
+        return 256;
+    return 256u - (uint32_t)(((32768 - sine_i((p % 560u) * (0xFFFFFFFFu / 560u) + 0x40000000u)) * 83) >> 15);
+}
 static void lowway_moth(uint32_t t)
 {
     int32_t x = 84 + ((sine_i(t * 137000u) * 74) >> 15), y = 44 + ((sine_i(t * 311000u + 0x30000000u) * 28) >> 15);
@@ -141,6 +168,8 @@ static void lowway_moth(uint32_t t)
     cv_begin(GB_MOTH_W + 4u, GB_MOTH_H + 4u, T_BG);
     cv_oy = 0;
     cv_alpha_hc(2, 2, GB_MOTH_W, GB_MOTH_H, GB_MOTH, GB_HC, ramp(swap16(ramp(T_ACCENT, T_BG)[a > 15u ? 15u : a]), T_BG));
+    if (moth_open(t) < 256u)
+        moth_fold(moth_open(t));
     cv_blit((uint32_t)x, (uint32_t)y);
 }
 static void lowway_words(uint32_t say, uint32_t lvl)
@@ -185,7 +214,7 @@ static int lowway_frame(uint32_t idle)
         lw.lvl = (uint8_t)lvl;
         lw.say = (uint8_t)say;
         lowway_words(say, lvl);
-    } else if (fm1_ms - lw.tm >= 50u) {                /* (one of them a frame) */
+    } else if (fm1_ms - lw.tm >= 40u) {                /* (one of them a frame) */
         lowway_moth(t);
     }
     return 1;
