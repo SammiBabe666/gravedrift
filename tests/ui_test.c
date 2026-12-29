@@ -2602,6 +2602,43 @@ static int test_presets_knob(void)
         cursor_set(2); turn(EN_PRESET, -20);
         ok &= msg_is("LENGTH 1") && t->step[2].time == ST_NOTE && t->step[2].n == 3u && t->step[3].time == ST_REST;
         bad += check("  left: shorter, from any step of it; never less than the note", ok);
+        {   /* 4.4.1: the footer names PRESETS exactly where a turn finds a note, and looking changes nothing */
+            uint32_t r, k, h = 7u, wrong = 0, yes = 0, no = 0;
+            for (r = 0; r < 400u; r++) {
+                step_t keep[NSTEP];
+                for (k = 0; k < 16u; k++) {
+                    step_clear(&t->step[k]);
+                    h = h * 1664525u + 1013904223u;
+                    if ((h >> 28) < 4u) t->step[k] = (step_t){{60}, 1, ST_NOTE, 0, 90};
+                    else if ((h >> 28) < 9u) t->step[k].time = ST_TIE;
+                }
+                memcpy(keep, t->step, sizeof keep);
+                for (k = 0; k < 16u; k++) {
+                    int said;
+                    cursor_set((int32_t)k);
+                    said = note_len_hint();
+                    frame();
+                    wrong += memcmp(keep, t->step, sizeof keep) != 0;
+                    ui_message("-");
+                    note_len_turn(1);
+                    wrong += said != !msg_is("NO NOTE HERE");
+                    if (said) yes++; else no++;
+                    memcpy(t->step, keep, sizeof keep);
+                }
+            }
+            bad += check("  4.4.1: the footer's PRESETS hint is there exactly when it would work", !wrong && yes > 500u && no > 500u);
+            for (k = 0; k < 16u; k++) step_clear(&t->step[k]);
+            t->step[2] = (step_t){{60}, 1, ST_NOTE, 0, 90};
+            cursor_set(2);
+            ok = note_len_hint();
+            song.playing = 1; ok &= !note_len_hint(); song.playing = 0;
+            ui.home = 1; ok &= !note_len_hint(); ui.home = 0;
+            go_page(GR_BANKS); ok &= !note_len_hint(); go_page(GR_ROLL); cursor_set(2);
+            bad += check("  .. not while it plays, nor on another page", ok && note_len_hint());
+            for (k = 0; k < 16u; k++) step_clear(&t->step[k]);
+            t->step[2] = (step_t){{60, 64, 67}, 3, ST_NOTE, 0, 100};
+            t->step[8] = (step_t){{62}, 1, ST_NOTE, 0, 90};
+        }
         cursor_set(8); turn(EN_PRESET, 30);
         ok = msg_is("END OF PATTERN") && t->step[15].time == ST_TIE && t->step[16].time == ST_REST && t->step[0].time == ST_REST;
         bad += check("  up to the pattern's end, not past it", ok);

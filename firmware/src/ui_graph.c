@@ -1327,15 +1327,18 @@ static void graph_banks(void)
     } else {
         str_cpy(s + 4, "NOT SAVED", 12);
     }
-    cv_text_on(12, 10, &AF_S, s, T_MID, T_SURF);
+    cv_text_on(12, 7, &AF_S, s, T_MID, T_SURF);
     if (pb.armed && pb.next < PB_N) {
         str_cpy(s, "NEXT ", 16);
         bank_name(s + 5, pb.next);
-        cv_text_r(228, 10, &AF_S, s, T_ACCENT, T_SURF);
+        cv_text_r(228, 7, &AF_S, s, T_ACCENT, T_SURF);
+    } else {                                          /* 4.4.1: how to switch, said on the page */
+        cv_text_r(228, 7, &AF_S, "WHITE KEY: SWITCH", T_TEXT, T_SURF);
     }
+    cv_text_in(0, 102, 240, &AF_S, "BLACK KEYS 1-4: BANK A-D", T_MID, T_SURF);
     for (i = 0; i < PB_PATS; i++) {
         uint32_t id = b * PB_PATS + i;
-        int32_t x = 13 + 27 * (int32_t)(i % 8u), y = 32 + 40 * (int32_t)(i / 8u);
+        int32_t x = 13 + 27 * (int32_t)(i % 8u), y = 27 + 38 * (int32_t)(i / 8u);
         int on = id == pb.cur, wait = pb.armed && id == pb.next, used = bank_used(id);
         uint16_t bg = on ? T_THEME : used ? ux_mix(T_SURF, i & 1u ? T_THEME : T_ACCENT, 38) : T_SURF;
         uint16_t fg = on ? T_INK : used ? T_TEXT : T_MID;

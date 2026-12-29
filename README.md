@@ -192,7 +192,7 @@ The FM-1's keys do not feel how hard you press. These two bring that back to a s
 ## Patterns
 
 - **SEQ › BANKS.** Tap SEQ until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys pick a pattern.
-  While playing, the new pattern comes in when the loop ends; press the key again to bring it in at the next step.
+  While playing, the new pattern comes in when the loop ends; press the key again to bring it in at the next step. The page says which keys do what (4.4.1).
 - **Saving.** Stop, press an empty pattern's key, press OCT+. It asks before it writes over another pattern.
 - **A safety net.** Hold SAVE on BANKS to bring back steps you switched away from without saving.
 - **Over MIDI.** Program changes 0 to 63 are A01 to D16, the same range the Roland P-6 uses for its 64 patterns. The
@@ -224,6 +224,7 @@ A song plays your saved patterns one after another. It has 32 places, and each h
 
 On SEQ › STEP, turn **KNOB 1** to your note, then turn **PRESETS**: right for longer, left for shorter, a step per click. It
 stops at the next note and never writes over one. In step recording it works on the note you just entered.
+While stopped, the bottom of the screen says so when you are on a note (4.4.1).
 
 ## In-scale keys
 
@@ -258,6 +259,9 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 patterns alone.
 
 ## What changed
+
+**New in 4.4.1:** two reminders on the screen. BANKS says which keys switch the pattern and the bank, and STEP says that PRESETS sets
+the note's length. Nothing works differently.
 
 **New in 4.4:** **[SONG](#song)** plays your patterns in the order you choose, up to 32 places. It replaces the old SONG page, which could only
 use the steps of the four saved projects.
@@ -303,7 +307,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

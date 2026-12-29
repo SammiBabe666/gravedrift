@@ -758,6 +758,20 @@ static void sound_name(const track_t *t, char *b)
         str_cpy(b, e->presets[t->preset % e->npresets].name, 16);
 }
 
+/* GRAVEDRIFT 4.4.1: SEQ > STEP, stopped, the cursor where PRESETS makes a note longer (ui_input.c note_len_turn: on the
+ * note, on a TIE of it, on the empty step just after it): the footer says so where the sound's name is */
+static int note_len_hint(void)
+{
+    const track_t *t = TSEL;
+    uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), at = ui.cursor < len ? ui.cursor : len - 1u;
+    if (ui.home || cur_page()->graph != GR_ROLL || drum_track(t) || song.playing || chain_busy() || lock_held())
+        return 0;
+    if (at && (t->step[at].time == ST_REST || (t->step[at].time == ST_NOTE && !step_on(&t->step[at]))))
+        at--;
+    while (at && t->step[at].time == ST_TIE)
+        at--;
+    return step_on(&t->step[at]);
+}
 static void draw_foot(void)
 {
     char s[48], pn[16], ti[20];
@@ -788,6 +802,7 @@ static void draw_foot(void)
         foot_hint(ha, hb);
         sig += str_hash(str_hash(act_ready() ? 7u : 3u, ha), hb) + foot_rename() * 7717u;
     }
+    sig += (uint32_t)note_len_hint() * 0x2A6D5u;
     if (grid_on())
         sig += 0x51EDu + (uint32_t)black_held(GK_ACC) * 977u;
     if (!ui.force && sig == ui.foot_sig)
@@ -852,6 +867,9 @@ static void draw_foot(void)
             tx = r - text_w(&AF_S, ti) - (pi != ICON_NONE ? 16 : 0);   /* would be cut (MENU > LARGE) */
         }
         x = 8;
+        if (note_len_hint()) {
+            cv_key_hint(x, 20, KC_PRESETS, "NOTE LENGTH", 1, T_SURF);
+        } else {
         if (FELUCCA_ICONS) {
             if (ei != ICON_NONE)
                 GFX_HOOK_ALIGN(0, 19 + AF_S_CAP_Y, 0, 19 + AF_S_CAP_Y + AF_S_CAP_H, AL_V,
@@ -860,6 +878,7 @@ static void draw_foot(void)
         }
         x = cv_text_fit(x, 19, &AF_S, ename, T_THEME, T_SURF, 80);
         cv_free_text(x + 10, 19, &AF_S, pn, T_TEXT, T_SURF, tx - 12 - (x + 10));
+        }
         if (pi != ICON_NONE) {
             GFX_HOOK_ALIGN(0, 19 + AF_S_CAP_Y, 0, 19 + AF_S_CAP_Y + AF_S_CAP_H, AL_V,
                            "footer icons on the names' line");
