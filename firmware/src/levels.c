@@ -2,11 +2,13 @@
  * Copyright (C) 2026 Nola Drift */
 /* GRAVEDRIFT 4.4.2: even levels. Every factory sound was as loud as it came out, 29 dB between LUTE and MONKS, and two of the
  * loud ones together distorted. Now each sound has a trim of its own, in half dB, that brings them all to one loudness, about
- * the middle of what they were (so MASTER, TAPE, BLOOM, the ambience and the click are as they were), and the mixer reads
+ * the middle of what they were (so TAPE, BLOOM, the ambience and the click stay in balance; MASTER is as it was), and the mixer reads
  * 0 dB where a voice starts (LEVEL 104, the default it always was). The trim is no parameter: it goes with the sound's engine
- * and preset number. Measured at LEVEL 104: mostly (4/5) the loudness as headphones or an amp give it (LUFS: the loudest
- * 0.4 s and 0.1 s, notes and chords, three octaves), a little (1/5) as the FM-1's own speaker does (nothing deep: a dark sound
- * is far quieter there). The target is HURDY GURDY. tests/levels_test.c measures them again and fails when a sound strays.
+ * and preset number. Measured at LEVEL 104 on notes and chords over three
+ * octaves: half their energy (LUFS: the loudest 0.4 s and 0.1 s), half their loudness as an ear adds it up over its bands
+ * (after Zwicker: a dark sound is quieter than it measures, a buzzing one louder). The target is HURDY GURDY, the share of
+ * each set by Nola's ear on headphones, REN ORGAN and STATIC VEIL exactly; the deepest are held 7 dB lower at the most so they
+ * do not boom. tests/levels_test.c measures them again and fails when a sound strays.
  *
  * What is saved stays as it was: a project's LEVELs load as they were set (the mixer's numbers read 4 dB higher than
  * before: 0 dB was 112), and nothing in a store changed. The mixer of the last session goes to 0 dB once (project.c
@@ -17,21 +19,21 @@
 #define LEVEL_0DB 104                                   /* params.c P_LEVEL's default: 0 dB on the mixer */
 #define GB_MIG_LEVELS 8u                                /* favorites.factory[15][28], as settings_persist.c's GB_MIG_*: done */
 #define LEVEL_GAIN_MAX 32767                            /* Q12, +18 dB: (8 loud voices >> 2) x this fits 32 bits */
-static const int8_t TRIM_ANALOG[] = {2, 2, 14, -5, 18, 5, 1, 13, 12, 1, -8, -7, 3, -6, 0, 11, 5};
-static const int8_t TRIM_PHASE[] = {-10, -16, -10, 17, 12, 3, -10};
-static const int8_t TRIM_LOFI[] = {4, 19, 0, 15, 5, 2, -3, 1, -4};
-static const int8_t TRIM_SAMPLE[] = {-2, -2, -4, -5, -3, 4, -14, -5, 0, 3, 9, -2, -5, -1, -10, 3, -7, -9, 0, -7, -6, -11};
-static const int8_t TRIM_VOICE[] = {-16, -7, 2, -1, -22, -19, 9, -18, -24};
-static const int8_t TRIM_TRIO[] = {19, 0, -5, 21, -4, -2, -3, -7, 2, 8};
-static const int8_t TRIM_WHEEL[] = {2, 6, 2, 8, 1, 6, -6, -2, 8, 1};
-static const int8_t TRIM_GRAIN[] = {12, 17, 13, 7, 8, 11};
-static const int8_t TRIM_PHYS[] = {8, 16, 32, 26, 25, 13, 6, 10, 33, 37, 29, 18, 6, 1};
-static const int8_t TRIM_NOISE[] = {10, 12, 12, 16, 14, 35};
-static const int8_t TRIM_FM6[] = {0, 12, 18, 8, 12, 24, 15, 18, 9, 12, 10, 8, 14, 4, 16};
-static const int8_t TRIM_GURDY[] = {5, 0, 6, 2, 4, 2};
-static const int8_t TRIM_LUNG[] = {6, 7};
-static const int8_t TRIM_BONE[] = {-4, -7, -11};
-static const int8_t TRIM_GLASS[] = {-9, -8, -3};
+static const int8_t TRIM_ANALOG[] = {-2, 8, 10, -3, 14, 1, 5, 23, 8, -3, -7, -6, 12, 1, 5, 21, 19};
+static const int8_t TRIM_PHASE[] = {-14, -20, -4, 13, 20, -1, -3};
+static const int8_t TRIM_LOFI[] = {0, 15, -4, 11, 1, 9, -6, 10, -4};
+static const int8_t TRIM_SAMPLE[] = {-6, -6, -8, -9, -7, -1, -6, 0, 8, 3, 7, -2, -2, 2, -1, 1, -5, -4, -3, -2, 0, -2};
+static const int8_t TRIM_VOICE[] = {-14, -11, 9, -5, -14, -16, 9, -9, -17};
+static const int8_t TRIM_TRIO[] = {15, -4, -6, 17, -9, 0, -1, -5, -1, 14};
+static const int8_t TRIM_WHEEL[] = {-1, 2, -2, 18, -3, 15, -7, 4, 18, 10};
+static const int8_t TRIM_GRAIN[] = {21, 13, 17, 3, 7, 15};
+static const int8_t TRIM_PHYS[] = {4, 21, 28, 22, 21, 9, 2, 6, 36, 36, 29, 18, 3, 3};
+static const int8_t TRIM_NOISE[] = {6, 8, 8, 12, 9, 25};
+static const int8_t TRIM_FM6[] = {-4, 10, 14, 4, 22, 20, 11, 14, 19, 18, 18, 18, 24, 10, 26};
+static const int8_t TRIM_GURDY[] = {1, -2, 0, -3, 3, -3};
+static const int8_t TRIM_LUNG[] = {6, 4};
+static const int8_t TRIM_BONE[] = {6, -1, -3};
+static const int8_t TRIM_GLASS[] = {1, 1, 2};
 static const struct { const int8_t *t; uint8_t n; } TRIMS[NENGINES] = {
     [0] = {TRIM_ANALOG, sizeof TRIM_ANALOG},
     [2] = {TRIM_PHASE, sizeof TRIM_PHASE},

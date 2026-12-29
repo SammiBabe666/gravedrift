@@ -266,7 +266,7 @@ patterns alone.
 
 **New in 4.4.2:** even levels. The sounds used to be as much as 29 dB apart, and two loud ones together could distort. Now all 92 are about
 as loud as each other, and 0 dB in the mixer is the normal level for every voice. The first time it starts, the mixer goes to 0 by
-itself, once. MASTER works as it did. The loud sounds, most of all the choirs, are quieter than they were, and the quiet ones louder.
+itself, once. MASTER works as it did. Some sounds are louder than they were, and some quieter.
 Your saved projects are not changed: a voice you had turned down in one stays down, and the mixer shows it 4 dB higher (what said -16
 says -12). Turn it to 0 if you had it down only for the loudness, and save.
 

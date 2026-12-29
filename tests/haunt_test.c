@@ -85,7 +85,7 @@ int main(void)
           double l[2]; uint32_t q;
           if (preset_hidden(ENGINES[e], p) || e == ENGI_DRUM) continue;
           for (q = 0; q < 2u; q++) APART(
-              ui_power_on(); song.master_q12 = 4096; hn.amt = 0; memset(hn.t, 0, sizeof hn.t);
+              ui_power_on(); song.master_q12 = 1024;   /* (half the knob: clear of the limiter, which would hold back the note and not its ghost) */ hn.amt = 0; memset(hn.t, 0, sizeof hn.t);
               for (i = 0; i < NTRK; i++) track_defaults_steps(&trk[i]);
               trk[0].eng_req = (uint8_t)e; apply_preset_to(&trk[0], p); run_ms(200); silence();
               trk[0].p[P_VOICE] = V_POLY;
