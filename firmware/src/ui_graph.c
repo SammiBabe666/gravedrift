@@ -1333,7 +1333,7 @@ static void graph_banks(void)
         bank_name(s + 5, pb.next);
         cv_text_r(228, 7, &AF_S, s, T_ACCENT, T_SURF);
     } else {                                          /* 4.4.1: how to switch, said on the page */
-        cv_text_r(228, 7, &AF_S, "WHITE KEY: SWITCH", T_TEXT, T_SURF);
+        cv_text_r(228, 7, &AF_S, "WHITE KEY: LOAD", T_TEXT, T_SURF);
     }
     cv_text_in(0, 102, 240, &AF_S, "BLACK KEYS 1-4: BANK A-D", T_MID, T_SURF);
     for (i = 0; i < PB_PATS; i++) {

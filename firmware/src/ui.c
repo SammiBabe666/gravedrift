@@ -192,7 +192,7 @@ static struct {
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ANSWER,
-       CF_BANK_OVR, CF_BANK_ERASE, CF_HOLD };   /* CF_ANSWER (3.3):
+       CF_BANK_OVR, CF_BANK_ERASE, CF_HOLD, CF_BANK_LEAVE };   /* CF_ANSWER (3.3):
                                    * an answer over steps that are there (confirm_trk: the phrase's length) */   /* ui.confirm: TOOLS' clears;
                                    * SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE */

@@ -1623,6 +1623,8 @@ static void ui_input(void)
                 hold_put();
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
                 bank_put(ui.confirm_trk, kind == CF_BANK_ERASE);
+            } else if (kind == CF_BANK_LEAVE) {          /* 4.4.1: saved first, then the other one */
+                bank_leave(ui.confirm_trk, 1);
             } else if (kind == CF_INIT_SOUND) {
                 if (!chain_busy()) { set_engine(TSEL->eng_req); ui_message("SOUND INIT"); }
             } else {
@@ -1641,8 +1643,11 @@ static void ui_input(void)
                 }
             }
         } else if (oct & 1u) {
+            uint32_t kind = ui.confirm;
             ui.confirm = 0;
             ui.force = 1;
+            if (kind == CF_BANK_LEAVE)                  /* (not saved: the other one all the same) */
+                bank_leave(ui.confirm_trk, 0);
         }
         if (!ui.confirm && hold_page())                 /* (4.3: ANSWER, MUTATE: KEEP is ready again, yes or no) */
             ui.act = 4u;

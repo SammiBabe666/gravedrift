@@ -15,12 +15,14 @@ static struct {
 } kept_idea __attribute__((section(".pool")));
 static int autosave_quiet(void);                        /* (project.c) */
 
+/* .. nor the one opened blank and being written in (4.4.1: pb.cur, not saved yet) */
+static int hold_taken(uint32_t id) { return bank_used(id) || id == pb.cur; }
 /* where the next one goes: the empty pattern picked with KNOB 3, else the first empty one after it (none picked: from this
  * bank's first); PB_N: all 64 are full */
 static uint32_t hold_room(void)
 {
     uint32_t i, b = kept_idea.to ? kept_idea.to - 1u : bk_sel / PB_PATS * PB_PATS;
-    for (i = 0; i < PB_N && bank_used((b + i) % PB_N); i++)
+    for (i = 0; i < PB_N && hold_taken((b + i) % PB_N); i++)
         ;
     return i < PB_N ? (b + i) % PB_N : PB_N;
 }
@@ -44,7 +46,7 @@ static uint8_t hold_turn(uint32_t bank, int32_t s)
         i = (at + PB_N - b) % PB_N;                     /* (its place in the turn) */
         do
             i += (uint32_t)d;
-        while (i < PB_N && bank_used((b + i) % PB_N));
+        while (i < PB_N && hold_taken((b + i) % PB_N));
         if (i < PB_N)
             kept_idea.to = (uint8_t)((b + i) % PB_N + 1u);
         else if (d < 0)
@@ -132,7 +134,7 @@ static void hold_tick(void)
     if (ms < 1000u || (ms < 4000u && !autosave_quiet()))
         return;
     ms = kept_idea.id - 1u;
-    if (bank_used(ms)) {                                /* (taken meanwhile, by the editor: the next empty one) */
+    if (hold_taken(ms)) {                                /* (taken meanwhile, by the editor: the next empty one) */
         kept_idea.id = 0;
         ms = hold_room();
         if (ms >= PB_N) {

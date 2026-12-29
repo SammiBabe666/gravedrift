@@ -191,9 +191,12 @@ The FM-1's keys do not feel how hard you press. These two bring that back to a s
 
 ## Patterns
 
-- **SEQ › BANKS.** Tap SEQ until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys pick a pattern.
-  While playing, the new pattern comes in when the loop ends; press the key again to bring it in at the next step. The page says which keys do what (4.4.1).
-- **Saving.** Stop, press an empty pattern's key, press OCT+. It asks before it writes over another pattern.
+- **SEQ › BANKS.** Tap SEQ until BANKS shows. The first 4 black keys pick bank A to D, the 16 white keys load a pattern.
+  While playing, the new pattern comes in when the loop ends; press the key again to bring it in at the next step.
+- **A new pattern.** Press an empty pattern's key: it opens blank. Write in it, press STOP, go back to BANKS and press OCT+ to save it.
+- **It asks first.** Stopped, with changes that are not saved, a key asks: SAVE A02 FIRST? OCT+ saves, then loads the other one. OCT- loads it
+  without saving. While playing it never asks, because nothing can be saved then.
+- **A copy.** Stop, turn KNOB 2 to another pattern (the red line moves, nothing loads), press OCT+. It asks before it writes over one.
 - **A safety net.** Hold SAVE on BANKS to bring back steps you switched away from without saving.
 - **Over MIDI.** Program changes 0 to 63 are A01 to D16, the same range the Roland P-6 uses for its 64 patterns. The
   channel is MENU › MIDI › PATTERN CH: 9 to begin with, 1 to 16, or OFF.
@@ -260,8 +263,8 @@ patterns alone.
 
 ## What changed
 
-**New in 4.4.1:** two reminders on the screen. BANKS says which keys switch the pattern and the bank, and STEP says that PRESETS sets
-the note's length. Nothing works differently.
+**New in 4.4.1:** on [BANKS](#patterns) every white key loads its pattern. An empty one opens blank, ready to write in, and if you have changes that
+are not saved it asks first. BANKS now says which keys do what, and STEP says that PRESETS sets the note's length.
 
 **New in 4.4:** **[SONG](#song)** plays your patterns in the order you choose, up to 32 places. It replaces the old SONG page, which could only
 use the steps of the four saved projects.

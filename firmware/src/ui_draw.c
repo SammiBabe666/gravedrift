@@ -1401,6 +1401,22 @@ static void confirm_text(char *a, char *b)
         bank_name(a + str_len(a), k % PB_N);
         str_cpy(a + str_len(a), "?", 2);
         break;
+    case CF_BANK_LEAVE:                              /* 4.4.1 (bank_ui.c bank_press) */
+        if (k == bk_to && pb.cur >= PB_N) {
+            str_cpy(a, "KEEP THIS IN ", 24);
+            str_cpy(b, "NO: OPEN IT EMPTY", 24);
+        } else {
+            str_cpy(a, pb.cur < PB_N ? "SAVE " : "SAVE IN ", 24);
+            if (k != bk_to) {
+                str_cpy(b, "THEN LOAD ", 24);
+                bank_name(b + 10, bk_to % PB_N);
+            } else {                                   /* (the key of the one being changed) */
+                str_cpy(b, bk_had ? "NO: LOAD SAVED ONE" : "NO: NOT YET", 24);
+            }
+        }
+        bank_name(a + str_len(a), k % PB_N);
+        str_cpy(a + str_len(a), k != bk_to ? " FIRST?" : "?", 8);
+        break;
     case CF_INIT_SOUND:
         str_cpy(a, "INITIALIZE SOUND?", 24);
         break;

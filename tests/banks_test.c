@@ -58,7 +58,80 @@ static void fill(uint32_t note, uint32_t len)          /* a pattern to know agai
     }
 }
 static int is(uint32_t note, uint32_t len) { uint32_t t; for (t = 0; t < NTRK; t++) if (trk[t].step[0].note[0] != note + t || trk[t].p[P_SLEN] != (int)len) return 0; return 1; }
-static void octup(void) { press(B_OCTUP); }
+static void octup(void) { press(B_OCTUP); frame(); }      /* (the tap acts as it is let go: a pass more) */
+static void octdn(void) { press(B_OCTDN); frame(); }
+static int blank(void) { uint32_t i; for (i = 0; i < NTRK; i++) if (!seq_is_empty(&trk[i])) return 0; return !motion.count; }
+static int holds(uint32_t id, uint32_t note) { static chain_pattern_t h; return !bank_fetch(id, &h) && h.step[0][0].note[0] == note; }
+/* 4.4.1: every white key loads, an empty pattern blank; stopped with steps not saved it asks first */
+static int press_test(void)
+{
+    int bad = 0, ok; uint32_t i, n, k, sw;
+    static chain_pattern_t q;
+    BANKS_FLASH(); ui_power_on(); gb_scene_load(0); bank_boot(); bank_forget(); pb.kept = 0; bk_sel = 0; go_title("BANKS");
+    n = bk_seq; key(white(4));
+    bad += check("4.4.1 nothing written yet: an empty pattern opens, no question", !ui.confirm && pb.cur == 4 && blank() && bk_seq == n);
+    fill(41, 16); run_ms(400); ui.act = 4; octup(); bad += check("  OCT+ saves right there, no question", !ui.confirm && holds(4, 41) && pb.cur == 4);
+    key(white(7)); bad += check("saved: an empty one opens blank at once, no question", !ui.confirm && blank() && pb.cur == 7 && !pb.kept && holds(4, 41));
+    trk[0].p[P_SLEN] = 32; ui.home = 1; ui.force = 1; frame(); bad += check("  HOME is empty", ui.home && blank()); go_title("BANKS");
+    key(white(4)); bad += check("  back: the saved one is as it was", is(41, 16) && !ui.confirm);
+    key(white(7)); fill(42, 16); key(white(4)); bad += check("a new one with notes: asks SAVE A08 FIRST", ui.confirm == CF_BANK_LEAVE && ui.confirm_trk == 7u && is(42, 16));
+    { char a[24], b[24]; confirm_text(a, b); bad += check("  in words", str_eq(a, "SAVE A08 FIRST?") && str_eq(b, "THEN LOAD A05")); }
+    octup(); bad += check("  yes: A08 saved, then A05 is there", holds(7, 42) && is(41, 16) && pb.cur == 4 && !ui.confirm && !pb.kept);
+    fill(43, 16); key(white(7)); octdn(); bad += check("  no: A08 is there, A05 as it was saved, the steps kept", is(42, 16) && holds(4, 41) && pb.kept);
+    bank_back(); frame(); bad += check("  SAVE held: back, as A05's", is(43, 16) && pb.cur == 4);
+    key(white(4)); ok = ui.confirm == CF_BANK_LEAVE; { char a[24], b[24]; confirm_text(a, b); ok &= str_eq(a, "SAVE A05?") && str_eq(b, "NO: LOAD SAVED ONE"); } octup();
+    bad += check("its own key: asks, yes saves and stays", ok && is(43, 16) && holds(4, 43));
+    key(white(9)); fill(44, 16); key(white(9)); { char a[24], b[24]; confirm_text(a, b); ok = str_eq(a, "SAVE A10?") && str_eq(b, "NO: NOT YET"); } octdn();
+    bad += check("a new one's own key: no keeps writing, nothing wiped", ok && is(44, 16) && pb.cur == 9 && !bank_used(9));
+    key(white(4)); octup(); fill(0, 0); trk[0].p[P_SLEN] = 16; key(white(9)); bad += check("a saved one cleared: never asks to save the nothing over it", !ui.confirm && is(44, 16) && holds(4, 43));
+    /* after a power-off the steps are there and no pattern's: found, or asked about */
+    bank_forget(); key(white(4)); bad += check("after a power-off, steps that are A10's: known again, no question", !ui.confirm && is(43, 16));
+    bank_forget(); fill(45, 16); key(white(4)); { char a[24], b[24]; confirm_text(a, b); ok = str_eq(a, "SAVE IN A01 FIRST?") && str_eq(b, "THEN LOAD A05"); } octup();
+    bad += check("  never saved: SAVE IN the first empty one", ok && holds(0, 45) && is(43, 16) && pb.cur == 4);
+    bank_forget(); fill(46, 16); key(white(2)); { char a[24], b[24]; confirm_text(a, b); ok = str_eq(a, "KEEP THIS IN A03?") && str_eq(b, "NO: OPEN IT EMPTY"); } octup();
+    bad += check("  never saved, an empty one: yes keeps it there", ok && holds(2, 46) && is(46, 16) && pb.cur == 2 && !bank_dirty());
+    /* the music becomes something else while it asks */
+    fill(47, 16); key(white(4)); ok = ui.confirm == CF_BANK_LEAVE; pb.ch = 9; ui_pch = 0; midi_event(0xC0u, 8, 7, 0); run_ms(64); n = bk_seq;
+    bad += check("a program change while it asks: the question goes", ok && !ui.confirm && is(42, 16)); octup(); bad += check("  OCT+ then writes over nothing else", holds(2, 46) && holds(4, 43));
+    key(white(2)); fill(48, 16); key(white(4)); bank_forget(); bad += check("a project loaded while it asks: gone too", !ui.confirm && holds(2, 46));
+    key(white(2)); octdn(); key(white(2)); fill(49, 16); key(white(11)); seq_start(); render(64); octup(); bad += check("started while it asks: nothing written, nothing lost", is(49, 16) && holds(2, 46) && !bank_used(11)); seq_stop(); run_ms(64);
+    /* playing: never asks */
+    key(white(2)); octdn(); bank_go(2, PB_AT_END); fill(50, 16); seq_start(); render(64); for (i = 0; i < 40u && trk[0].seq_idx != 5u; i++) run_ms(32);
+    key(white(11)); ok = !ui.confirm && is(50, 16) && pb.armed == PB_AT_END && pb.next == 11; sw = pb.swaps; for (i = 0; i < 300u && pb.armed; i++) { k = trk[0].seq_idx; run_ms(16); }
+    bad += check("playing: an empty one waits for the loop's end, no question, then blank", ok && k == 15u && pb.swaps == (uint8_t)(sw + 1u) && blank() && pb.cur == 11 && song.playing && pb.kept);
+    fill(51, 16); key(white(11)); bad += check("  its own key while it plays: the new notes stay", is(51, 16) && !pb.armed);
+    key(white(4)); key(white(11)); run_ms(4000); bad += check("  .. and takes back a switch that waits", is(51, 16) && !pb.armed);
+    midi_event(0xC0u, 8, 40, 0); run_ms(64); bad += check("  a program change to an empty one: still nothing", is(51, 16) && !pb.armed && pb.cur == 11); seq_stop(); run_ms(64);
+    kept_idea.to = 0; bk_sel = 11; ok = !bank_used(11); for (i = 0; i < 11u; i++) if (!bank_used(i)) { pb_capture(&q); bank_write(i, &q); }
+    bad += check("ANSWER's and MUTATE's next empty one is never the one being written in", ok && hold_room() == 12u);
+    /* any order of presses against a plain model: what is saved, what plays, what was kept */
+    { static uint32_t mod[PB_N], liv, sav, cur, kep, h = 11, wrong = 0, asks = 0, note = 1; static const uint8_t SPOT[6] = {0, 1, 2, 16, 17, 40};
+      BANKS_FLASH(); bank_boot(); bank_forget(); pb.kept = 0; fill(0, 0); bk_sig = 0; memset(mod, 0, sizeof mod); liv = sav = 0; cur = PB_NONE; kep = 0; (void)kep;
+      #define LIVE(x) do { liv = (x); if (liv) { fill(0, 0); trk[0].step[0].n = 1; trk[0].step[0].time = ST_NOTE; trk[0].step[0].note[0] = (uint8_t)(liv & 127u); trk[1].step[0].n = 1; trk[1].step[0].time = ST_NOTE; trk[1].step[0].note[0] = (uint8_t)(liv >> 7 & 127u); } else fill(0, 0); { uint32_t z; for (z = 0; z < NTRK; z++) trk[z].p[P_SLEN] = 16; } } while (0)
+      for (i = 0; i < 6000u; i++) {
+        uint32_t id, r, before, dirty; h = h * 1664525u + 1013904223u; r = h >> 24; id = SPOT[(h >> 12) % 6u];
+        if (r < 90u) { LIVE(note); note = note % 16000u + 1u; frame(); }
+        else if (r < 100u) { LIVE(0); frame(); }
+        else if (r < 125u) { bk_sel = (uint8_t)id; ui.act = 4; if (mod[id] && id != cur) { octup(); wrong += ui.confirm != CF_BANK_OVR; octup(); } else octup(); mod[id] = liv ? liv : 0xFFFFu; cur = id; sav = liv; }
+        else { before = liv; bk_sel = (uint8_t)(id / 16u * 16u + bk_sel % 16u);
+          if (cur == PB_NONE && liv) { uint32_t z; for (z = 0; z < PB_N; z++) if (mod[z] == liv) { cur = z; sav = liv; break; } }
+          dirty = liv && (cur == PB_NONE || liv != sav); key(white(id % 16u));
+          wrong += (ui.confirm == CF_BANK_LEAVE) != (dirty != 0);
+          if (dirty) { uint32_t to = cur, own = id == cur, z; asks++; wrong += liv != before; if (to == PB_NONE) { to = id; for (z = 0; z < PB_N && mod[to]; z++) to = (id / 16u * 16u + z) % PB_N; }
+            wrong += ui.confirm_trk != to;
+            if (h & 0x100u) { octup(); mod[to] = liv; if (to == id) { cur = id; sav = liv; } else { liv = sav = mod[id] == 0xFFFFu ? 0 : mod[id]; cur = id; } }
+            else { octdn(); if (own && !mod[id]) ; else { liv = sav = mod[id] == 0xFFFFu ? 0 : mod[id]; cur = id; bank_back(); frame(); wrong += trk[0].step[0].note[0] != (before & 127u) || trk[1].step[0].note[0] != (before >> 7 & 127u); if (own) { liv = before; sav = 0xFFFFFFu; } else { liv = before; cur = pb.kept_id < PB_N ? pb.kept_id : PB_NONE; sav = 0xFFFFFFu; } } } }
+          else if (id == cur && !mod[id]) ;
+          else { liv = sav = mod[id] == 0xFFFFu ? 0 : mod[id]; cur = id; } }
+        wrong += ui.confirm != 0 || pb.cur != cur || (liv ? trk[0].step[0].note[0] != (liv & 127u) || trk[1].step[0].note[0] != (liv >> 7 & 127u) : !blank());
+        for (k = 0; k < 6u; k++) wrong += bank_used(SPOT[k]) != (mod[SPOT[k]] != 0);
+        if (!(i % 50u)) for (k = 0; k < 6u; k++) if (mod[SPOT[k]] && mod[SPOT[k]] != 0xFFFFu) wrong += !holds(SPOT[k], mod[SPOT[k]] & 127u);
+        if (wrong) { printf("ui:   move %u wrong (r %u id %u)\n", i, r, id); break; }
+      }
+      printf("ui:   %u moves, %u questions\n", i, asks);
+      bad += check("6000 random presses, saves and answers: never a note lost or a pattern wrong", !wrong && asks > 800u); }
+    return bad;
+}
 int main(void)
 {
     int bad = 0, ok; uint32_t i, k, n;
@@ -71,14 +144,16 @@ int main(void)
     for (ok = !bank_used(0) && bank_fetch(0, &q) == 1u, i = 0; i < NTRK; i++) ok &= seq_is_empty(&trk[i]);
     bad += check("power-on: no notes, and A01 is empty", ok);
     fill(40, 16); n = gates(); key(white(1));
-    bad += check("a key on an empty pattern only picks it, silent", is(40, 16) && gates() == n && bk_sel == 1);
+    bad += check("never saved, an empty pattern's key: asks to keep it there, silent", is(40, 16) && gates() == n && bk_sel == 1 && ui.confirm == CF_BANK_LEAVE && ui.confirm_trk == 1u);
+    octdn(); bad += check("  no: A02 opens blank, nothing written, the steps kept", blank() && pb.cur == 1 && !bank_used(1) && pb.kept && !ui.confirm);
+    bank_back(); frame(); bad += check("  SAVE held: they are back", is(40, 16) && pb.cur == PB_NONE);
     pb.cur = 0; bk_sel = 0; ui.act = 4u;
     octup(); bad += check("OCT+ saves A01", bank_used(0) && pb.cur == 0);
-    fill(50, 16); key(white(1)); octup();
+    fill(50, 16); turn(EN_PRESET, 1); octup();        /* (the knob only picks: a copy into it) */
     bad += check("the next steps into A02", bank_used(1) && pb.cur == 1);
     key(white(0)); bad += check("stopped: A01 comes at once", is(40, 16) && pb.cur == 0);
     key(blk(3)); bad += check("the 4th black key: bank D", bk_sel == 48u);
-    fill(60, 8); key(white(15)); octup();
+    fill(60, 8); turn(EN_PRESET, 15); octup();
     bad += check("D16 saved", bank_used(63) && pb.cur == 63);
     key(blk(0)); key(white(0));
     song.g[G_BPM] = 97; seq_start(); render(64);
@@ -112,11 +187,11 @@ int main(void)
     ui_pch = 16; run_ms(32); midi_event(0xC0u, 15, 0, 0); run_ms(32); bad += check("PATTERN CH 16: follows the P-6's channel", is(40, 16));
     ui_pch = 17; run_ms(32); midi_event(0xC0u, 15, 1, 0); run_ms(32); bad += check("PATTERN CH OFF: nothing", is(40, 16)); ui_pch = 0;
     /* unsaved work */
-    trk[0].step[3].note[0] = 77; go_title("BANKS"); key(white(1));
+    trk[0].step[3].note[0] = 77; go_title("BANKS"); key(white(1)); bad += check("unsaved steps: a key asks first, nothing loaded yet", ui.confirm == CF_BANK_LEAVE && ui.confirm_trk == 0u && trk[0].step[3].note[0] == 77); octdn();
     bad += check("unsaved steps kept as a key switches", is(50, 16) && pb.kept);
     bank_back(); frame(); bad += check("SAVE held: they are back", is(40, 16) && trk[0].step[3].note[0] == 77 && !pb.kept);
-    key(white(1)); bad += check("kept again", pb.kept); bank_back(); frame();
-    key(white(1)); key(white(0)); bad += check("saved patterns are not \"unsaved\"", is(40, 16) && trk[0].step[3].note[0] == 43 - 3); bank_back(); frame();
+    key(white(1)); octdn(); bad += check("kept again", pb.kept); bank_back(); frame();
+    key(white(1)); octdn(); key(white(0)); bad += check("saved patterns are not \"unsaved\"", is(40, 16) && trk[0].step[3].note[0] == 43 - 3); bank_back(); frame();
     bad += check("two switches later still there", trk[0].step[3].note[0] == 77);
     /* over another: the dialog */
     seq_stop(); frame(); fill(30, 4); key(blk(3)); bk_sel = 63; ui.act = 4; octup();
@@ -177,5 +252,6 @@ int main(void)
       seq_stop(); bad += check("two laps of PRESETS under a held note: it always sounds on", ok); }
     /* a song still plays from the projects */
     bad += check("no user sample slot is read", !usr_nz[0] && !usr_nz[1] && !usr_nz[2]);
+    bad += press_test();
     puts(bad ? "BANKS TEST FAILED" : "banks tests passed"); return bad != 0;
 }
