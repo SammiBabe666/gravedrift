@@ -111,6 +111,16 @@ int main(void)
            T_LAYOUT);
     check("GET_DESCRIPTOR device", get_desc(0x0100, &dev, &dev_len) && dev_len == 18 && dev[0] == 18 && dev[1] == 1);
     check("GET_DESCRIPTOR configuration", get_desc(0x0200, &c, &n) && c[1] == 2);
+    {   /* GRAVEDRIFT 4.1.2: the product string, UTF-16; "Felucca" is in it (web/editor.html, web/fm1ota.js look for it) */
+        const uint8_t *q;
+        uint16_t l;
+        char txt[64];
+        int ok = get_desc(0x0302, &q, &l) && l == q[0] && q[1] == 3 && !(l & 1u) && l < 64u;
+        for (i = 0; ok && i < (l - 2u) / 2u; i++)
+            txt[i] = (char)q[2 + 2 * i], ok &= !q[3 + 2 * i];
+        txt[ok ? (l - 2u) / 2u : 0] = 0;
+        check("the USB name is GRAVEDRIFT (Felucca), whole and in one packet", ok && !strcmp(txt, "GRAVEDRIFT (Felucca)"));
+    }
 
     /* ---- the device ---- */
     if (!CDC_SHOWN)

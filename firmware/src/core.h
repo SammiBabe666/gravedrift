@@ -26,7 +26,7 @@
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
 #define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
-#define ND_VERSION ND_EDITION ".1.1"      /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".1.2"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif

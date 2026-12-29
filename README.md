@@ -184,6 +184,9 @@ patterns alone.
 
 ## What changed
 
+**New in 4.1.2:** over USB the FM-1 is called **GRAVEDRIFT (Felucca)**, for its sound and its MIDI. It was "Felucca". An app that
+remembers the old name may ask you to pick it once more.
+
 **Fixes in 4.1.1:**
 
 - **The sequencer stopped after its first step** when CLK (HOME > CLOCK) was on USB or TRS and nothing was sending a clock.
@@ -208,7 +211,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1.2` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
