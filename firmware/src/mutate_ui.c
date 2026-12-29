@@ -181,7 +181,7 @@ static void mutate_new(void)
     for (c = 0; c < 2u && ((mw.have && c == mw.cur) || c + 1u == mw.prev || (mu.on && c == mu.play)); c++)
         ;
     for (i = 0; i < NTRK; i++) {
-        size_t z = sizeof trk[i].step;
+        uint32_t z = sizeof trk[i].step;
         if (!(m >> i & 1u)) {
             memcpy(mu_buf[c][i], trk[i].step, z);
             continue;

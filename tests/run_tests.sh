@@ -243,6 +243,10 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "RING (GHOULBOX 2.3): a GURDY's drones through the rests, what ends them, the presets, kept from stealing" "$OUT/ring_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/four_test" tests/four_test.c -lm
     run "GRAVEDRIFT 4: BLOOM, LUNG, BONE FLUTE, silent drum tracks, no starter" "$OUT/four_test"
+    if command -v clang > /dev/null 2>&1; then           # (4.3) the firmware's own sources with none of the host's headers, as the device's compiler sees them
+        run "the firmware compiles without the host's headers" clang --target=i386-none-elf -ffreestanding -nostdinc -isystem "$(clang -print-resource-dir)/include" \
+            -std=gnu11 -ferror-limit=0 -fsyntax-only -w -Werror=implicit-function-declaration -DFELUCCA_FLASH=1 -Ifirmware/hal -Ifirmware/src -Ibuild/gen firmware/src/felucca.c
+    fi
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/mutate_test" tests/mutate_test.c -lm
     run "GRAVEDRIFT 4.3: HOME > MUTATE, a pattern held until STOP" "$OUT/mutate_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
