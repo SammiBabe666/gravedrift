@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Nola Drift (on GHOULBOX by Jason Persinger, on Felucca by Leo Kuroshita, Hügelton Instruments) */
+/* GRAVEDRIFT 4.3: a pattern on its way to the next empty one of the BANKS, from ANSWER and MUTATE. Stopped, it is written at
+ * once. While the music plays it cannot be (flash: the sound would stop), so it is held here and written after STOP: a
+ * second later, when the last note has died away, four at most. One at a time; another asks first (CF_HOLD). It is in RAM
+ * until then: switched off before STOP, it is gone. SAVE held on either page lets it go, or erases what was written. */
+static struct {
+    chain_pattern_t q;                                  /* the pattern (or, id 0, the scratch it is made in) */
+    chain_pattern_t next;                               /* .. a second one, while the question is asked */
+    uint32_t since;                                     /* fm1_ms of the STOP */
+    uint8_t id;                                         /* where it goes, + 1; 0 nothing held */
+    uint8_t stopped;
+    uint8_t undo;                                       /* the pattern + 1 the last one went to */
+} kept_idea __attribute__((section(".pool")));
+static int autosave_quiet(void);                        /* (project.c) */
+
+static uint32_t hold_room(void)                         /* the next empty pattern: this bank's first; PB_N none */
+{
+    uint32_t i, b = bk_sel / PB_PATS * PB_PATS;
+    if (kept_idea.id)
+        return kept_idea.id - 1u;
+    for (i = 0; i < PB_N && bank_used((b + i) % PB_N); i++)
+        ;
+    return i < PB_N ? (b + i) % PB_N : PB_N;
+}
+static void hold_write(uint32_t id)
+{
+    uint32_t rc = bank_write(id, &kept_idea.q);
+    kept_idea.id = kept_idea.stopped = 0;
+    if (rc) {
+        ui_message(rc == 2u ? "PATTERN TOO FULL" : "SAVE ERROR");
+        return;
+    }
+    kept_idea.undo = (uint8_t)(id + 1u);
+    bank_say(id, " SAVED");
+    str_cpy(ui.msg2, "[SAVE] HOLD TO UNDO", sizeof ui.msg2);
+}
+/* kept_idea.next is ready: written, or held until STOP (the question about one held already: answered) */
+static void hold_put(void)
+{
+    uint32_t id = hold_room();
+    if (id >= PB_N) {
+        ui_message("NO EMPTY PATTERN");
+        return;
+    }
+    kept_idea.q = kept_idea.next;
+    if (!transport_busy()) {
+        hold_write(id);
+        return;
+    }
+    kept_idea.id = (uint8_t)(id + 1u);
+    kept_idea.stopped = kept_idea.undo = 0;
+    bank_say(id, " AFTER STOP");
+    str_cpy(ui.msg2, "[SAVE] HOLD TO UNDO", sizeof ui.msg2);
+}
+static void hold_send(void)
+{
+    if (kept_idea.id)
+        confirm_open(CF_HOLD, kept_idea.id - 1u);
+    else
+        hold_put();
+}
+static int hold_page(void) { return !ui.home && (cur_page()->graph == GR_ANSWER || cur_page()->graph == GR_MUTATE); }
+/* SAVE held: 1 = it was about one of these */
+static int hold_back(void)
+{
+    uint32_t id = kept_idea.undo;
+    if (!hold_page())
+        return 0;
+    if (kept_idea.id) {
+        bank_say(kept_idea.id - 1u, " NOT SAVED");
+        kept_idea.id = 0;
+        return 1;
+    }
+    if (!id)
+        return 0;
+    if (transport_busy()) {
+        ui_message("STOP TO UNDO");
+        return 1;
+    }
+    kept_idea.undo = 0;
+    bank_put(id - 1u, 1);
+    return 1;
+}
+/* ui_input, every pass, on any page */
+static void hold_tick(void)
+{
+    uint32_t ms;
+    if (!hold_page())
+        kept_idea.undo = 0;
+    if (!kept_idea.id || ui.confirm)
+        return;
+    if (transport_busy()) {
+        kept_idea.stopped = 0;
+        return;
+    }
+    if (!kept_idea.stopped) {
+        kept_idea.stopped = 1;
+        kept_idea.since = fm1_ms;
+        return;
+    }
+    ms = fm1_ms - kept_idea.since;
+    if (ms < 1000u || (ms < 4000u && !autosave_quiet()))
+        return;
+    ms = kept_idea.id - 1u;
+    if (bank_used(ms)) {                                /* (taken meanwhile, by the editor: the next empty one) */
+        kept_idea.id = 0;
+        ms = hold_room();
+        if (ms >= PB_N) {
+            ui_message("NO EMPTY PATTERN");
+            return;
+        }
+    }
+    hold_write(ms);
+}

@@ -37,7 +37,7 @@ static void fresh(uint32_t e)                /* four empty tracks; e: track 1's 
     answer_end(); ui_power_on(); hn.amt = 0; song.master_q12 = 4096;
     for (i = 0; i < NTRK; i++) { track_defaults_steps(&trk[i]); trk[i].p[P_SLEN] = 16; trk[i].p[P_SDIV] = 2; }
     trk[0].eng_req = (uint8_t)e; apply_preset_to(&trk[0], 0); trk[0].p[P_VOICE] = V_POLY; trk[0].p[P_SCALE] = 0; trk[0].p[P_ROOT] = 0;
-    bank_forget(); undo.trk = 0; memset(&aw, 0, sizeof aw); go_title("ANSWER"); run_ms(64);
+    bank_forget(); undo.trk = 0; memset(&aw, 0, sizeof aw); kept_idea.id = kept_idea.undo = 0; go_title("ANSWER"); run_ms(64);
 }
 static void phrase(void) { note(&trk[0], 0, 50, 3); note(&trk[0], 4, 53, 0); note(&trk[0], 6, 57, 1); note(&trk[0], 10, 56, 0); note(&trk[0], 12, 50, 3); }
 static step_t kept[NTRK][NSTEP]; static int16_t kp[NTRK][P_COUNT];
@@ -46,6 +46,9 @@ static int same(void) { uint32_t i; for (i = 0; i < NTRK; i++) if (memcmp(kept[i
 static uint32_t count(const step_t *d, uint32_t p) { uint32_t i, n = 0; for (i = 0; i < p; i++) n += an_sounds(&d[i]) ? 1u + (uint32_t)__builtin_popcount(d[i].hit) : 0u; return n; }
 static int ties_ok(const step_t *d, uint32_t p) { uint32_t i; for (i = 0; i < p; i++) if (d[i].time == ST_TIE && (!i || (d[i - 1u].time != ST_TIE && !an_sounds(&d[i - 1u])))) return 0; return 1; }
 static uint32_t held(void) { uint32_t i, j, n = 0; for (i = 0; i < NTRK; i++) for (j = 0; j < NVOICE; j++) n += trk[i].v[j].gate && trk[i].v[j].active; return n; }
+
+/* the same music: a rest's or a tie's left-over note bytes are not kept in flash, and not heard */
+static int same_music(const step_t *a, const step_t *b, uint32_t n) { uint32_t i; for (i = 0; i < n; i++) if (a[i].time != b[i].time || (a[i].time == ST_NOTE && memcmp(&a[i], &b[i], sizeof *a))) return 0; return 1; }
 
 int main(void)
 {
@@ -122,15 +125,16 @@ int main(void)
     bad += check("ANSWER: the page left, or another track: the answer is gone, nothing written", ok);
 
     /* ---- a pattern ---- */
-    fresh(0); phrase(); note(&trk[1], 0, 33, 7); keep(); key(white(2)); run_ms(100); turn(EN_K3, 1); ok = aw.bank && answer_room() == 0u; press(B_OCTUP); frame();
+    fresh(0); phrase(); note(&trk[1], 0, 33, 7); keep(); key(white(2)); run_ms(100); turn(EN_K3, 1); ok = aw.bank && hold_room() == 0u; press(B_OCTUP); frame();
     ok &= bank_stored(0) && !bank_fetch(0, &q) && !memcmp(q.step[0], aw.step, 16u * sizeof(step_t)) && !memcmp(q.step[1], kept[1], sizeof kept[1]) && same();
     bad += check("ANSWER: to the next empty pattern: the answer in the phrase's place, the other tracks as they are; the live steps untouched", ok);
     key(white(0)); press(B_OCTUP); frame(); ok = bank_stored(1); hold(B_SAVE); ok &= !bank_stored(1) && bank_stored(0) && same();
     bad += check("ANSWER: the next goes to the next; SAVE held takes just that one back", ok);
-    seq_start(); key(white(0)); run_ms(300); press(B_OCTUP); ok = !bank_stored(2) && same(); seq_stop();
+    seq_start(); key(white(0)); run_ms(300); press(B_OCTUP); run_ms(3000); ok = !bank_stored(1) && kept_idea.id == 2u && same() && song.playing; { step_t w[AN_MAX]; memcpy(w, aw.step, sizeof w); go_title("CLOCK"); seq_stop(); run_ms(5200); ok &= !kept_idea.id && bank_stored(1) && !bank_fetch(1, &q) && same_music(q.step[0], w, 16) && same(); } /* (A02: just emptied) */
+    bad += check("ANSWER: playing (4.3): held, written after STOP, on any page; the music goes on", ok); go_title("ANSWER"); frame(); ok = 1;
     for (i = 1; i < PB_N; i++) if (!bank_stored(i)) bank_write(i, &q);
-    key(white(0)); press(B_OCTUP); ok &= same() && answer_room() == PB_N; bank_write(5, 0); ok &= answer_room() == 5u; turn(EN_K3, -1); ok &= !aw.bank;
-    bad += check("ANSWER: playing: it says stop first; all 64 full: nothing overwritten", ok);
+    key(white(0)); press(B_OCTUP); ok &= same() && hold_room() == PB_N; bank_write(5, 0); ok &= hold_room() == 5u; turn(EN_K3, -1); ok &= !aw.bank;
+    bad += check("ANSWER: all 64 full: nothing overwritten", ok);
 
     /* ---- played ---- */
     fresh(0); phrase(); note(&trk[1], 0, 33, 0); seq_start(); run_ms(100); key(white(0)); { uint32_t last = 99, top = 0, two = 0, bars = 0; ok = 1;

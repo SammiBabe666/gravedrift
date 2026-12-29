@@ -1126,6 +1126,51 @@ static void graph_answer(void)
                     (song.playing || an.solo) && at >= i && at < e ? T_THEME : i < p ? T_MID : T_ACCENT);
     }
 }
+/* HOME > MUTATE: the three keys, the one heard in the accent; under them the 32 steps that play, as bars (ACC tall, SOFT low, a
+ * held note's line): one track, its own above the variation; ALL, the four tracks. A step the variation changed: the accent */
+static void mutate_lane(int32_t y, int32_t h, const step_t *d, const step_t *own, const track_t *t)
+{
+    int32_t w = mu_len(t) > 16u ? 6 : 12;                /* (a short one: across the whole panel) */
+    uint32_t len = mu_len(t), bk = song.playing && t->seq_idx < len ? t->seq_idx / 32u * 32u : 0u, j;
+    for (j = 0; j < 32u && bk + j < len; j++) {
+        const step_t *s = &d[bk + j];
+        int32_t x = 26 + w * (int32_t)j + (int32_t)(j / 4u) * 2, b = s->flags & SF_ACCENT ? h : step_soft(s) ? h / 3 : h * 2 / 3;
+        uint16_t c = song.playing && t->seq_idx == bk + j ? T_THEME : own && memcmp(s, &own[bk + j], sizeof *s) ? T_ACCENT : T_MID;
+        if (mu_note(s))
+            cv_rect(x, y + h - b, w - 2, b, c);
+        else if (s->time == ST_TIE)
+            cv_rect(x - 2, y + h - 3, w, 3, c);
+        else
+            cv_rect(x, y + h - 1, w - 2, 1, c == T_MID ? T_DIM : c);
+    }
+}
+static void graph_mutate(void)
+{
+    static const char *const K[3] = {"NEW", "BACK", "MINE"};
+    uint32_t i;
+    char n[2] = {0, 0};
+    for (i = 0; i < 3u; i++) {
+        int32_t x = 14 + 76 * (int32_t)i;
+        n[0] = (char)('1' + i);
+        cv_text_on(x, 6, &AF_S, n, T_DIM, T_SURF);
+        cv_text_on(x + 14, 6, &AF_S, K[i], mw.have && i == (mw.mine ? 2u : 0u) ? T_ACCENT : i && !(mw.have && (i == 2u || mw.prev)) ? T_DIM : T_TEXT, T_SURF);
+    }
+    if (mw.all) {
+        for (i = 0; i < NTRK; i++) {
+            const track_t *t = &trk[i];
+            n[0] = (char)('1' + i);
+            cv_text_on(10, 30 + 22 * (int32_t)i, &AF_S, n, T_DIM, T_SURF);
+            mutate_lane(28 + 22 * (int32_t)i, 17, mw.have && !mw.mine ? mu_buf[mw.cur][i] : t->step, t->step, t);
+        }
+        return;
+    }
+    cv_text_on(8, 42, &AF_S, "3", mw.have && !mw.mine ? T_DIM : T_TEXT, T_SURF);
+    mutate_lane(30, 34, TSEL->step, 0, TSEL);
+    if (mw.have) {
+        cv_text_on(8, 88, &AF_S, "1", mw.mine ? T_DIM : T_TEXT, T_SURF);
+        mutate_lane(76, 34, mu_buf[mw.cur][song.sel], TSEL->step, TSEL);
+    }
+}
 /* HOME > HAUNT: the four tracks' steps (the bank of 32 that plays): a note a small dim tick, a ghost a tall one that
  * breathes; the step playing in the accent */
 static uint32_t haunt_sig(void)
@@ -1178,6 +1223,11 @@ static uint32_t graph_signature(void)
          ui.ppick * 1299709u;
     if (pg->graph == GR_BANKS)
         return h ^ graph_banks_sig() * 16777619u;
+    if (pg->graph == GR_MUTATE) {
+        for (i = 0; i < NTRK; i++)
+            h = h * 31u + steps_sig(&trk[i]) + (song.playing ? trk[i].seq_idx + 1u : 0u) + (uint32_t)trk[i].p[P_SLEN] * 77u;
+        return h ^ (fnv(1u, mu_buf[mw.cur], sizeof mu_buf[0]) + mw.have + mw.mine * 2u + mw.prev * 4u + mw.all * 16u) * 16777619u;
+    }
     if (pg->graph == GR_ANSWER)
         return h ^ (steps_sig(t) + aw.have * 3u + aw.kind * 64u + an_phrase() * 512u + fnv(1u, aw.step, sizeof aw.step) +
                     (song.playing || an.solo ? t->seq_idx + 1u : 0u) * 65599u) * 16777619u;
@@ -2409,6 +2459,10 @@ static void draw_graph(void)
         case GR_SLOTS:
             cv_oy = 0;
             graph_slots();
+            break;
+        case GR_MUTATE:                                 /* GRAVEDRIFT 4.3 (mutate_ui.c) */
+            cv_oy = 0;
+            graph_mutate();
             break;
         case GR_ANSWER:                                 /* GRAVEDRIFT 3.3 (answer_ui.c) */
             cv_oy = 0;

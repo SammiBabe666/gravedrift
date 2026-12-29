@@ -76,7 +76,7 @@ static int mom_turn(uint32_t k, int32_t s)
     } else {
         if (act_cols() || lock_held() || !(pg->scope == SC_TRACK || pg->scope == SC_ENGINE || pg->scope == SC_GLOBAL) ||
             pg->graph == GR_EVENTS || pg->graph == GR_SONG || pg->graph == GR_BROWSE || pg->graph == GR_USER ||
-            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
+            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || pg->graph == GR_MUTATE || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
             return 0;
         d = page_desc(pg, k, &vp);
     }
@@ -332,6 +332,8 @@ static uint32_t key_leds(uint32_t *br)                 /* (*br: a layer's keys t
         *br = 0;
     if (bank_keys_on() && !name_on())
         return bank_leds(br ? br : &c) | (fm1_in.notes & ~kb_layer);
+    if (mutate_keys_on() && !name_on())
+        return mutate_leds(&c) | (fm1_in.notes & ~kb_layer);
     c = name_on() && !ui.menu ? name_leds() : ui.layer ? layer_leds(br) : grid_on() ? grid_leds() :
                  (fm1_in.notes & ~kb_layer) | play_leds() | step_leds() | (song_keys_on() ? song_leds() : 0u);
 #if FELUCCA_SLICE
@@ -389,7 +391,9 @@ static void ui_leds(void)
     led_put(nb, panel.btn[B_OCTUP], (int)(k & OCT_BREATH));
     led_put(nb, panel.btn[B_OCTDN], (k & OCT_BREATH_DN) != 0u);
     c = key_leds(&br);
-    g = !keys_map ? 0u : grid_on() && !ui.layer && !name_on() ? grid_glow() : bank_keys_on() && !name_on() ? bank_glow() : 0u;   /* (key_leds: the grid's map) */
+    g = !keys_map ? 0u : grid_on() && !ui.layer && !name_on() ? grid_glow() : bank_keys_on() && !name_on() ? bank_glow() : 0u;
+    if (keys_map && mutate_keys_on() && !name_on())
+        (void)mutate_leds(&g);   /* (key_leds: the grid's map) */
     beat = g && grid_on() ? grid_beats() & ~c : 0u;                  /* (the grid's empty beat starts: brighter than the glow) */
     sc = keys_map ? 0u : scale_leds(&sr);               /* SCALE LEDS: the scale's keys glow, the root's brighter */
     for (k = 0; k < 27u; k++) {
@@ -900,6 +904,10 @@ static void edit_param(uint32_t slot, int32_t steps)
         answer_knob(slot, steps);
         return;
     }
+    if (pg->graph == GR_MUTATE) {                         /* KNOB 1 AMOUNT, 2 the track or ALL, 3 where a keep goes */
+        mutate_knob(slot, steps);
+        return;
+    }
     if (pg->graph == GR_HAUNT) {                          /* KNOB 1 HAUNT, 2 REST, 3 the Low Way screen */
         haunt_knob(slot, steps);
         return;
@@ -973,6 +981,10 @@ static void act_do(void)
 #endif
     if (cur_page()->graph == GR_ANSWER) {
         answer_keep();
+        return;
+    }
+    if (cur_page()->graph == GR_MUTATE) {
+        mutate_keep();
         return;
     }
     if (cur_page()->graph == GR_BANKS) {
@@ -1517,6 +1529,8 @@ static void ui_input(void)
         sleep_tick();                                   /* (GHOULBOX 2.4: SLEEP, the panel's idle time just updated) */
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
         haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
+        mutate_tick();                                  /* (GRAVEDRIFT 4.3) */
+        hold_tick();                                    /* (.. a pattern held until STOP) */
         answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
         if (eaten)
             return;                                     /* (before the buttons' timers: no tap or hold after it) */
@@ -1632,8 +1646,8 @@ static void ui_input(void)
         ui_message("STOP TO UNDO");
     else if (save == BT_HOLD && bank_keys_on())
         bank_back();                                     /* (on BANKS: the unsaved steps a switch replaced) */
-    else if (save == BT_HOLD && answer_back())
-        ;                                                /* (on ANSWER: the pattern the last one went to) */
+    else if (save == BT_HOLD && (hold_back() || mutate_back()))
+        ;                                                /* (on ANSWER, MUTATE: the pattern the last one went to; MUTATE's keep) */
     else if (save == BT_HOLD)                                /* SAVE held: undo the last sound load */
         undo_swap();
     else if (save == BT_TAP && !ui.confirm)             /* SAVE acts on release (a hold is the undo) */
@@ -1667,6 +1681,8 @@ static void ui_input(void)
                 if (!chain_busy()) { chain_defaults(&chain_config); ui.song_row = 0; ui_message("SONG CLEARED"); }
             } else if (kind == CF_ANSWER) {              /* GRAVEDRIFT 3.3 */
                 answer_put();
+            } else if (kind == CF_HOLD) {                /* 4.3: another pattern than the one held */
+                hold_put();
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
                 bank_put(ui.confirm_trk, kind == CF_BANK_ERASE);
             } else if (kind == CF_INIT_SOUND) {
@@ -1690,6 +1706,8 @@ static void ui_input(void)
             ui.confirm = 0;
             ui.force = 1;
         }
+        if (!ui.confirm && hold_page())                 /* (4.3: ANSWER, MUTATE: KEEP is ready again, yes or no) */
+            ui.act = 4u;
         ui.pg_down = 0;
         enc_drop();
         return;
@@ -1747,6 +1765,8 @@ static void ui_input(void)
             page_tap(panel_btn_of(id));
     if (act_cols() && (oct & 2u)) {                     /* action pages: OCT+ does the picked action, */
         act_do();
+    } else if (act_cols() && (oct & 1u) && cur_page()->graph == GR_MUTATE) {
+        mutate_original();                              /* (4.3: OCT- the original) */
     } else if (act_cols() && (oct & 1u)) {              /* OCT- drops it, or (none picked) goes HOME */
         if (cur_page()->graph != GR_PATS && ui.act)
             ui.act = 0;
@@ -1763,6 +1783,8 @@ static void ui_input(void)
         song_keys(notes);
     } else if (song.grid == 4u) {                       /* GRAVEDRIFT 3.3: ANSWER, a key answers */
         answer_keys(notes);
+    } else if (song.grid == 5u) {                       /* GRAVEDRIFT 4.3: MUTATE's three keys */
+        mutate_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
         bank_keys(notes);
     } else if (song.grid) {
@@ -1818,7 +1840,7 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
-            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || (pg->graph == GR_MUTATE && k < 3u) || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

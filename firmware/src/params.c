@@ -417,7 +417,7 @@ enum { FAM_HOME, FAM_ENV, FAM_LFO, FAM_FX, FAM_SCL, FAM_EDIT, FAM_GLO, FAM_SAVE,
 enum { SC_TRACK, SC_GLOBAL, SC_ENGINE, SC_STEP, SC_TRK };   /* SC_TRK: the TRACKS page (ui_input.c tracks_edit) */
 enum { GR_NONE, GR_ADSR, GR_LFO, GR_STEPS, GR_ARP, GR_SCALE, GR_FX, GR_ROLL, GR_BROWSE, GR_SLOTS, GR_USER, GR_TRK,
        GR_SLCR, GR_MOD, GR_PATS, GR_SONG, GR_TOOLS, GR_CHORD, GR_SLICES, GR_EVENTS,
-       GR_FMOP, GR_FMOP2, GR_FMENV, GR_BANKS, GR_HAUNT, GR_ANSWER };   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
+       GR_FMOP, GR_FMOP2, GR_FMENV, GR_BANKS, GR_HAUNT, GR_ANSWER, GR_MUTATE };   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
 
 typedef struct {
     const char *title;
@@ -478,7 +478,8 @@ static const page_t PAGES[] = {
     {"KEYS", FAM_TRK, SC_GLOBAL, GR_NONE, {G_KMODE, G_KTRK, G_KSPLIT, G_KOCT}},   /* GHOULBOX 2.1: CLOCK tapped again */
     {"ANSWER", FAM_TRK, SC_GLOBAL, GR_ANSWER, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 3.3 (DREAM's place): KEYS tapped again;
                                                                            * a key answers a phrase (answer_ui.c) */
-    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: ANSWER tapped again
+    {"MUTATE", FAM_TRK, SC_GLOBAL, GR_MUTATE, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 4.3: ANSWER tapped again (mutate_ui.c) */
+    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: MUTATE tapped again
                                                                            * (haunt.c) */
 #if GB_BANKS
     {"BANKS", FAM_SEQ, SC_GLOBAL, GR_BANKS, {0xFF, 0xFF, 0xFF, 0xFF}},     /* PATTERN BANKS: AUTOMATION tapped again; a

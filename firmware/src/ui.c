@@ -193,7 +193,7 @@ static struct {
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ANSWER,
-       CF_BANK_OVR, CF_BANK_ERASE };   /* CF_ANSWER (3.3):
+       CF_BANK_OVR, CF_BANK_ERASE, CF_HOLD };   /* CF_ANSWER (3.3):
                                    * an answer over steps that are there (confirm_trk: the phrase's length) */   /* ui.confirm: TOOLS' clears;
                                    * SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE */
@@ -354,7 +354,7 @@ static uint32_t large_kind(void)
         return home_tracks() ? LK_LABEL : LK_TALL;      /* a list page; the rows' names in M: draw_home_tracks) */
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER ? LK_LABEL : LK_TALL;
+           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER || g == GR_MUTATE ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height */
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : CARD_H; }
@@ -493,6 +493,10 @@ static void page_entered(void)
         ui.act = 4u;                             /* KEEP is ready for OCT+ */
         ui_message("PRESS A KEY");
     }
+    if (!ui.home && pg->graph == GR_MUTATE) {
+        ui.act = 4u;
+        ui_message("PRESS KEY 1");
+    }
 }
 
 static int step_on(const step_t *st) { return st->time == ST_NOTE && (st->n || st->hit); }
@@ -519,6 +523,7 @@ static int grid_on(void) { return !ui.home && !ui.menu && !ui.confirm && cur_pag
  * they do not sound there, the other keys play as anywhere (seq.c keyboard_block: song.grid 3) */
 static int song_keys_on(void) { return !ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->graph == GR_SONG; }
 static int answer_keys_on(void);                 /* (answer_ui.c) */
+static int mutate_keys_on(void);                 /* (mutate_ui.c) */
 
 /* black key place p (seq.c key_place) held, 0 = not */
 static int black_held(uint32_t p)
@@ -1571,7 +1576,9 @@ static void track_select(uint32_t i)
 #include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
 static void confirm_open(uint32_t kind, uint32_t trk);
 #include "bank_ui.c"                               /* PATTERN BANKS: SEQ > BANKS, program changes */
+#include "hold.c"                                  /* GRAVEDRIFT 4.3: to the next empty pattern, after STOP */
 #include "answer_ui.c"                             /* GRAVEDRIFT 3.3: HOME > ANSWER, variations of a phrase */
+#include "mutate_ui.c"                             /* GRAVEDRIFT 4.3: HOME > MUTATE, variations of a rhythm */
 
 /* ---------------------------------------------------- action pages --- */
 /* Pages whose purpose is an action (SAVE > USER, PHRASES, PROJECT, TOOLS, EDIT > SLICES, SEQ > AUTOMATION): the knobs pick,
@@ -1593,7 +1600,7 @@ static uint32_t act_cols(void)                   /* the columns that are actions
         return 2u;                               /* LOAD */
     if (pg->graph == GR_BANKS)
         return 12u;                              /* ERASE SAVE */
-    if (pg->graph == GR_ANSWER)
+    if (pg->graph == GR_ANSWER || pg->graph == GR_MUTATE)
         return 8u;                               /* KEEP */
     if (pg->graph == GR_USER)
         return 14u;                              /* LOAD ERASE SAVE */
@@ -1653,6 +1660,8 @@ static int act_ready(void)
         return pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s];
     if (cur_page()->graph == GR_ANSWER)
         return aw.have != 0u;
+    if (cur_page()->graph == GR_MUTATE)
+        return mw.have && !mw.mine;
     if (cur_page()->graph == GR_BANKS)
         return !song.playing && (c == 3u || bank_used(bk_sel));
     if (cur_page()->graph == GR_USER)

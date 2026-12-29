@@ -243,6 +243,8 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "RING (GHOULBOX 2.3): a GURDY's drones through the rests, what ends them, the presets, kept from stealing" "$OUT/ring_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/four_test" tests/four_test.c -lm
     run "GRAVEDRIFT 4: BLOOM, LUNG, BONE FLUTE, silent drum tracks, no starter" "$OUT/four_test"
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/mutate_test" tests/mutate_test.c -lm
+    run "GRAVEDRIFT 4.3: HOME > MUTATE, a pattern held until STOP" "$OUT/mutate_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
     run "ANSWER (GRAVEDRIFT 3.3): nothing written until kept, 4000 phrases, ties, scale, keep, undo, a pattern, playing, 7500 random moves" "$OUT/answer_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/haunt_test" tests/haunt_test.c -lm

@@ -4,7 +4,7 @@
  * The phrase: the selected track's steps 1..P (KNOB 1; found by an_guess). White keys 1..6 make an answer of a kind, any
  * other key one of any kind; again: another. It is heard (answer.c) and written nowhere until it is kept: KNOB 4 KEEP, then
  * OCT+. KNOB 3: after the phrase (steps P+1..2P, LEN grows to them; a question first if something is there), or to the
- * next empty pattern of the BANKS (stopped: flash), the phrase's place taken by the answer there. The phrase itself is
+ * next empty pattern of the BANKS (hold.c: while playing, after STOP), the phrase's place taken by the answer there. The phrase itself is
  * only ever read. SAVE held takes a keep back: the steps and LEN by the usual undo, a pattern by erasing it.
  * Notes move along the track's SCL and ROOT; with SCL CHR, along the notes the phrase itself uses. */
 enum { AN_UP, AN_DOWN, AN_BACK, AN_SPARSE, AN_BUSY, AN_NEW, AN_KINDS };
@@ -15,7 +15,6 @@ static struct {
     uint8_t kind, p;                                    /* .. its kind, its phrase's steps */
     uint8_t man;                                        /* KNOB 1's steps, 0: an_guess */
     uint8_t bank;                                       /* KNOB 3: to a pattern */
-    uint8_t undo;                                       /* the pattern + 1 the last keep went to */
     uint8_t sel;                                        /* the track shown (another: KNOB 1 from the start) */
     uint8_t swaps;                                      /* pb.swaps as it was made */
     step_t step[AN_MAX];
@@ -176,7 +175,7 @@ static void answer_end(void)
 static void answer_tick(void)
 {
     if (!answer_on() || aw.sel != song.sel)
-        aw.man = aw.undo = 0;
+        aw.man = 0;
     aw.sel = song.sel;
     if (aw.have && (!answer_on() || song.sel + 1u != aw.have || chain_busy() || pb.swaps != aw.swaps ||
                     (song.rec && song.playing)))
@@ -218,7 +217,7 @@ static void answer_go(uint32_t kind)
     aw.kind = (uint8_t)kind;
     aw.p = (uint8_t)p;
     aw.swaps = pb.swaps;
-    aw.undo = 0;
+    kept_idea.undo = 0;
     an.req = 0;                                         /* (from here the ISR leaves the other copy alone) */
     RING_PUBLISH();
     c = an.play ^ 1u;
@@ -248,13 +247,6 @@ static void answer_keys(uint32_t notes)
             answer_go(key_black(k) ? AN_KINDS : key_place(k));
             return;
         }
-}
-static uint32_t answer_room(void)                       /* the next empty pattern: this bank's first; PB_N none */
-{
-    uint32_t i, b = bk_sel / PB_PATS * PB_PATS;
-    for (i = 0; i < PB_N && bank_used((b + i) % PB_N); i++)
-        ;
-    return i < PB_N ? (b + i) % PB_N : PB_N;
 }
 /* kept, after the phrase (nothing there, or the question answered) */
 static void answer_put(void)
@@ -290,7 +282,7 @@ static void answer_put(void)
 }
 static void answer_keep(void)                           /* OCT+ */
 {
-    uint32_t i, id;
+    uint32_t i;
     if (!aw.have) {
         ui_message("PRESS A KEY FIRST");
         return;
@@ -304,8 +296,7 @@ static void answer_keep(void)                           /* OCT+ */
         answer_put();
         return;
     }
-    id = answer_room();
-    if (id >= PB_N) {
+    if (hold_room() >= PB_N) {
         ui_message("NO EMPTY PATTERN");
         return;
     }
@@ -315,33 +306,9 @@ static void answer_keep(void)                           /* OCT+ */
         seq_release(TSEL);
     an.solo = 0;
     fm1_irq_on();
-    if (transport_busy()) {
-        ui_message("STOP TO SAVE");
-        return;
-    }
-    pb_capture(&chain.source[0]);
-    memcpy(chain.source[0].step[song.sel], aw.step, aw.p * sizeof(step_t));
-    if ((i = bank_write(id, &chain.source[0])) != 0) {
-        ui_message(i == 2u ? "PATTERN TOO FULL" : "SAVE ERROR");
-        return;
-    }
-    aw.undo = (uint8_t)(id + 1u);
-    bank_say(id, " SAVED");
-    str_cpy(ui.msg2, "[SAVE] HOLD TO UNDO", sizeof ui.msg2);
-}
-/* SAVE held: 1 = the last keep was a pattern, here: taken back */
-static int answer_back(void)
-{
-    uint32_t id = aw.undo;
-    if (!answer_on() || !id)
-        return 0;
-    if (transport_busy()) {
-        ui_message("STOP TO UNDO");
-        return 1;
-    }
-    aw.undo = 0;
-    bank_put(id - 1u, 1);
-    return 1;
+    pb_capture(&kept_idea.next);
+    memcpy(kept_idea.next.step[song.sel], aw.step, aw.p * sizeof(step_t));
+    hold_send();                                        /* (4.3: while playing, held until STOP) */
 }
 static void answer_knob(uint32_t slot, int32_t s)
 {

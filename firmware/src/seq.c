@@ -775,7 +775,7 @@ static void keyboard_block(void)
     }
     lay = (fm1_in.buttons & kb_mask) || kb_lock;  /* (#83: kb_lock, a layer locked open with no button held) */
     fx = (fm1_in.buttons & perf_mask) || (kb_lock & 2u);
-    mute = song.grid == 2u || song.grid == 4u || song.grid == 6u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
+    mute = song.grid == 2u || song.grid == 4u || song.grid == 5u || song.grid == 6u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
                                                  * here (4: GHOULBOX's DREAM, a key composes) */
     for (k = 0; k < 27u; k++) {
         if (!((ch >> k) & 1u))
@@ -836,6 +836,7 @@ static void keyboard_block(void)
 
 /* -------------------------------------------------------- sequencer --- */
 static void seq_release(track_t *t);
+#include "mutate.c"                                 /* GRAVEDRIFT 4.3: HOME > MUTATE, a variation heard before it is kept */
 #include "answer.c"                                 /* GRAVEDRIFT 3.3: HOME > ANSWER, a variation heard before it is kept */
 
 static uint8_t cko_top;                             /* (GRAVEDRIFT 4.2, clock_out.c: the sequencer went to the top) */
@@ -1204,7 +1205,7 @@ static void seq_tick(track_t *t, uint32_t n)
             seq_play(t, t->seq_idx, period);        /* QUANTIZE ON: every step on its start, as before 1.2 */
         else
             seq_nd_start(t, period, len);
-        if (hn.amt && !chain.running && !an_plays(t))
+        if (hn.amt && !chain.running && !an_plays(t) && !mu_plays(t))
             haunt_step(t, (uint32_t)(t - trk), t->seq_idx, period);
     }
     if (t->rat_left)

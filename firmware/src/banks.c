@@ -37,6 +37,7 @@ static __attribute__((noinline)) void pb_swap(uint32_t carry)
     const chain_pattern_t *q = &chain.source[0];
     uint32_t i;
     an_quiet();                                        /* (GRAVEDRIFT 3.3: other music: the answer is over) */
+    mu.on = 0;                                         /* (4.3: the variation too) */
     for (i = 0; i < NTRK; i++) {
         seq_release(&trk[i]);
         motion_restore(&trk[i]);

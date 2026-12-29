@@ -722,7 +722,7 @@ static void foot_hint(char *a, char *b)
     uint32_t c = act_col();
     str_cpy(a, "OCT+ ", 8);
     str_cpy(a + 5, c ? act_name(c - 1u) : "--", 8);
-    str_cpy(b, ui.act && cur_page()->graph != GR_PATS ? "OCT- CANCEL" : "OCT- BACK", 16);
+    str_cpy(b, cur_page()->graph == GR_MUTATE ? "OCT- ORIGINAL" : ui.act && cur_page()->graph != GR_PATS ? "OCT- CANCEL" : "OCT- BACK", 16);
 }
 
 /* SAVE > USER / PROJECT: EDIT renames the selected slot (ui_name.c); SEQ > AUTOMATION: EDIT deletes the row's
@@ -1044,7 +1044,7 @@ static void draw_columns(void)
         return;
     }
     if (cur_page()->graph == GR_ANSWER) {                /* GRAVEDRIFT 3.3: the phrase's steps, the answer, where to, KEEP */
-        uint32_t p = aw.have ? aw.p : an_phrase(), r = aw.bank ? answer_room() : PB_N;
+        uint32_t p = aw.have ? aw.p : an_phrase(), r = aw.bank ? hold_room() : PB_N;
         fmt_int(val, (int32_t)p);
         draw_column(0, "PHRASE", p ? val : "--", "", VAL(0u), -1, ICON_X_PATTERN);
         fmt_int(val, (int32_t)song.sel + 1);
@@ -1055,6 +1055,21 @@ static void draw_columns(void)
             str_cpy(val, aw.bank ? "FULL" : "AFTER", 8);
         draw_column(2, "TO", val, "", VAL(2u), -1, ICON_X_FOLDER);
         draw_act_column(3, "KEEP", aw.have ? T_THEME : T_DIM, ICON_AUTO);
+        return;
+    }
+    if (cur_page()->graph == GR_MUTATE) {                /* GRAVEDRIFT 4.3: AMOUNT, which tracks, where to, KEEP */
+        uint32_t r = mw.bank ? hold_room() : PB_N;
+        fmt_int(val, (int32_t)mutate_amt());
+        draw_column(0, "AMOUNT", val, "%", VAL(0u), (int32_t)mutate_amt() * 10, ICON_X_PATTERN);
+        str_cpy(val, "T1", 8);
+        val[1] = (char)('1' + song.sel);
+        draw_column(1, "TRACK", mw.all ? "ALL" : val, "", VAL(1u), -1, ICON_NONE);
+        if (mw.bank && r < PB_N)
+            bank_name(val, r);
+        else
+            str_cpy(val, mw.bank ? "FULL" : "HERE", 8);
+        draw_column(2, "TO", val, "", VAL(2u), -1, ICON_X_FOLDER);
+        draw_act_column(3, "KEEP", mw.have && !mw.mine ? T_THEME : T_DIM, ICON_AUTO);
         return;
     }
     if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
@@ -1342,6 +1357,12 @@ static void confirm_text(char *a, char *b)
         fmt_int(a + str_len(a), 2 * (int32_t)k);
         str_cpy(a + str_len(a), "?", 2);
         str_cpy(b, "YOUR PHRASE STAYS", 24);
+        break;
+    case CF_HOLD:                                    /* GRAVEDRIFT 4.3: "REPLACE A05?" */
+        str_cpy(a, "REPLACE ", 24);
+        bank_name(a + str_len(a), k % PB_N);
+        str_cpy(a + str_len(a), "?", 2);
+        str_cpy(b, "NOT SAVED YET", 24);
         break;
     case CF_BANK_OVR: case CF_BANK_ERASE:             /* PATTERN BANKS: "OVERWRITE A01?" */
         str_cpy(a, ui.confirm == CF_BANK_OVR ? "OVERWRITE " : "ERASE ", 24);

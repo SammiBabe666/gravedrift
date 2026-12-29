@@ -20,6 +20,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 - **Nola Drift's own voice**, as an instrument you can play.
 - **[Bloom](#bloom):** one knob turns the reverb into a huge room that rises behind every note.
 - **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
+- **[Mutate](#mutate):** new versions of the rhythm you wrote. The original is always there to go back to.
 - **[Haunt](#haunt):** notes you delete come back now and then, as ghosts.
 - **[64 patterns](#patterns)** in 4 banks, switched while the music plays, from the keys or over MIDI. Inspired by the Roland P-6.
 - **In-scale keys.** Pick a scale, and the white keys never play a wrong note.
@@ -115,13 +116,45 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
 - It goes right after your phrase, as ordinary steps. The track's length grows if it has to. It asks before it replaces
   anything there.
 - **KNOB 1** sets how many steps your phrase has, if it guessed wrong (4 to 32).
-- **KNOB 3** sends it to the next empty pattern instead: your four tracks, with the answer in your phrase's place. Stop first.
+- **KNOB 3** sends it to the next empty pattern instead: your four tracks, with the answer in your phrase's place.
+  While playing, it is held and [saved after you press STOP](#kept-while-playing).
 - Notes stay in the track's scale (SCL page). With no scale set, they use the notes your phrase uses.
 - Not in SONG mode, and not while recording.
 
+## Mutate
+
+*Preserve the groove. Disturb the pattern. Let it evolve.*
+
+ANSWER changes the melody. MUTATE changes the rhythm: some notes move, go, come back twice, get longer, shorter, louder or softer.
+
+1. Pick a track with notes on it. Tap HOME until MUTATE shows (after ANSWER), and press PLAY.
+2. Press the first white key, **NEW**. You hear a variation at once. Press it again for another.
+3. The second white key, **BACK**, is the one before. The third, **MINE**, is your own, to compare. Press either again to return.
+4. To keep the one you hear, press **OCT+**. To undo that, hold **SAVE**.
+
+- **Your steps never change** until you keep one, and every variation is made from your own steps, not from the last variation.
+- **AMOUNT (KNOB 1):** low is a small change, and leaves the first step and your ACC notes alone. High can change anything.
+- **TRACK (KNOB 2):** this track, or ALL four together. A drum track is left as it is.
+- **TO (KNOB 3):** HERE puts it in place of your steps. NEXT puts it in the next empty pattern, leaves this one alone, and tells
+  you which. It never writes over a pattern, and says so when all 64 are full.
+- **OCT-** goes back to your original, however many you have kept. It is forgotten when you change pattern, load a project or
+  switch off.
+- No new pitches: an added note repeats one near it.
+- Notes move by whole steps. For looser timing use [HAND](#hand-and-soft-notes).
+- Not in SONG mode, and not while recording.
+
+### Kept while playing
+
+The FM-1 cannot save while it plays. So with TO on NEXT, in ANSWER and in MUTATE, the idea is held and saved after you press STOP.
+It says where it is going.
+
+- Give it a few seconds after STOP. It tells you when it is saved. If you switch off before that, it is lost.
+- It holds one at a time, and asks before it replaces it: **OCT+** yes, **OCT-** no.
+- Hold **SAVE** on either page to let it go.
+
 ## Haunt
 
-1. Tap HOME until HAUNT shows (the last one, after ANSWER).
+1. Tap HOME until HAUNT shows (the last one, after MUTATE).
 2. Turn **KNOB 1** up while a sequence plays. 0 is OFF, 100 brings a ghost back every time round.
 
 - A ghost is a note you deleted. It sounds where it was, a little late, short and much quieter than a note.
@@ -201,6 +234,11 @@ patterns alone.
 
 ## What changed
 
+**New in 4.3:**
+
+- **[MUTATE](#mutate)**, a page on HOME that makes new versions of your rhythm.
+- **ANSWER can keep an idea while you play:** it goes to the next empty pattern after you press STOP.
+
 **New in 4.2:**
 
 - **HAND**, a knob that makes a sequence sound played by a person, and **SOFT** steps.
@@ -234,7 +272,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.2` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.3` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
@@ -242,6 +280,7 @@ As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every
 | Pattern banks | `banks.c`, `bank_store.c`, `bank_ui.c` | `banks_test.c` |
 | LUNG, BONE, GLASS, BLOOM | `eng_lung.c`, `eng_bone.c`, `eng_glass.c`, `bloom.c` | `four_test.c` |
 | Answer | `answer.c`, `answer_ui.c` | `answer_test.c` |
+| Mutate, kept while playing | `mutate.c`, `mutate_ui.c`, `hold.c` | `mutate_test.c` |
 | Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
 | The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |
 | Backup | `editor_backup.c`, `web/fm1backup.js` | `banks_test.c`, `web/test_backup.mjs` |

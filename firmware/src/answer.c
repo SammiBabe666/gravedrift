@@ -16,7 +16,7 @@ static struct {
 } an;
 
 static int an_plays(const track_t *t) { return an.live == (uint32_t)(t - trk) + 1u && !chain.running; }
-static const step_t *play_steps(const track_t *t) { return an_plays(t) ? an_buf[an.play] : seq_steps(t); }
+static const step_t *play_steps(const track_t *t) { return an_plays(t) ? an_buf[an.play] : mu_plays(t) ? mu_buf[mu.play][t - trk] : seq_steps(t); }
 static uint32_t play_len(const track_t *t)
 {
     return an_plays(t) ? an.len : t->p[P_SLEN] > 0 ? (uint32_t)t->p[P_SLEN] : 1u;
