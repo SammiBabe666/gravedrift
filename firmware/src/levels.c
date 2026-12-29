@@ -5,8 +5,11 @@
  * all to one loudness (about the middle of what they were, so TAPE, BLOOM and the ambience meet the same level as before);
  * the room for four voices together is taken at MASTER (HEADROOM, fx.c); and the mixer reads 0 dB where a voice starts
  * (LEVEL 104, the default it always was). The trim is no parameter: it goes with the sound's engine and preset number.
- * Measured (LUFS: the loudest 0.4 s and 0.1 s, notes and chords, three octaves) at LEVEL 104, MASTER full; the target
- * -17 with the peaks under -2 dBFS. tests/levels_test.c measures them again and fails when a sound strays.
+ * Measured at LEVEL 104, MASTER full: half the loudness as headphones give it (LUFS: the loudest 0.4 s and 0.1 s, notes
+ * and chords, three octaves), half as a small speaker does (nothing deep: a dark sound is far quieter there, though it
+ * measures the same). The target is HURDY GURDY, by Nola's ear on the FM-1. tests/levels_test.c measures them again and
+ * fails when a sound strays.
+ *
  * What is saved stays as it was: a project's LEVELs load as they were set (the mixer's numbers read 4 dB higher than
  * before: 0 dB was 112), and nothing in a store changed. */
 #ifndef GB_EVEN
@@ -15,21 +18,21 @@
 #define HEADROOM (GB_EVEN ? 2 : 0)                      /* MASTER full is 12 dB under the mix: four voices at 0 dB fit */
 #define LEVEL_0DB 104                                   /* params.c P_LEVEL's default: 0 dB on the mixer */
 #define LEVEL_GAIN_MAX 32767                            /* Q12, +18 dB: (8 loud voices >> 2) x this fits 32 bits */
-static const int8_t TRIM_ANALOG[] = {2, -2, 14, -6, 18, 5, -1, 10, 12, 1, -8, -8, -1, -7, 2, 8, 2};
-static const int8_t TRIM_PHASE[] = {-10, -16, -10, 17, 11, 3, -13};
-static const int8_t TRIM_LOFI[] = {4, 19, 0, 15, 5, 1, -2, -1, -5};
-static const int8_t TRIM_SAMPLE[] = {-2, -2, -4, -5, -3, 5, -16, -5, -1, 2, 9, -3, -8, -4, -11, 4, -5, -9, 1, -10, -10, -17};
-static const int8_t TRIM_VOICE[] = {-16, -7, 0, -1, -21, -20, 8, -20, -23};
-static const int8_t TRIM_TRIO[] = {19, 0, -5, 21, -2, -2, -2, -8, 5, 6};
-static const int8_t TRIM_WHEEL[] = {3, 6, 2, 5, 1, 6, -5, -2, 5, -2};
-static const int8_t TRIM_GRAIN[] = {11, 17, 11, 7, 7, 9};
-static const int8_t TRIM_PHYS[] = {8, 16, 32, 26, 25, 13, 6, 10, 31, 36, 30, 17, 5, 2};
-static const int8_t TRIM_NOISE[] = {10, 12, 12, 16, 14, 25};
-static const int8_t TRIM_FM6[] = {0, 12, 18, 8, 8, 24, 15, 18, 6, 11, 8, 5, 11, 3, 14};
-static const int8_t TRIM_GURDY[] = {5, 0, 6, 1, 4, 2};
-static const int8_t TRIM_LUNG[] = {5, 7};
-static const int8_t TRIM_BONE[] = {-6, -10, -12};
-static const int8_t TRIM_GLASS[] = {-12, -11, -6};
+static const int8_t TRIM_ANALOG[] = {2, 5, 14, -4, 18, 5, 3, 16, 12, 1, -8, -6, 7, -3, 2, 13, 9};
+static const int8_t TRIM_PHASE[] = {-10, -16, -9, 17, 12, 3, -8};
+static const int8_t TRIM_LOFI[] = {4, 19, 0, 15, 5, 6, -4, 4, -3};
+static const int8_t TRIM_SAMPLE[] = {-2, -2, -4, -5, -3, 3, -11, -5, 3, 4, 9, -2, -2, 1, -5, 1, -9, -11, -3, -1, -1, -2};
+static const int8_t TRIM_VOICE[] = {-18, -7, 2, -1, -22, -20, 9, -17, -24};
+static const int8_t TRIM_TRIO[] = {19, 0, -6, 21, -7, -2, -1, -6, 0, 11};
+static const int8_t TRIM_WHEEL[] = {0, 6, 2, 11, 1, 7, -6, -1, 12, 4};
+static const int8_t TRIM_GRAIN[] = {15, 17, 15, 7, 9, 13};
+static const int8_t TRIM_PHYS[] = {8, 16, 32, 26, 25, 13, 6, 10, 35, 37, 29, 18, 5, -1};
+static const int8_t TRIM_NOISE[] = {10, 12, 12, 16, 13, 30};
+static const int8_t TRIM_FM6[] = {0, 11, 18, 8, 15, 24, 15, 18, 13, 14, 12, 12, 17, 5, 20};
+static const int8_t TRIM_GURDY[] = {5, 1, 5, 2, 4, 2};
+static const int8_t TRIM_LUNG[] = {7, 7};
+static const int8_t TRIM_BONE[] = {0, -4, -8};
+static const int8_t TRIM_GLASS[] = {-5, -4, -1};
 static const struct { const int8_t *t; uint8_t n; } TRIMS[NENGINES] = {
     [0] = {TRIM_ANALOG, sizeof TRIM_ANALOG},
     [2] = {TRIM_PHASE, sizeof TRIM_PHASE},

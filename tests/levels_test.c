@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Nola Drift */
 /* GRAVEDRIFT 4.4.2: the even levels (src/levels.c). Every factory sound one can pick, at 0 dB: as loud as the others (the
- * loudest 0.4 s and 0.1 s of notes and chords over three octaves, K-weighted), within 1.5 dB of the target; four at once
- * at 0 dB with MASTER full: the limiter seldom at work. And the mixer's numbers, OFF, and the preset nearest to a sound. */
+ * loudest 0.4 s and 0.1 s of notes and chords over three octaves, K-weighted; half of it as heard, half through a small
+ * speaker), within 1.5 dB of HURDY GURDY; four at once at 0 dB with MASTER full: the limiter seldom at work. And the mixer's numbers, OFF, and the preset nearest to a sound. */
 #include <math.h>
 #define main hostsim_main
 #include "hostsim.c"
@@ -64,15 +64,21 @@ static void play(uint32_t master)
     mix_block(o, CTL);
     pull = 100.0 * over / n;
 }
-static double loud(uint32_t win)                        /* LUFS of the loudest win samples (K-weighting at 44.1 kHz) */
+static double c[2 * 44100 * 8];
+static void weigh(int speaker)                          /* out K-weighted (44.1 kHz), squared; speaker: cut under 350 Hz first */
 {
-    static double c[2 * 44100 * 8];
-    double best = 0, sum = 0;
     uint32_t i, k, n = LEN / CTL * CTL;
     for (k = 0; k < 2u; k++) {
-        double a1 = 0, a2 = 0, b1 = 0, b2 = 0;
+        double a1 = 0, a2 = 0, b1 = 0, b2 = 0, h1 = 0, h2 = 0, w = tan(M_PI * 350 / FS), q = 1 / (1 + sqrt(2) * w + w * w);
         for (i = 0; i < n; i++) {
-            double x = out[2u * i + k], y = 1.53090959 * x + a1, z;
+            double x = out[2u * i + k], y, z;
+            if (speaker) {                              /* (Butterworth, 12 dB/oct) */
+                double v = x * q + h1;
+                h1 = -2 * x * q - 2 * (w * w - 1) * q * v + h2;
+                h2 = x * q - (1 - sqrt(2) * w + w * w) * q * v;
+                x = v;
+            }
+            y = 1.53090959 * x + a1;
             a1 = -2.65116903 * x + 1.66363794 * y + a2;
             a2 = 1.16916686 * x - 0.71238064 * y;
             z = y + b1;
@@ -81,22 +87,51 @@ static double loud(uint32_t win)                        /* LUFS of the loudest w
             c[2u * i + k] = z * z;
         }
     }
+}
+static double lufs(double p) { return -0.691 + 10 * log10(p + 1e-12); }
+static double loud(uint32_t win)                        /* the loudest win samples; 0: the average */
+{
+    double best = 0, sum = 0;
+    uint32_t i, n = LEN / CTL * CTL;
     for (i = 0; i < n; i++) {
         sum += c[2u * i] + c[2u * i + 1u];
-        if (i >= win)
+        if (win && i >= win)
             sum -= c[2u * (i - win)] + c[2u * (i - win) + 1u];
         if (sum > best)
             best = sum;
     }
-    return -0.691 + 10 * log10(best / win + 1e-12);
+    return lufs(win ? best / win : sum / n);
+}
+static double heard(void)                               /* what play() left in out */
+{
+    double l;
+    weigh(0);
+    l = (loud(17640) + loud(4410)) / 4;
+    weigh(1);
+    return l + (loud(17640) + loud(4410)) / 8 + loud(0) / 4;
+}
+static double sound(uint32_t e, uint32_t k)             /* notes and chords, three octaves */
+{
+    static const double W[3] = {.25, .5, .25};
+    double l = 0;
+    int o, q;
+    for (o = -1; o < 2; o++)
+        for (q = 0; q < 2; q++) {
+            fresh();
+            host_preset(&trk[0], e, k);
+            notes(&trk[0], o, q ? 3 : 1);
+            play(1024);
+            l += W[o + 1] / 2 * (heard() + (q ? 0 : 3.5));
+        }
+    return l;
 }
 int main(void)
 {
-    static const double W[3] = {.25, .5, .25};
     uint32_t e, k, n = 0, list[256][2], i, q;
-    double lo = 0, hi = -99, sum = 0, worst = 0;
-    int o, c, stray = 0;
+    double lo = 0, hi = -99, sum = 0, worst = 0, ref;
+    int c, stray = 0;
     out = malloc(LEN * 2u * sizeof *out);
+    ref = sound(ENGI_GURDY, 0);
     for (e = 0; e < NENGINES; e++) {
         if (!eng_ok(e))
             continue;
@@ -105,28 +140,21 @@ int main(void)
             stray++;
         }
         for (k = 0; k < ENGINES[e]->npresets; k++) {
-            double l = 0;
+            double l;
             if (hidden(e, k))
                 continue;
             list[n][0] = e;
             list[n++][1] = k;
-            for (o = -1; o < 2; o++)
-                for (c = 0; c < 2; c++) {
-                    fresh();
-                    host_preset(&trk[0], e, k);
-                    notes(&trk[0], o, c ? 3 : 1);
-                    play(1024);
-                    l += W[o + 1] / 2 * ((loud(17640) + loud(4410)) / 2 + (c ? 0 : 3.5));
-                }
+            l = sound(e, k) - ref;
             if (l < lo) lo = l;
             if (l > hi) hi = l;
-            if (fabs(l + 17) > 1.5 && strcmp(ENGINES[e]->presets[k].name, "TORCH")) {   /* (TORCH: crackles, all peaks) */
+            if (fabs(l) > 1.5) {
                 printf("  %s %s: %.1f\n", ENGINES[e]->name, ENGINES[e]->presets[k].name, l);
                 stray++;
             }
         }
     }
-    printf("  %u sounds, %.1f .. %.1f LUFS at 0 dB\n", n, lo, hi);
+    printf("  %u sounds, %.1f .. %.1f dB from HURDY GURDY at 0 dB\n", n, lo, hi);
     check("every sound at 0 dB as loud as the others", !stray);
     srand(7);
     for (q = 0; q < 40u; q++) {
