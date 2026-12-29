@@ -1206,6 +1206,7 @@ static void graph_haunt(void)
         }
     }
 }
+#include "cath.c"                       /* GRAVEDRIFT 4.3.1: arches, the rose window */
 static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
@@ -1217,6 +1218,8 @@ static uint32_t graph_signature(void)
     if (strip_kind() == SK_TITLE)                    /* MENU > LARGE: the page's title (its engine, its number) */
         return h ^ 0x5A17u;
     if (pg->graph == GR_NONE || pg->graph == GR_ARP) h ^= ui.frame / 2u;
+    if (ca_glass())                                  /* (4.3.1: the rose's panes) */
+        h ^= ca_sig();
     for (i = 0; i < P_COUNT; i++)
         h = (h ^ (uint32_t)t->p[i]) * 16777619u;
     h ^= (uint32_t)TSEL->preset * 7u + (uint32_t)song.g[G_SLOT] * 13u + TSEL->user * 257u + up_gen * 7919u + ui.uslot * 104729u +
@@ -1459,7 +1462,7 @@ static void graph_user(void)
 /* SAVE > PHRASES: the pattern list around the one picked ("03  MELODY", "U07  MY BASS") */
 /* SEQ > BANKS (bank_ui.c): the bank's 16 patterns in two rows of 8, as the white keys go: filled the one playing, a
  * bright frame the one waiting (it blinks), raised the used ones, a number alone the empty ones; the line under a cell
- * marks the one picked. Above them what plays (with * : steps not saved yet) and what comes next */
+ * marks the one picked. 4.3.1: each cell a window, lit when there is something in it. Above them what plays (with * : steps not saved yet) and what comes next */
 #define BKC_W 24
 #define BKC_H 30
 static uint32_t graph_banks_sig(void)
@@ -1493,14 +1496,14 @@ static void graph_banks(void)
         uint32_t id = b * PB_PATS + i;
         int32_t x = 13 + 27 * (int32_t)(i % 8u), y = 32 + 40 * (int32_t)(i / 8u);
         int on = id == pb.cur, wait = pb.armed && id == pb.next, used = bank_used(id);
-        uint16_t bg = on ? T_THEME : used ? T_RAISE : T_SURF, fg = on ? T_INK : used ? T_TEXT : T_DIM;
-        if (on || used)
-            cv_rect(x, y, BKC_W, BKC_H, bg);
+        uint16_t bg = on ? T_THEME : used ? ux_mix(T_SURF, i & 1u ? T_THEME : T_ACCENT, 38) : T_SURF;
+        uint16_t fg = on ? T_INK : used ? T_TEXT : T_MID;
+        ca_window(x, y - 4, BKC_W, BKC_H + 4, 17, bg, on ? T_TEXT : used ? T_THEME : ux_mix(T_SURF, T_THEME, 45));
         if (wait && (ui.frame / 12u & 1u))
             cv_frame(x, y, BKC_W, BKC_H, T_ACCENT);
         fmt_int(s, (int32_t)i + 1);
-        GFX_HOOK_ALIGN(x, y, x + BKC_W, y + BKC_H, AL_HV, "bank cell number centred");
-        cv_text_in(x, y + CAP_IN(S, BKC_H), BKC_W, &AF_S, s, fg, bg);
+        GFX_HOOK_ALIGN(x, y + 6, x + BKC_W, y + BKC_H, AL_HV, "bank cell number centred in its window");
+        cv_text_in(x, y + 6 + CAP_IN(S, BKC_H - 6), BKC_W, &AF_S, s, fg, bg);
         if (id == bk_sel)
             cv_rect(x, y + BKC_H + 2, BKC_W, 2, T_ACCENT);
     }
@@ -1797,7 +1800,8 @@ static void draw_tracks(void)
             continue;
         }
         cv_begin(CARD_W, H_GRAPH, T_BG);
-        cv_window(0, 0, CARD_W, H_GRAPH, 3);           /* (GHOULBOX: a mixer strip is a window) */
+        cv_window(0, 0, CARD_W, H_GRAPH, 3);
+        ca_strip(CARD_W - 8, H_GRAPH - 8, ts.meter[c] * (H_GRAPH - 8) / (TS_MH - 2));           /* (GHOULBOX: a mixer strip is a window) */
         cv_icon_on(4, 5, 16, trk_icon(c, sel), sel ? T_ACCENT : T_MID, T_SURF);
         if (st)
             GFX_HOOK_ALIGN(0, 5, 0, 21, AL_V, "mixer badge on the cushion's line");
@@ -1820,7 +1824,7 @@ static void draw_tracks(void)
                 int32_t d = LEVEL_DB_X10[lvl];
                 fmt_int(v, (d + (d < 0 ? -5 : 5)) / 10);
                 GFX_HOOK_ALIGN(KB_X, 0, KB_X + 2 * KNOB_BIG_R, 0, AL_H, "mixer level text centred across");
-                cv_text_in(KB_X, KB_Y + KNOB_BIG_R + 5, 2 * KNOB_BIG_R, &AF_S, "dB", T_DIM, T_SURF);
+                cv_text_in(KB_X, KB_Y + KNOB_BIG_R + 5, 2 * KNOB_BIG_R, &AF_S, "dB", T_MID, T_SURF);
             } else {
                 str_cpy(v, "OFF", sizeof v);
             }
@@ -1835,9 +1839,9 @@ static void draw_tracks(void)
 #define PAN_X 16                                     /* (GHOULBOX: 1 px in from 15: VT323's "-100" clears the stone border) */
             uint16_t pc = hot == 2u ? T_ACCENT : vc, rc = hot == 3u ? T_ACCENT : vc;
             GFX_HOOK_ALIGN(PAN_X - KNOB_SMALL_R, 0, PAN_X + KNOB_SMALL_R, 0, AL_H, "mixer caption over its knob");
-            cv_text_in(PAN_X - KNOB_SMALL_R, 72, 2 * KNOB_SMALL_R, &AF_S, "PAN", T_DIM, T_SURF);   /* (by their ink) */
+            cv_text_in(PAN_X - KNOB_SMALL_R, 72, 2 * KNOB_SMALL_R, &AF_S, "PAN", T_MID, T_SURF);   /* (by their ink) */
             GFX_HOOK_ALIGN(42 - KNOB_SMALL_R, 0, 42 + KNOB_SMALL_R, 0, AL_H, "mixer caption over its knob");
-            cv_text_in(42 - KNOB_SMALL_R, 72, 2 * KNOB_SMALL_R, &AF_S, "REV", T_DIM, T_SURF);
+            cv_text_in(42 - KNOB_SMALL_R, 72, 2 * KNOB_SMALL_R, &AF_S, "REV", T_MID, T_SURF);
             knob(PAN_X - KNOB_SMALL_R, KS_Y, KNOB_SMALL_R, KNOB_SMALL_COV, KNOB_SMALL_ANG, pan, -64, 63, pc);
             knob(42 - KNOB_SMALL_R, KS_Y, KNOB_SMALL_R, KNOB_SMALL_COV, KNOB_SMALL_ANG, rv, 0, 127, rc);
             v[0] = '+';                              /* the cards' numbers, without the % */
@@ -2398,6 +2402,8 @@ static void draw_graph(void)
     ui.graph_sig = sig;
     cv_begin(240, graph_h(), T_BG);
     cv_window(3, 0, 234, graph_h(), 3);              /* the panel: GHOULBOX's stone window (MENU > LARGE: the strip) */
+    if (ca_glass())
+        ca_rose(120, (int32_t)graph_h() / 2, (int32_t)graph_h() / 2 - 5, CA_SCOPE);
     cv_bg = T_SURF;                                  /* (text drawn with cv_text lands on it) */
     ui.torches = (uint8_t)torch_page();              /* GHOULBOX: the torches, and the graphs' area beside them */
     panel_x0 = ui.torches ? 24 : 10;

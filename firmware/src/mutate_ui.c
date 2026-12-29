@@ -347,6 +347,6 @@ static void mutate_knob(uint32_t slot, int32_t s)
         mw.all = s > 0;
         mutate_end();                                   /* (other tracks) */
     } else if (slot == 2u) {
-        mw.bank = s > 0;
+        mw.bank = hold_turn(mw.bank, s);
     }
 }

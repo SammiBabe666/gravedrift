@@ -247,6 +247,8 @@ if [ -f build/gen/felucca_tables.h ]; then
         run "the firmware compiles without the host's headers" clang --target=i386-none-elf -ffreestanding -nostdinc -isystem "$(clang -print-resource-dir)/include" \
             -std=gnu11 -ferror-limit=0 -fsyntax-only -w -Werror=implicit-function-declaration -DFELUCCA_FLASH=1 -Ifirmware/hal -Ifirmware/src -Ibuild/gen firmware/src/felucca.c
     fi
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/cathedral_test" tests/cathedral_test.c -lm
+    run "GRAVEDRIFT 4.3.1: the rose window, the windows of BANKS, the power-on" "$OUT/cathedral_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/mutate_test" tests/mutate_test.c -lm
     run "GRAVEDRIFT 4.3: HOME > MUTATE, a pattern held until STOP" "$OUT/mutate_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm

@@ -258,13 +258,13 @@ static void menu_tabs(void)                            /* (in screen rows: cv_oy
         cv_rule(4, MP_Y - 3, 232, 1);
     for (k = 0; k < MTAB_COUNT; k++) {
         int on = k == (uint32_t)((mt.pos + MT_ONE / 2) / MT_ONE);   /* (half way, the shown look moves over) */
-        uint16_t bg = on ? T_ACCENT : T_SURF;
-        cv_rrect(x[k], MT_Y, w[k], MT_H, 0, bg, T_SURF);   /* (GHOULBOX: square plates on the stone) */
-        GFX_HOOK_ALIGN(x[k], MT_Y, x[k] + MT_IW, MT_Y + MT_H, AL_HV, "menu tab icon centred in its cushion");
-        cv_icon_in(x[k], MT_Y, MT_IW, MT_H, 16, MTAB_ICON[k], on ? T_INK : T_MID, bg);
+        uint16_t bg = on ? T_ACCENT : ux_mix(T_SURF, T_THEME, 14);
+        ca_window(x[k], MT_Y - 1, w[k], MT_H + 3, on ? 9 : 20, bg, on ? T_TEXT : T_THEME);   /* (4.3.1: windows) */
+        GFX_HOOK_ALIGN(x[k], MT_Y + 5, x[k] + MT_IW, MT_Y + 1 + MT_H, AL_HV, "menu tab icon centred in its cushion");
+        cv_icon_in(x[k], MT_Y + 5, MT_IW, MT_H - 4, 16, MTAB_ICON[k], on ? T_INK : T_TEXT, bg);
         if (a[k] == MT_ONE) {                          /* (settled: its name) */
-            GFX_HOOK_ALIGN(0, MT_Y, 0, MT_Y + MT_H, AL_V, "menu tab name centred up/down");
-            cv_text_on(x[k] + MT_NX, MT_Y + (menu_large() ? CAP_IN(M, MT_H) : CAP_IN(S, MT_H)), mt_font(), MTAB_NAME[k],
+            GFX_HOOK_ALIGN(0, MT_Y + 3, 0, MT_Y + 3 + MT_H, AL_V, "menu tab name centred up/down");
+            cv_text_on(x[k] + MT_NX, MT_Y + 3 + (menu_large() ? CAP_IN(M, MT_H) : CAP_IN(S, MT_H)), mt_font(), MTAB_NAME[k],
                        T_INK, T_ACCENT);
         }
     }
@@ -461,7 +461,9 @@ static void draw_menu(void)
         int32_t top_y = pass ? (int32_t)split : H_HEAD;
         cv_begin(240, pass ? 240u - split : split - H_HEAD, T_BG);
         cv_oy = -top_y;                               /* drawn in screen rows */
-        cv_window(2, H_HEAD + 2, 236, MK_Y - 3 - (H_HEAD + 2), 3);   /* GHOULBOX: one stone window (the passes join), no panel;
+        cv_window(2, H_HEAD + 2, 236, MK_Y - 3 - (H_HEAD + 2), 3);
+        ca_rose(120, 140, 74, CA_CALM);                /* (4.3.1) */
+                                                      /* GHOULBOX: one stone window (the passes join), no panel;
                                                        * the key hints below it */
         if (!pass)
             menu_tabs();

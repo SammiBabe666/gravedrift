@@ -37,7 +37,7 @@ static void fresh(uint32_t e)                /* four empty tracks; e: track 1's 
     answer_end(); ui_power_on(); hn.amt = 0; song.master_q12 = 4096;
     for (i = 0; i < NTRK; i++) { track_defaults_steps(&trk[i]); trk[i].p[P_SLEN] = 16; trk[i].p[P_SDIV] = 2; }
     trk[0].eng_req = (uint8_t)e; apply_preset_to(&trk[0], 0); trk[0].p[P_VOICE] = V_POLY; trk[0].p[P_SCALE] = 0; trk[0].p[P_ROOT] = 0;
-    bank_forget(); undo.trk = 0; memset(&aw, 0, sizeof aw); kept_idea.id = kept_idea.undo = 0; go_title("ANSWER"); run_ms(64);
+    bank_forget(); undo.trk = 0; memset(&aw, 0, sizeof aw); kept_idea.id = kept_idea.undo = kept_idea.to = 0; go_title("ANSWER"); run_ms(64);
 }
 static void phrase(void) { note(&trk[0], 0, 50, 3); note(&trk[0], 4, 53, 0); note(&trk[0], 6, 57, 1); note(&trk[0], 10, 56, 0); note(&trk[0], 12, 50, 3); }
 static step_t kept[NTRK][NSTEP]; static int16_t kp[NTRK][P_COUNT];

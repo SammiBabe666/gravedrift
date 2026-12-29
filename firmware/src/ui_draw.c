@@ -1237,16 +1237,27 @@ static void draw_columns(void)
 /* The power-on splash (main.c fm1_main, web/emu felucca_web.c): GHOULBOX's skull in bone, the blackletter wordmark in
  * the theme's colour, the Nola Drift logo under them (gfx.c draw_art_box: ghoulbox_art.h). In the saved palette
  * (settings_init before it) */
-#define SPL_MOTH_Y 18
-#define SPL_LOGO_Y 66
-#define SPL_NOLA_Y 122
+#define SPL_ROSE_Y 57                                  /* 4.3.1: the rose window's middle, the moth's too */
+#define SPL_MOTH_Y (SPL_ROSE_Y - (int32_t)GB_MOTH_H / 2)
+#define SPL_LOGO_Y 78
+#define SPL_NOLA_Y 126
+#define SPL_LIT 7u                                     /* splash_light: every pane that shows */
+/* the rose over the wordmark, the moth on it: its panes lit from the top, k to each side */
+static void splash_light(uint32_t k)
+{
+    cv_begin(240, SPL_LOGO_Y, T_BG);
+    cv_oy = 0;
+    ca_rose(120, SPL_ROSE_Y, 56, CA_BOOT + k);
+    cv_alpha_hc(120 - (int32_t)GB_MOTH_W / 2, SPL_MOTH_Y, GB_MOTH_W, GB_MOTH_H, GB_MOTH, GB_HC, ramp(T_ACCENT, T_BG));
+    cv_blit(0, 0);
+}
 static void draw_splash(void)
 {
     lcd_fill(0, 0, 240, 240, T_BG);
-    draw_art_box(SPL_MOTH_Y, GB_MOTH_W, GB_MOTH_H, GB_MOTH, T_ACCENT);
+    splash_light(0);
     draw_art_box(SPL_LOGO_Y, GB_LOGO_W, GB_LOGO_H, GB_LOGO, T_THEME);
     draw_art_box(SPL_NOLA_Y, GB_NOLA_W, GB_NOLA_H, GB_NOLA, T_TEXT);        /* the Nola Drift edition */
-    draw_text_box(0, 218, 240, &AF_S, "MADE FROM GHOULBOX", T_MID, 1);
+    draw_text_box(0, 220, 240, &AF_S, "MADE FROM GHOULBOX", T_MID, 1);
     lcd_sync();
 }
 
@@ -1408,16 +1419,16 @@ static void draw_confirm(void)
     lcd_fill(0, H_HEAD, 240, 240 - H_HEAD, T_BG);
     ui.head_sig = ~0u;
     cv_begin(DLG_W, DLG_H, T_BG);                     /* a SURF card: warning, the question, the detail, two buttons */
-    cv_window(0, 0, DLG_W, DLG_H, 3);                  /* GHOULBOX: a stone window (in either STYLE) */
+    ca_portal(DLG_W, DLG_H);                           /* GRAVEDRIFT 4.3.1: a doorway (cath.c) */
     GFX_HOOK_ALIGN(0, 0, DLG_W, 0, AL_H, "dialog icon centred");
     cv_icon_in(0, 12, DLG_W, 0, 16, ui.confirm == CF_CLEAR_MOTION ? ICON_X_MOTION_DEL : ICON_X_WARN, T_ACCENT, T_SURF);
-    if (text_w(tf, a) > DLG_W - 16)
+    if (text_w(tf, a) > DLG_W - 24)
         tf = &AF_S;
     GFX_HOOK_ALIGN(0, 0, DLG_W, 0, AL_H, "dialog question centred");
     cv_text_in(0, 34, DLG_W, tf, a, T_TEXT, T_SURF);
     if (b[0]) {
         char f[32];
-        text_fit(f, sizeof f, b, &AF_M, DLG_W - 16);    /* a name: free text (M: what is selected, as the question) */
+        text_fit(f, sizeof f, b, &AF_M, DLG_W - 24);    /* a name: free text (M: what is selected, as the question) */
         GFX_HOOK_ALIGN(0, 0, DLG_W, 0, AL_H, "dialog detail centred");
         cv_text_flags(ink_in(&AF_M, f, DLG_W), 55, &AF_M, f, T_MID, T_SURF, 8u | (f[str_len(f) - 1u] == ELLIPSIS));
     }

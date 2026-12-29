@@ -35,7 +35,7 @@ static void fresh(void)
     uint32_t i;
     mutate_end(); ui_power_on(); hn.amt = 0; song.master_q12 = 4096; song.sel = 0;
     for (i = 0; i < NTRK; i++) { trk[i].eng_req = 0; apply_preset_to(&trk[i], 0); track_defaults_steps(&trk[i]); trk[i].p[P_SLEN] = 16; trk[i].p[P_SDIV] = 2; trk[i].p[P_VOICE] = V_POLY; }
-    bank_forget(); undo.trk = 0; memset(&mw, 0, sizeof mw); mw.swaps = pb.swaps; kept_idea.id = kept_idea.undo = 0; go_title("MUTATE"); run_ms(64);
+    bank_forget(); kept_idea.to = 0; undo.trk = 0; memset(&mw, 0, sizeof mw); mw.swaps = pb.swaps; kept_idea.id = kept_idea.undo = 0; go_title("MUTATE"); run_ms(64);
 }
 static void tune(void) { note(0, 0, 50, 3); note(0, 4, 53, 0); trk[0].step[4].flags = SF_ACCENT; note(0, 6, 57, 1); note(0, 10, 56, 0); note(0, 12, 50, 3); note(1, 0, 38, 7); note(1, 8, 41, 7); note(2, 0, 62, 0); note(2, 8, 65, 0); }
 static step_t kept[NTRK][NSTEP]; static int16_t kp[NTRK][P_COUNT]; static motion_store_t km;
@@ -149,6 +149,19 @@ int main(void)
     { static uint8_t f0[4096]; uint32_t s = bank_pair_read(5); memcpy(f0, st_buf, s < sizeof f0 ? s : sizeof f0); go_title("MUTATE"); key(white(0)); press(B_OCTUP); seq_start(); run_ms(100); press(B_OCTUP); ok = !kept_idea.id && !ui.confirm; seq_stop(); run_ms(5000); (void)bank_pair_read(5); ok &= !memcmp(f0, st_buf, s < sizeof f0 ? s : sizeof f0) && same(); }
     bad += check("MUTATE: all 64 full: it says so, nothing overwritten", ok);
     for (i = 0; i < PB_N; i++) bank_write(i, 0);
+
+    /* ---- KNOB 3: every empty pattern can be picked, none with something in it ---- */
+    { uint32_t was, seen = 0; fresh(); tune(); keep(); for (i = 0; i < PB_N; i++) if (bank_stored(i)) bank_write(i, 0);
+      pb_capture(&q); bank_write(2, &q); bank_write(3, &q); bank_write(63, &q); ok = !mw.bank; turn(EN_K3, -1); ok &= !mw.bank;
+      for (i = 0, was = 0; i < 61u; i++) { turn(EN_K3, 1); ok &= mw.bank && !bank_stored(hold_room()) && (!i || hold_room() > was); was = hold_room(); seen++; } ok &= was == 62u; turn(EN_K3, 1); turn(EN_K3, 5); ok &= hold_room() == 62u;
+      for (i = 0; i < 60u; i++) turn(EN_K3, -1); ok &= mw.bank && !hold_room(); turn(EN_K3, -1); ok &= !mw.bank; turn(EN_K3, 1); ok &= mw.bank && !hold_room(); turn(EN_K3, 2); ok &= hold_room() == 4u;
+      bad += check("MUTATE: KNOB 3: HERE, then all 61 empty patterns one by one, past the 3 in use, and back", ok);
+      key(white(0)); memcpy(w[0], HEARD(0), sizeof w[0]); press(B_OCTUP); frame(); ok = bank_stored(4) && !bank_stored(0) && !bank_stored(1) && !bank_fetch(4, &q) && same_music(q.step[0], w[0], NSTEP) && hold_room() == 5u && same();
+      bad += check("MUTATE: .. A05 picked: saved there, A01 stays empty; the next one offered is A06", ok);
+      seq_start(); run_ms(100); turn(EN_K3, 3); ok = hold_room() == 8u; key(white(0)); press(B_OCTUP); ok &= kept_idea.id == 9u; turn(EN_K3, 2); key(white(0)); memcpy(x[0], HEARD(0), sizeof x[0]); press(B_OCTUP); ok &= ui.confirm == CF_HOLD; press(B_OCTUP); ok &= kept_idea.id == 11u; seq_stop(); run_ms(6000);
+      ok &= bank_stored(10) && !bank_stored(8) && !bank_fetch(10, &q) && same_music(q.step[0], x[0], NSTEP) && same();
+      bad += check("MUTATE: .. picked while playing: held for that one, saved there after STOP", ok);
+      for (i = 0; i < PB_N; i++) if (bank_stored(i)) bank_write(i, 0); }
 
     /* ---- the drawing: 16 steps across the panel, 17 and more, 64: on the panel, whole ---- */
     { static const uint8_t L[6] = {1, 8, 16, 17, 32, 64}; fresh(); tune(); ok = 1;

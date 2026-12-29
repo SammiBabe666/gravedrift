@@ -116,7 +116,7 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
 - It goes right after your phrase, as ordinary steps. The track's length grows if it has to. It asks before it replaces
   anything there.
 - **KNOB 1** sets how many steps your phrase has, if it guessed wrong (4 to 32).
-- **KNOB 3** sends it to the next empty pattern instead: your four tracks, with the answer in your phrase's place.
+- **KNOB 3** sends it to an empty pattern instead (keep turning to pick which): your four tracks, with the answer in your phrase's place.
   While playing, it is held and [saved after you press STOP](#kept-while-playing).
 - Notes stay in the track's scale (SCL page). With no scale set, they use the notes your phrase uses.
 - Not in SONG mode, and not while recording.
@@ -135,8 +135,8 @@ ANSWER changes the melody. MUTATE changes the rhythm: some notes move, go, come 
 - **Your steps never change** until you keep one, and every variation is made from your own steps, not from the last variation.
 - **AMOUNT (KNOB 1):** low is a small change, and leaves the first step and your ACC notes alone. High can change anything.
 - **TRACK (KNOB 2):** this track, or ALL four together. A drum track is left as it is.
-- **TO (KNOB 3):** HERE puts it in place of your steps. NEXT puts it in the next empty pattern, leaves this one alone, and tells
-  you which. It never writes over a pattern, and says so when all 64 are full.
+- **TO (KNOB 3):** HERE puts it in place of your steps. keep turning right for the next empty patterns, A01 to D16. It puts
+  it in the one you pick and leaves this one alone. It never writes over a pattern, and says so when all 64 are full.
 - **OCT-** goes back to your original, however many you have kept. It is forgotten when you change pattern, load a project or
   switch off.
 - No new pitches: an added note repeats one near it.
@@ -145,7 +145,7 @@ ANSWER changes the melody. MUTATE changes the rhythm: some notes move, go, come 
 
 ### Kept while playing
 
-The FM-1 cannot save while it plays. So with TO on NEXT, in ANSWER and in MUTATE, the idea is held and saved after you press STOP.
+The FM-1 cannot save while it plays. So with TO on a pattern, in ANSWER and in MUTATE, the idea is held and saved after you press STOP.
 It says where it is going.
 
 - Give it a few seconds after STOP. It tells you when it is saved. If you switch off before that, it is lost.
@@ -234,10 +234,13 @@ patterns alone.
 
 ## What changed
 
-**New in 4.3:**
+**New in 4.3.1:**
 
+- **The cathedral.** A rose window behind Home and the pages with a curve: its 16 panes are the 16 steps of the track you are on.
+  A step with a note is coloured, and the one that plays lights up. Banks is a wall of windows, lit where something is saved.
+  The mixer's windows fill with light as a track sounds. Questions are a doorway, and the window lights up at power-on.
 - **[MUTATE](#mutate)**, a page on HOME that makes new versions of your rhythm.
-- **ANSWER can keep an idea while you play:** it goes to the next empty pattern after you press STOP.
+- **ANSWER can keep an idea while you play:** it goes to an empty pattern you pick, after you press STOP.
 
 **New in 4.2:**
 
@@ -272,7 +275,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.3` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.3.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

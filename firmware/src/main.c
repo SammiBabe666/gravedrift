@@ -174,6 +174,10 @@ static void fm1_main(void)
     for (ms = 0; ms < 400u; ms += 10u) {      /* the splash; the pot followed (MIDI IN plays under it) */
         fm1_delay_ms(10);
         master_poll();
+        if (ms % 50u == 0u && ms / 50u < SPL_LIT) {     /* (4.3.1: the rose's panes light; its drawing counts as time) */
+            splash_light(ms / 50u + 1u);
+            ms += 10u;
+        }
     }
     kb_boot_hold = 0;
     lcd_fill(0, 0, 240, 240, T_BG);

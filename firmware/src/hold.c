@@ -11,17 +11,46 @@ static struct {
     uint8_t id;                                         /* where it goes, + 1; 0 nothing held */
     uint8_t stopped;
     uint8_t undo;                                       /* the pattern + 1 the last one went to */
+    uint8_t to;                                         /* KNOB 3's pick + 1; 0: none, the bank's first empty one */
 } kept_idea __attribute__((section(".pool")));
 static int autosave_quiet(void);                        /* (project.c) */
 
-static uint32_t hold_room(void)                         /* the next empty pattern: this bank's first; PB_N none */
+/* where the next one goes: the empty pattern picked with KNOB 3, else the first empty one after it (none picked: from this
+ * bank's first); PB_N: all 64 are full */
+static uint32_t hold_room(void)
 {
-    uint32_t i, b = bk_sel / PB_PATS * PB_PATS;
-    if (kept_idea.id)
-        return kept_idea.id - 1u;
+    uint32_t i, b = kept_idea.to ? kept_idea.to - 1u : bk_sel / PB_PATS * PB_PATS;
     for (i = 0; i < PB_N && bank_used((b + i) % PB_N); i++)
         ;
     return i < PB_N ? (b + i) % PB_N : PB_N;
+}
+/* KNOB 3 (TO): the live steps (bank 0), then every empty pattern in turn, from this bank's first on around to the one before
+ * it; never one with something in it. Returns the new `bank` */
+static uint8_t hold_turn(uint32_t bank, int32_t s)
+{
+    uint32_t b = bk_sel / PB_PATS * PB_PATS, at, i;
+    int32_t d = s > 0 ? 1 : -1;
+    for (; s; s -= d) {
+        if (!bank) {
+            if (d < 0)
+                break;
+            bank = 1;
+            kept_idea.to = 0;
+            continue;
+        }
+        at = hold_room();
+        if (at >= PB_N)
+            return d > 0;
+        i = (at + PB_N - b) % PB_N;                     /* (its place in the turn) */
+        do
+            i += (uint32_t)d;
+        while (i < PB_N && bank_used((b + i) % PB_N));
+        if (i < PB_N)
+            kept_idea.to = (uint8_t)((b + i) % PB_N + 1u);
+        else if (d < 0)
+            bank = kept_idea.to = 0;
+    }
+    return (uint8_t)bank;
 }
 static void hold_write(uint32_t id)
 {

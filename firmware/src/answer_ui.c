@@ -316,6 +316,6 @@ static void answer_knob(uint32_t slot, int32_t s)
         aw.man = (uint8_t)clamp((int32_t)(an_phrase() + (s > 0 ? 0u : 3u)) / 4 * 4 + (s > 0 ? 4 : -4), 4, AN_MAX);
         answer_end();                                   /* (another phrase) */
     } else if (slot == 2u) {
-        aw.bank = s > 0;
+        aw.bank = hold_turn(aw.bank, s);
     }
 }
