@@ -168,6 +168,38 @@ static int own_clock_test(uint32_t source)
     bad += check("  PLAY with a clock running follows it at once", song.playing && !midi_clock.own);
     return bad;
 }
+/* GRAVEDRIFT 4.1.1: the BPM shown holds still under a master whose clocks jitter by up to 3 ms, and still gets there */
+static uint32_t shown_changes(uint32_t *at, uint32_t bpm10, uint32_t beats, uint32_t jit)
+{
+    static uint32_t rnd = 12345;
+    uint32_t i, n = 0, last = song.g[G_BPM], base = *at;
+    for (i = 1; i <= beats * 24u; i++) {
+        rnd = rnd * 1103515245u + 12345u;
+        clock_packet(2, 0xF8, base + (uint32_t)((uint64_t)i * 25000u / bpm10) + (jit ? (rnd >> 16) % (jit + 1u) : 0u));
+        n += (uint32_t)song.g[G_BPM] != last;
+        last = (uint32_t)song.g[G_BPM];
+    }
+    *at = base + (uint32_t)((uint64_t)beats * 24u * 25000u / bpm10);
+    return n;
+}
+static int shown_bpm_test(void)
+{
+    static const uint16_t T[] = {60, 73, 90, 98, 100, 120, 128, 140, 174, 200};
+    uint32_t i, at = 1000, n, ok = 1, still = 1; int bad = 0;
+    clock_setup(2); song.g[G_BPM] = 120; clock_packet(2, 0xFA, at);
+    for (i = 0; i < NELEM(T); i++) {
+        shown_changes(&at, T[i] * 10u, 8, 3);
+        ok &= (uint32_t)song.g[G_BPM] == T[i];
+        n = shown_changes(&at, T[i] * 10u, 200, 3);
+        still &= n == 0 && (uint32_t)song.g[G_BPM] == T[i];
+        if (n) printf("ui:   %u BPM: the number moved %u times\n", T[i], n);
+    }
+    bad += check("external clock: the BPM shown gets to the master's within 8 beats", ok);
+    bad += check("  and holds still with 3 ms of jitter, 60 to 200 BPM", still);
+    shown_changes(&at, 1200, 8, 0); shown_changes(&at, 1210, 8, 0);
+    bad += check("  a change of 1 BPM is shown", song.g[G_BPM] == 121);
+    return bad;
+}
 static int clock_arp_and_boundaries(void)
 {
     int bad = 0; clock_setup(1); trk[0].p[P_AMODE] = 1; trk[0].p[P_ARATE] = 2;
@@ -183,7 +215,7 @@ static int clock_arp_and_boundaries(void)
     clock_setup(1); clock_packet(1, 0xFA, 0xFFFFFFF0u); clock_packet(1, 0xF8, 0xFFFFFFF0u);
     clock_packet(1, 0xF8, 5u); fm1_ms = 10; events_block(CTL);
     bad += check("external clock timestamps survive uint32 millisecond wrap", song.playing && midi_clock.last_ms == 5u);
-    bad += own_clock_test(1) + own_clock_test(2);
+    bad += own_clock_test(1) + own_clock_test(2) + shown_bpm_test();
     return bad;
 }
 /* ARP HOLD latched on an external clock: a Stop, a lost clock or a tap while stopped must not leave the arp note

@@ -189,6 +189,7 @@ patterns alone.
 - **The sequencer stopped after its first step** when CLK (HOME > CLOCK) was on USB or TRS and nothing was sending a clock.
   Now it plays at its own BPM, and follows the other machine as soon as that one starts.
 - **PATTERN CH and SLEEP in the menu looked stuck:** the value changed, but the screen did not show it until you left the row.
+- **The BPM number flickered** while following another machine's clock. It holds still now. The timing was right all along.
 
 **New in 4.1:** Nola Drift's voice, the three horns, GLASS and the eight colours. FLUTE is gone (it was hidden): an old project that
 used it plays TENOR RECORD, and FOG VEIL is made from that recorder now.
