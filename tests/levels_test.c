@@ -199,6 +199,27 @@ int main(void)
         q &= trk[0].trim == TRIMS[ENGI_SAMPLE].t[i];
     }
     check("SAMPLE's SET turned by hand: that instrument's level", (int)q);
+    for (k = 0, q = 1; k < 2u; k++) {                   /* the first SAMPLE sound to the one furthest from its level: silent, then ringing */
+        const engine_t *en = ENGINES[ENGI_SAMPLE];
+        uint32_t to = 0, m;
+        int32_t o1[2 * CTL], was, step;
+        for (m = 0; m < en->npresets; m++)
+            if (trim_of(ENGI_SAMPLE, m, en->presets[m].e[0]) < trim_of(ENGI_SAMPLE, to, en->presets[to].e[0]))
+                to = m;
+        fresh();
+        host_preset(&trk[0], ENGI_SAMPLE, 0);
+        mix_block(o1, CTL);
+        if (k)
+            trk_note_on(&trk[0], 60, 100);
+        mix_block(o1, CTL);
+        was = trk[0].trim;
+        trk[0].preset = (uint8_t)to;
+        trk[0].p[P_E0] = en->presets[to].e[0];
+        mix_block(o1, CTL);
+        step = abs(trk[0].trim - was);
+        q &= k ? step == 4 : trk[0].trim == TRIMS[ENGI_SAMPLE].t[to] && step > 4;
+    }
+    check("another sound of the engine: its level at once in silence, eased in under a ringing note", (int)q);
     check("a sound's own values find its preset", (int)i);
     check("LEVEL rises all the way for every sound", c);
     puts(bad ? "LEVELS TEST FAILED" : "levels test passed");

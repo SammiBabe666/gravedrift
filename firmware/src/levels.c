@@ -67,7 +67,8 @@ static int32_t trim_of(uint32_t e, uint32_t k, int32_t e0)
     return TRIMS[e % NENGINES].t[k];
 }
 /* LEVEL lv (0..127) with a trim: the gain, Q12. A track's trim is taken when its engine is (voice.c engine_block): a sound
- * still fading keeps its own; within an engine it glides, 2 dB a block */
+ * still fading keeps its own; within an engine it glides, 2 dB a block, while
+ * something sounds */
 static int32_t level_gain(int32_t trim, int32_t lv)
 {
     int32_t g, up = 0;

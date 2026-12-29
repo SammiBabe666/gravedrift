@@ -534,7 +534,9 @@ static void engine_block(track_t *t)
         t->pe_old[i] = t->p[P_E0 + i];
     {                                                   /* 4.4.2 (levels.c): and its level */
         int32_t to = trim_of(t->engine, t->preset, t->p[P_E0]), d = to - t->trim;
-        t->trim = (int8_t)(swap || d * d <= 16 ? to : t->trim + (d < 0 ? -4 : 4));
+        for (i = 0; d && !swap && i < NVOICE; i++)      /* (nothing sounds: at once, the first note at its level) */
+            any |= t->v[i].active;
+        t->trim = (int8_t)(!any || swap || d * d <= 16 ? to : t->trim + (d < 0 ? -4 : 4));
     }
 }
 
