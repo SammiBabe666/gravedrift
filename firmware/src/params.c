@@ -363,7 +363,10 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
         if (v <= 0) {
             str_cpy(val, "OFF", 6);
         } else {
-            fmt_fix(val, LEVEL_DB_X10[v], 1);
+            if (LEVEL_DB_X10[v])
+                fmt_fix(val, LEVEL_DB_X10[v], 1);
+            else
+                str_cpy(val, "0", 6);                   /* (4.4.2: where every voice starts; fmt_fix would say ".0") */
             *unit = "dB";
         }
         break;
