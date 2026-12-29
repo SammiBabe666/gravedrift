@@ -4,7 +4,7 @@
 into four tracks of ghost choirs, old horns, accordion, bone flute, wine glasses, organs and hurdy-gurdy, in a cathedral that
 blooms.
 
-![GRAVEDRIFT on the FM-1: the start screen, the rose window on Home, Mutate, and the Low Way screen](docs/screens.png)
+![GRAVEDRIFT on the FM-1: the start screen, the rose window on Home, a song, and the Low Way screen](docs/screens.png)
 
 **[Play it in your browser](https://sammibabe666.github.io/gravedrift/webapp/emu/)** ·
 **[Install it](https://sammibabe666.github.io/gravedrift/webapp/installer/)** ·
