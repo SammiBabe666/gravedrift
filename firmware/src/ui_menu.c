@@ -407,6 +407,8 @@ static void draw_menu(void)
           ui_home_view * 7340033u +    /* (1.3: HOME) */
           ui_scene * 104729u +                          /* (GHOULBOX 1.4: SCENE) */
           (uint32_t)(song.g[G_TUNE] + 64) * 8191u + (uint32_t)song.g[G_ROUTE] * 27449u +   /* (1.2: the project's rows) */
+          (ui.menu == 1 && ui.menu_sel < MI_VALUES ? menu_get(ui.menu_sel) * 15485863u : 0u) +   /* (GRAVEDRIFT 4.1.1: the
+                                                         * picked row's own value: PATTERN CH and SLEEP were not redrawn) */
           (ui.menu == 2 ? ui.menu_scroll * 48611u : 0u) + (ui.menu == 3 ? info_sig() * 2654435761u : 0u);
     if (!ui.force && sig == ui.menu_sig) {
         if (ui.menu == 1 && mt.pos != pos0) {          /* only the tabs slid: their strip */

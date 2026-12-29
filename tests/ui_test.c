@@ -9759,6 +9759,27 @@ static int test_midi_cc(void)
     return bad;
 }
 
+/* GRAVEDRIFT 4.1.1: a value changed in the menu is drawn, whatever its row (PATTERN CH and SLEEP were not until the row
+ * was left) */
+static int test_menu_redraw(void)
+{
+    uint32_t r, t, i, miss = 0, moved = 0;
+    ui_power_on();
+    hold(B_HOME);
+    for (r = 0; r < MI_VALUES; r++) {
+        ui.menu_sel = (uint8_t)r;
+        t = menu_tab();
+        ui.menu_row[t] = (uint8_t)(r - mtab_first(t));
+        turn(EN_K1, -1);
+        for (i = 0; i < 4u; i++) {
+            uint32_t v = menu_get(r), sig = ui.menu_sig;
+            if (i == 0) turn(EN_K1, 1); else if (i == 1) turn(EN_K1, -1); else press(i == 2 ? B_OCTUP : B_OCTDN);
+            moved += menu_get(r) != v;
+            miss += menu_get(r) != v && ui.menu_sig == sig;
+        }
+    }
+    return check("MENU: every row's value is drawn as KNOB 1, OCT+ or OCT- changes it (PATTERN CH, SLEEP)", moved > MI_VALUES && !miss && ui.menu == 1);
+}
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -9818,6 +9839,7 @@ int main(void)
     bad += test_click_menu();
     bad += test_usb_serial();
     bad += test_bpm_lock();
+    bad += test_menu_redraw();
     bad += test_large();
     bad += test_browse_no_pattern();
     bad += test_name();

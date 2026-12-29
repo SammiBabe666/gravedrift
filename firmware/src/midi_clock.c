@@ -6,10 +6,13 @@ static struct {
     uint32_t pos, rendered, last_ms, start_ms, rem, interval_ms;
     uint32_t pulse_samples, interp_q8, tempo_ms;
     uint8_t mode, have_pulse, tempo_valid, tempo_n;
+    uint8_t own;                                   /* GRAVEDRIFT 4.1.1: PLAY here with no clock coming: on our own tempo
+                                                    * until the first clock, Start or Continue */
 } midi_clock;
 
 static __attribute__((noinline)) void midi_clock_transport(uint32_t status, uint32_t ms)
 {
+    midi_clock.own = 0;
     if (status == 0xFAu) {                         /* Start: step zero */
         midi_clock.pos = midi_clock.rendered = midi_clock.rem = 0;
         midi_clock.have_pulse = midi_clock.tempo_valid = 0;
@@ -33,6 +36,12 @@ static __attribute__((noinline)) void midi_clock_transport(uint32_t status, uint
 static __attribute__((noinline)) void midi_clock_pulse(uint32_t ms)
 {
     uint32_t q;
+    if (midi_clock.own) {                          /* the master's clock is here: follow it from where we are */
+        midi_clock.own = 0;
+        midi_clock.pos = midi_clock.rendered;
+        midi_clock.rem = midi_clock.interval_ms = 0;
+        midi_clock.have_pulse = midi_clock.tempo_valid = 0;
+    }
     if (!midi_clock.tempo_valid) {
         midi_clock.tempo_valid = 1;
         midi_clock.tempo_ms = ms;

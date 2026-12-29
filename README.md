@@ -184,6 +184,12 @@ patterns alone.
 
 ## What changed
 
+**Fixes in 4.1.1:**
+
+- **The sequencer stopped after its first step** when CLK (HOME > CLOCK) was on USB or TRS and nothing was sending a clock.
+  Now it plays at its own BPM, and follows the other machine as soon as that one starts.
+- **PATTERN CH and SLEEP in the menu looked stuck:** the value changed, but the screen did not show it until you left the row.
+
 **New in 4.1:** Nola Drift's voice, the three horns, GLASS and the eight colours. FLUTE is gone (it was hidden): an old project that
 used it plays TENOR RECORD, and FOG VEIL is made from that recorder now.
 
@@ -201,7 +207,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1.1` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

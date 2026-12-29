@@ -1290,8 +1290,15 @@ static void events_block(uint32_t n)
     if (cin_left && !clock_mode)
         cin_block(n);
     if (transport_req == 1u) {
-        if (clock_mode)
+        if (clock_mode) {
+            /* (4.1.1) a clock in the last half second: wait for its next one; none: play at our own BPM */
+            uint32_t live = midi_clock.tempo_valid && fm1_ms - midi_clock.last_ms <= 500u;
             midi_clock_transport(0xFAu, fm1_ms);
+            if (!live) {
+                midi_clock.own = 1;
+                midi_beat_samples = 0;
+            }
+        }
         else if (cin_left)
             ;                                       /* counting in already (the UI's PLAY stops it: seq_counting) */
         else if (cin_bars && song.rec && !song.playing && !chain.armed)
@@ -1378,7 +1385,7 @@ static void events_block(uint32_t n)
         } else
             midi_event(st, ch, d1, d2);
     }
-    if (clock_mode) {
+    if (clock_mode && !(midi_clock.own && song.playing)) {
         seq_n = 0;
         if (song.playing) {
             uint32_t last = midi_clock.have_pulse ? midi_clock.last_ms : midi_clock.start_ms;

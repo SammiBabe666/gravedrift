@@ -138,6 +138,36 @@ static int clock_test(uint32_t source)
     bad += check("external Stop restores the musical parameter base", trk[0].p[P_REV] == 23);
     return bad;
 }
+/* GRAVEDRIFT 4.1.1: PLAY on the FM-1 with CLK on USB / TRS and nothing sending a clock: it plays at its own BPM; the
+ * master's Start takes over from step 0, its clock alone from where we are; a clock lost after that stops it, as before */
+static void own_run(uint32_t ms) { uint32_t i, end = fm1_ms + ms; for (i = 0; fm1_ms != end; i++) { fm1_ms++; if (i % 3u == 2u) events_block(128); } }
+static int own_clock_test(uint32_t source)
+{
+    int bad = 0; uint32_t at, a, b;
+    clock_setup(source); song.g[G_BPM] = 120; fm1_ms = 5000; transport_req = 1; events_block(CTL);
+    at = trk[0].seq_idx; own_run(1100);
+    bad += check("PLAY with no external clock plays on at its own tempo", song.playing && trk[0].seq_idx != at && midi_clock.own);
+    a = song.tick; song.g[G_BPM] = 240; at = beat_samples(); song.g[G_BPM] = 120;
+    bad += check("  and its BPM knob works", at < beat_samples() && a > 0);
+    transport_req = 2; events_block(CTL); own_run(50);
+    bad += check("  STOP stops it", !song.playing && !trk[0].seq_n);
+    transport_req = 1; events_block(CTL); own_run(700);
+    clock_packet(source == 1u ? 2u : 1u, 0xF8, fm1_ms);
+    bad += check("  the other input's clock does not take over", song.playing && midi_clock.own);
+    clock_packet(source, 0xFA, fm1_ms); clock_packet(source, 0xF8, fm1_ms);
+    bad += check("  the master's Start takes over from step 0", song.playing && !midi_clock.own && trk[0].seq_idx == 0);
+    a = fm1_ms; b = trk[0].seq_idx; clock_to(source, a, 13);
+    bad += check("  and its clock moves the steps", song.playing && trk[0].seq_idx != b);
+    own_run(600);
+    bad += check("  a clock lost then still stops it", !song.playing && !trk[0].seq_n);
+    transport_req = 1; events_block(CTL); own_run(700); b = trk[0].seq_idx;
+    clock_packet(source, 0xF8, fm1_ms);
+    bad += check("  a clock alone takes over where it is", song.playing && !midi_clock.own && trk[0].seq_idx == b);
+    own_run(600);
+    a = fm1_ms; clock_to(source, a, 7); transport_req = 1; events_block(CTL);
+    bad += check("  PLAY with a clock running follows it at once", song.playing && !midi_clock.own);
+    return bad;
+}
 static int clock_arp_and_boundaries(void)
 {
     int bad = 0; clock_setup(1); trk[0].p[P_AMODE] = 1; trk[0].p[P_ARATE] = 2;
@@ -153,8 +183,7 @@ static int clock_arp_and_boundaries(void)
     clock_setup(1); clock_packet(1, 0xFA, 0xFFFFFFF0u); clock_packet(1, 0xF8, 0xFFFFFFF0u);
     clock_packet(1, 0xF8, 5u); fm1_ms = 10; events_block(CTL);
     bad += check("external clock timestamps survive uint32 millisecond wrap", song.playing && midi_clock.last_ms == 5u);
-    clock_setup(1); transport_req = 1; events_block(CTL); fm1_ms = 501; events_block(CTL);
-    bad += check("local PLAY waiting for missing external clock also times out", !song.playing);
+    bad += own_clock_test(1) + own_clock_test(2);
     return bad;
 }
 /* ARP HOLD latched on an external clock: a Stop, a lost clock or a tap while stopped must not leave the arp note
