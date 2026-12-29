@@ -4,7 +4,7 @@
 into four tracks of ghost choirs, old horns, accordion, bone flute, wine glasses, organs and hurdy-gurdy, in a cathedral that
 blooms.
 
-![GRAVEDRIFT on the FM-1: the start screen, the sounds, Answer, and the Low Way screen](docs/screens.png)
+![GRAVEDRIFT on the FM-1: the start screen, the rose window on Home, Mutate, and the Low Way screen](docs/screens.png)
 
 **[Play it in your browser](https://sammibabe666.github.io/gravedrift/webapp/emu/)** ·
 **[Install it](https://sammibabe666.github.io/gravedrift/webapp/installer/)** ·
@@ -26,6 +26,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 - **In-scale keys.** Pick a scale, and the white keys never play a wrong note.
 - **[It remembers](#it-remembers).** Switch it off, switch it on, and you are where you were.
 - **[The Low Way screen](#the-low-way-screen):** left alone, it goes dark, with a moth and a line to keep you company.
+- **A rose window** on the screen: its 16 panes are your 16 steps, and the one that plays lights up.
 - **[Eight colours](#colours)**, from Nola Drift's own world.
 
 ## Your first five minutes
@@ -87,6 +88,9 @@ patterns do not work there.
 | **NOISE** | places | CAVE WIND, TORCH |
 
 There are no drums. Pair it with a drum machine, or let it breathe.
+
+**Two choirs at once** can be loud enough to distort. Tap HOME until MIXER shows and turn **KNOB 1** (LEVEL) down on both, to
+about -16 to -20 dB, then turn the volume up.
 
 **GLASS, knob by knob:** RUB is how fast the finger goes round, WET the squeak, RIM the edge of the tone, SHIV the shiver, and CHIP
 a chipped glass.
