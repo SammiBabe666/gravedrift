@@ -28,7 +28,7 @@ static void up_ui_named(uint32_t op, uint32_t k, const char *name, uint32_t cat)
 static uint32_t up_cat(uint32_t k);
 static int project_save_as(uint32_t slot, const char *name);
 static int project_name(uint32_t slot, char *b);
-static int project_info(uint32_t slot, char *b, uint16_t *len48, uint32_t *den, uint8_t *n);
+
 static int project_rename(uint32_t slot, const char *name);
 static void project_cur_name(char *b);
 static uint32_t user_of(const track_t *t)    /* user preset slot its sound came from, UP_SLOTS = none */
@@ -162,8 +162,7 @@ static struct {
     uint8_t confirm_trk;         /* the track it clears, the slot it overwrites */
     uint8_t uslot;               /* SAVE > USER: the selected user preset slot */
     uint8_t ppick;               /* SAVE > PHRASES: the pattern picked (pat_count list index) */
-    uint8_t song_row;            /* SONG: the section selected, count selects + ADD */
-    uint8_t song_trk;            /* SONG: the lane (track) selected, 0..NTRK-1 */
+    uint8_t song_row;            /* SONG: the place selected, 0..SONG_N-1 */
     uint16_t ev_row;             /* SEQ > AUTOMATION (ui_events.c ev_*): the row selected (0 PLAY / CLEAR, 1 QUANTIZE, the
                                   * last + ADD; 1.2: up to EV_ROWS, past 255) */
     uint8_t ev_step, ev_id;      /* .. + ADD: the step and the parameter (or EV_CHANCE, EV_RATCH, EV_NUDGE) it adds on */
@@ -442,9 +441,15 @@ static int transport_busy(void)
     fm1_irq_on();
     return busy;
 }
+static void song_play(void);
 static void chain_play_ui(void)
 {
-    uint32_t rc = chain_prepare();
+    uint32_t rc;
+    if (!chain_config.count) {                         /* GRAVEDRIFT 4.4 (song_ui.c); rows: a song from before */
+        song_play();
+        return;
+    }
+    rc = chain_prepare();
     if (!rc) {
         ui.force = 1;
     } else if (rc >= 3u) {
@@ -452,7 +457,7 @@ static void chain_play_ui(void)
         b[0] = (char)('A' + rc - 3u);
         ui_say("PATTERN ", b);
     } else {
-        ui_message(rc == 1u ? "ADD A SECTION" : "STOP FIRST");
+        ui_message("STOP FIRST");
     }
 }
 
@@ -519,9 +524,10 @@ static void step_clear(step_t *st)
  * steps: the grid shows a step's notes on their lanes (eng_drum.c step_lanes) and an edit makes the lane its
  * own (grid_own). Live recording on a DRUM track writes hits (seq.c rec_note) */
 static int grid_on(void) { return !ui.home && !ui.menu && !ui.confirm && cur_page()->graph == GR_ROLL && drum_track(TSEL); }
-/* GLO > SONG (1.2): the white keys A B C D (A3 B3 C4 D4, white places 2..5: seq.c song_key) set the selected cell's slot;
- * they do not sound there, the other keys play as anywhere (seq.c keyboard_block: song.grid 3) */
+/* GLO > SONG (4.4): the keys pick a place, silently (seq.c keyboard_block: song.grid 3) */
 static int song_keys_on(void) { return !ui.home && !ui.menu && !ui.confirm && !ui.layer && cur_page()->graph == GR_SONG; }
+static int song_any(void);                       /* (song_ui.c) */
+static uint32_t song_pat(uint32_t k);
 static int answer_keys_on(void);                 /* (answer_ui.c) */
 static int mutate_keys_on(void);                 /* (mutate_ui.c) */
 
@@ -1576,6 +1582,7 @@ static void track_select(uint32_t i)
 #include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
 static void confirm_open(uint32_t kind, uint32_t trk);
 #include "bank_ui.c"                               /* PATTERN BANKS: SEQ > BANKS, program changes */
+#include "song_ui.c"                               /* GRAVEDRIFT 4.4: GLO > SONG, a song of patterns */
 #include "hold.c"                                  /* GRAVEDRIFT 4.3: to the next empty pattern, after STOP */
 #include "answer_ui.c"                             /* GRAVEDRIFT 3.3: HOME > ANSWER, variations of a phrase */
 #include "mutate_ui.c"                             /* GRAVEDRIFT 4.3: HOME > MUTATE, variations of a rhythm */
@@ -1653,9 +1660,9 @@ static int act_ready(void)
     if (cur_page()->graph == GR_EVENTS) return ev_act_ready();
     if (cur_page()->graph == GR_TOOLS)                  /* one case per column: CLEAR PAT, INIT, DELETE ROW, CLEAR SONG */
         return !chain_busy() && (c == 0u ? !seq_is_empty(TSEL) || motion_count(TSEL) : c == 1u ? 1 :
-                                 c == 2u ? ui.song_row < chain_config.count : chain_config.count != 0u);
+                                 c == 2u ? song_pat(ui.song_row) != 0u : chain_config.count || song_any());
     if (cur_page()->graph == GR_SONG)
-        return song.playing || chain_busy() || chain_config.count;
+        return song.playing || chain_busy() || chain_config.count || song_any();
     if (cur_page()->graph == GR_PATS)
         return pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s];
     if (cur_page()->graph == GR_ANSWER)

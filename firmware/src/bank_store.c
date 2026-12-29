@@ -306,7 +306,10 @@ static uint32_t bank_pair_write(uint32_t p, const uint8_t *b)
 #else
 static void bank_boot(void) {}
 static int bank_stored(uint32_t id) { (void)id; return 0; }
-static int bank_used(uint32_t id) { (void)id; return 0; }
+#ifndef GB_TEST_USED
+#define GB_TEST_USED 0
+#endif
+static int bank_used(uint32_t id) { (void)id; return GB_TEST_USED; }
 static uint32_t bank_fetch(uint32_t id, chain_pattern_t *q) { (void)id; (void)q; return 1; }
 static uint32_t bank_write(uint32_t id, const chain_pattern_t *q) { (void)id; (void)q; return 1; }
 #endif

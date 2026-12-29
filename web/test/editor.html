@@ -3429,7 +3429,7 @@ async function project(op, slot) {
 
 function renderSong() {
   const box = $("songchain");
-  box.hidden = !dev || !dev.info?.chainRows || !dev.song;
+  box.hidden = !dev || !dev.info?.chainRows || !dev.song || !dev.song.rows.length;   /* (4.4: only a song from before; today's is made on the FM-1) */
   if (box.hidden) return;
   const s = dev.song;
   $("songplay").textContent = t(s.playing ? "songStop" : "songPlay");

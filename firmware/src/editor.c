@@ -856,7 +856,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         w = lanes ? NTRK + 1u : 2u;                     /* the bytes of a row */
         if (op == 1u) {
             chain_defaults(&c);
-            if (na < 2u || a[1] > CHAIN_ROWS || na != 2u + w * a[1]) rc = 1;
+            if (na < 2u || a[1] > CHAIN_ROWS || na != 2u + w * a[1] || song_any()) rc = 1;   /* (4.4: not over a song of patterns) */
             else {
                 c.count = a[1];
                 for (i = 0; i < c.count; i++) {

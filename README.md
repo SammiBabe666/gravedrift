@@ -22,6 +22,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 - **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
 - **[Mutate](#mutate):** new versions of the rhythm you wrote. The original is always there to go back to.
 - **[Haunt](#haunt):** notes you delete come back now and then, as ghosts.
+- **[Song](#song):** put your patterns in order, and it plays them as one piece.
 - **[64 patterns](#patterns)** in 4 banks, switched while the music plays, from the keys or over MIDI. Inspired by the Roland P-6.
 - **In-scale keys.** Pick a scale, and the white keys never play a wrong note.
 - **[It remembers](#it-remembers).** Switch it off, switch it on, and you are where you were.
@@ -199,6 +200,26 @@ The FM-1's keys do not feel how hard you press. These two bring that back to a s
 
 A pattern holds all four tracks' steps, lengths, timing and automation. It does not hold the sounds: save a project for those.
 
+## Song
+
+A song plays your saved patterns one after another. It has 32 places, and each holds a pattern and how many times it plays.
+
+1. Save your patterns first, on SEQ › BANKS.
+2. Tap **GLO** for the SONG page.
+3. **KNOB 1** picks a place. The 16 white keys do too, and the first two black keys pick places 1 to 16 or 17 to 32.
+4. **KNOB 2** picks the pattern, from the ones you have saved. All the way left empties the place.
+5. **KNOB 3** is how many times it plays, 1 to 16. **KNOB 4** is the end: STOP, or LOOP to go round again.
+6. Press **PLAY** on that page. It plays from the top. The place that plays lights up, and HOME shows its pattern at the top right.
+
+- **It is off everywhere else.** PLAY on any other page plays the pattern you are on. Start and program changes from another machine
+  never start a song, so a sequencer can still tell the FM-1 what to play and when.
+- Once it plays you can go to other pages. Press PLAY anywhere to stop it. Program changes are ignored until then.
+- Edit it while stopped. Empty places are skipped, and so is a pattern you have erased since.
+- The steps you were working on are not touched. They are back when the song stops.
+- It uses the sounds and tempo you have loaded, and is saved with the project. Change a pattern and it changes everywhere in the song.
+- SAVE › TOOLS › PLACE deletes the place you are on and moves the rest up. SONG clears it all.
+- A song made before 4.4, from saved projects, still plays. KNOB 2 clears it, and asks first.
+
 ## Long notes
 
 On SEQ › STEP, turn **KNOB 1** to your note, then turn **PRESETS**: right for longer, left for shorter, a step per click. It
@@ -237,6 +258,9 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 patterns alone.
 
 ## What changed
+
+**New in 4.4:** **[SONG](#song)** plays your patterns in the order you choose, up to 32 places. It replaces the old SONG page, which could only
+use the steps of the four saved projects.
 
 **New in 4.3.1:**
 
@@ -279,7 +303,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.3.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
@@ -287,6 +311,7 @@ As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every
 | Pattern banks | `banks.c`, `bank_store.c`, `bank_ui.c` | `banks_test.c` |
 | LUNG, BONE, GLASS, BLOOM | `eng_lung.c`, `eng_bone.c`, `eng_glass.c`, `bloom.c` | `four_test.c` |
 | Answer | `answer.c`, `answer_ui.c` | `answer_test.c` |
+| Song | `song_ui.c`, `song_chain.c` | `song_test.c`, `ui_test.c` |
 | Mutate, kept while playing | `mutate.c`, `mutate_ui.c`, `hold.c` | `mutate_test.c` |
 | Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
 | The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |

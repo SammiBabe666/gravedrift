@@ -32,6 +32,14 @@ static struct {
     uint8_t rec;
     uint32_t carry;
 } chain;
+/* GRAVEDRIFT 4.4: the song of patterns (song_ui.c): the section that plays is in chain.source[chain.row], the next one is
+ * read into the other of 0 and 1 by the main loop. Late (it never should be), what plays goes round once more */
+enum { SW_FETCH, SW_NEXT, SW_END };          /* sw.ready: the main loop's turn, the ISR's, nothing after this one */
+static struct {
+    volatile uint8_t on, ready;
+    volatile uint8_t at, next;               /* the place that plays, the one after it */
+    uint8_t clk[2];                          /* the track whose loop is each buffer's length */
+} sw;
 /* PATTERN BANKS (banks.c): the pattern playing and the one waiting; ids 0..63 = A01..D16, 0xFF none */
 static struct {
     volatile uint8_t armed;                  /* PB_*: chain.source[0] waits to be swapped in */
@@ -124,7 +132,7 @@ static __attribute__((noinline)) void chain_apply(void)
 {
     uint32_t i;
     const chain_row_t *r = &chain.config.row[chain.row];
-    chain.clk = (uint8_t)chain_clock(r);
+    chain.clk = sw.on ? sw.clk[chain.row & 1u] : (uint8_t)chain_clock(r);
     for (i = 0; i < NTRK; i++) {
         track_t *t = &trk[i];
         uint32_t s = r->slot[i];
@@ -167,14 +175,17 @@ static void chain_stop(void)
 {
     uint32_t i;
     chain.armed = 0;
-    if (!chain.running)
+    if (!chain.running) {
+        sw.on = 0;
         return;
+    }
     for (i = 0; i < NTRK; i++) {
         memcpy(&trk[i].p[P_SLEN], chain.timing[i], sizeof chain.timing[i]);
         trk[i].p[P_SQNT] = chain.qnt[i];
     }
     song.rec = chain.rec;
     chain.running = 0;
+    sw.on = 0;
 }
 static void chain_tick(uint32_t n)
 {
@@ -187,6 +198,20 @@ static void chain_tick(uint32_t n)
         return;
     if (chain.remaining > 1u) {
         chain.remaining--;
+        return;
+    }
+    if (sw.on) {
+        if (sw.ready == SW_END) {
+            seq_stop();
+        } else if (sw.ready == SW_NEXT) {
+            chain.carry = t->seq_pos + n - length;
+            chain.row ^= 1u;
+            chain.remaining = chain.config.row[chain.row].repeat;
+            sw.at = sw.next;
+            chain_apply();
+            RING_PUBLISH();
+            sw.ready = SW_FETCH;
+        }
         return;
     }
     if (chain.row + 1u >= chain.config.count) {

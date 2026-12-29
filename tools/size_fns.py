@@ -22,7 +22,7 @@ SIZE_FILES = ["ui.c", "favorites.c", "menu_items.c", "icons.c", "ui_graph.c", "u
               "editor.c", "editor_preferences.c", "editor_backup.c", "editor_menu.c", "console.c",
               "usb.c", "midi_uart.c", "midi_control.c", "midi_clock.c", "seq.c", "song_chain.c", "chord.c", "motion.c",
               "panel.c", "lcd.c", "gfx.c", "ota.c", "ota_hw.c", "up_fm6.c", "slice_store.c", "params.c", "editor_fm6.c",
-              "ui_layer.c", "ui_name.c", "ui_slice.c", "ui_events.c", "answer.c", "answer_ui.c", "mutate.c", "mutate_ui.c", "hold.c", "cath.c", "haunt.c", "haunt_ui.c",
+              "ui_layer.c", "ui_name.c", "ui_slice.c", "ui_events.c", "answer.c", "answer_ui.c", "mutate.c", "mutate_ui.c", "hold.c", "cath.c", "song_ui.c", "haunt.c", "haunt_ui.c",
               "lowway.c", "clock_out.c", "banks.c", "bank_ui.c", "bank_store.c", "sleep.c", "main.c", "libc.c", "storage_hw.c", "engines.c", "fm4_convert.c"]
 ISR_ROOTS = ("fm1_alnk0_irq", "fm1_timer5_irq")      # hal/fm1_isr.S: the audio ISR, the key / LED scan (+ USB poll)
 DEF = re.compile(r"^(?:static|void|int|uint\w*|int\w*|const)\b[^;=(]*?\b([A-Za-z_]\w*)\s*\(", re.M)

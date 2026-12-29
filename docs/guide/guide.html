@@ -525,11 +525,11 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <tr><td>RING</td><td>GURDY tracks only: RING (OFF, ON), the drones through the sequencer's rests (chapter 15)</td></tr>
   <tr><td>VOICE</td><td>VCE · GLD · GLMOD · PRIO</td></tr>
   <tr><td>VOICE 2</td><td>ALLOC · DTUNE · PAN · MUTE</td></tr>
-  <tr><td><span class="k">GLO</span></td><td>SONG</td><td>SECTION (the row) · TRACK · PAT (A–D, or – for silent) · REPS (1–16)</td></tr>
+  <tr><td><span class="k">GLO</span></td><td>SONG</td><td>PLACE (1–32) · PAT (A01–D16) · TIMES (1–16) · END (STOP or LOOP)</td></tr>
   <tr><td rowspan="5"><span class="k">SAVE</span></td><td>USER</td><td>slot (1–32) · LOAD · ERASE · SAVE</td></tr>
   <tr><td>PHRASES</td><td>The factory pattern to load</td></tr>
   <tr><td>PROJECT</td><td>SLOT (1–4) · – · LOAD · SAVE</td></tr>
-  <tr><td>TOOLS</td><td>PAT (clear the track's steps) · SOUND (reset the sound) · ROW · SONG</td></tr>
+  <tr><td>TOOLS</td><td>PAT (clear the track's steps) · SOUND (reset the sound) · PLACE · SONG</td></tr>
   <tr><td>PRESETS</td><td>sound · engine · mark as favourite · LIST (ALL, FAV, or one kind: BASS, LEAD, PAD, PLUCK, KEYS, DRUM, FX, OTHER)</td></tr>
   <tr><td rowspan="2"><span class="k">ARP</span></td><td>ARP</td><td>MODE · RATE · OCT · GATE</td></tr>
   <tr><td>ARP 2</td><td>SWG · PROB · HOLD · ORD</td></tr>
@@ -671,13 +671,14 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <li><b>Clear</b> the track's steps: hold <span class="k">REC</span> (or <span class="k">SEQ</span>) and press the lowest F key, CLEAR. It clears at once; holding <span class="k">SAVE</span> undoes it. <span class="k">SAVE</span> › TOOLS › PAT does the same but asks first.</li>
 </ul>
 <h3>Songs</h3>
-<p>A song chains up to 16 rows (sections) into a longer piece. Its patterns are <b>saved projects</b>: <b>A</b> is the steps of project 1, <b>B</b> of project 2, <b>C</b> of 3 and <b>D</b> of 4. Each row says, for each track, which of them it plays (or <b>–</b>, silent), so in one section the drone can keep A while the melody moves on to B. The song plays them with the sounds currently loaded.</p>
+<p>A song plays your <b>patterns</b> one after another. It has 32 places, and each holds a pattern, A01 to D16, and how many times it plays. The song plays them with the sounds currently loaded.</p>
 <ol>
-  <li>Make a section and save it as project 1 (chapter 18). Change the notes for the next section and save it as project 2, and so on.</li>
-  <li>Tap <span class="k">GLO</span> for the SONG page. KNOB 1 picks a row. The last row, <b>+ ADD</b>, makes a new one when you set a pattern there (a new song starts with only + ADD): a copy of the row before, or every track on that pattern for the first. KNOB 2 picks a track and KNOB 3 its pattern (A–D or –); the A, B, C and D keys (the lowest A, B, C and D) set it too. KNOB 4 sets how many times the row plays (1–16).</li>
-  <li>Press <span class="k">PLAY</span> on the SONG page to play the song from the top. Edit the sections while stopped.</li>
+  <li>Save your patterns first: SEQ › BANKS.</li>
+  <li>Tap <span class="k">GLO</span> for the SONG page. KNOB 1 picks a place, and so do the 16 white keys. The first two black keys pick places 1–16 or 17–32.</li>
+  <li>KNOB 2 picks the pattern (all the way left: none), KNOB 3 how many times it plays (1–16). KNOB 4 is the end: STOP or LOOP.</li>
+  <li>Press <span class="k">PLAY</span> on the SONG page to play the song from the top. Edit it while stopped.</li>
 </ol>
-<p class="small">For example, rows A ×2, B ×1, A ×2, C ×1 give a verse, a bridge, the verse again and an ending (each with all four tracks on that letter). <span class="k">SAVE</span> › TOOLS › ROW deletes a row and SONG clears the whole song.</p>
+<p class="small"><span class="k">SAVE</span> › TOOLS › PLACE deletes the place you are on, and SONG clears the whole song. A song made before 4.4, from saved projects, still plays.</p>
 </section>
 
 <section>
@@ -831,12 +832,11 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
 </ol>
 <h3>8. The song</h3>
 <ol>
-  <li>Tap <span class="k">GLO</span> for the SONG page. It shows only <b>+ ADD</b>. Press the <b>A</b> key: the first row, every track on A. Set its REPS (KNOB 4) to 2.</li>
-  <li>Turn KNOB 1 to <b>+ ADD</b> and press the <b>B</b> key: a second row. Its other tracks are still on A: for each one (KNOB 2: T1 to T4) press <b>B</b>. REPS 1.</li>
-  <li>On <b>+ ADD</b> again, press <b>A</b> and set every track back to <b>A</b> the same way; REPS 2. The rows read <b>A ×2</b>, <b>B ×1</b>, <b>A ×2</b>.</li>
+  <li>Load project 1, and on SEQ › BANKS save its steps as pattern <b>A01</b>. Load project 2 and save its steps as <b>A02</b>. Load project 1 again.</li>
+  <li>Tap <span class="k">GLO</span> for the SONG page. Place 1: turn KNOB 2 to <b>A01</b> and KNOB 3 to 2. Turn KNOB 1 to place 2: <b>A02</b>, once. Place 3: <b>A01</b>, twice.</li>
   <li>Press <span class="k">PLAY</span> on the SONG page. That's a piece.</li>
 </ol>
-<div class="note">The song plays the steps of each section with the sounds loaded right now, so the BUZZ you added in section B stays on when A comes back. Use the tracks' levels, or a track set to – on a row, rather than sound changes to make sections differ, or set the sound back before saving each section.</div>
+<div class="note">The song plays the steps of each section with the sounds loaded right now, so the BUZZ you added in section B stays on when A comes back. Use the tracks' levels, rather than sound changes, to make sections differ.</div>
 </section>
 
 <section>
@@ -949,7 +949,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <tr><td>A key plays nothing</td><td>QNT is on WHITE: the black keys are silent. Set QNT to OFF on <span class="k">SCL</span> for the full keyboard.</td></tr>
   <tr><td>The keys play the wrong notes</td><td>Check SCL (ROOT, QNT, TRN) and the octave (OCT− / OCT+).</td></tr>
   <tr><td>"STOP TO EDIT" / "STOP TO SAVE"</td><td>Stop playback first. Songs and saving need the transport stopped.</td></tr>
-  <tr><td>The song won't play</td><td>Each row's section (A–D) needs a saved project in that slot (A = project 1). The SONG page needs at least one row.</td></tr>
+  <tr><td>The song won't play</td><td>The SONG page needs at least one place with a saved pattern (SEQ › BANKS). The song starts only with PLAY on that page.</td></tr>
   <tr><td>The tempo won't change</td><td>MENU › CONTROL › BPM LOCK is on, or HOME › CLOCK › CLK follows an external clock (set it to INT).</td></tr>
   <tr><td>The installer can't find the FM-1</td><td>Use a USB data cable, close other music software, use Chrome or Edge.</td></tr>
   <tr><td>The installer stops after "update mode"</td><td>Unplug and replug the USB cable and press Install again. The FM-1 waits in update mode until finished.</td></tr>

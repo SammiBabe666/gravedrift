@@ -20,7 +20,7 @@ enum { K_TAP, K_HOLD, K_TURN, K_SAY, K_KEY, K_GLOKEY, K_CHORD, K_PRESS, K_LETGO,
                                                              * key arg tapped (a mute, track until-1 toggles) */
 /* what an action turns or taps until: */
 enum { U_CLICKS, U_TRACK, U_SOUND, U_PICK, U_PAGE, U_ROW, U_TAB, U_VALUE, U_SCENE, U_RESTORE,   /* U_RESTORE: arg 1 OFF */
-       U_AFTERNOTE, U_EVADD, U_EVNOTE, U_EVCHANCE, U_ACT, U_STEPTIME, U_SONGROW, U_SONGTRK };   /* (lesson 15: SONG's row, its track) */   /* U_STEPTIME: the cursor step's TIME */   /* (lesson 6) U_AFTERNOTE: the SEQ cursor on a rest just
+       U_AFTERNOTE, U_EVADD, U_EVNOTE, U_EVCHANCE, U_ACT, U_STEPTIME, U_SONGROW };   /* (lesson 15: SONG's place) */   /* U_STEPTIME: the cursor step's TIME */   /* (lesson 6) U_AFTERNOTE: the SEQ cursor on a rest just
                                                     * after a note; on AUTOMATION: + ADD's row, its step a note, CHANCE;
                                                     * U_ACT: the action of KNOB arg picked. A K_TURN with U_CLICKS turns arg
                                                     * clicks (signed) */
@@ -747,16 +747,10 @@ static const act_t L15_SAVEB[] = {
     TAP(C_OCTUP, "OCT+ again: saved as B"), END};
 static const act_t L15_SONG[] = {
     TAPS(C_GLO, "SONG", "Tap GLO: the SONG page"),
-    SAY(C_NONE, "A song: sections in a row. A is project 1, B project 2", 5),
-    KEY(4, "Press the A key, the lowest A: section 1 plays A", 1.8f),
-    TURN_TO(C_K1, U_SONGROW, 1, 0, "Turn KNOB 1 to the next row, + ADD"),
-    KEY(6, "Press the B key: section 2, track 1 on B", 1.8f),
-    TURN_TO(C_K2, U_SONGTRK, 1, 0, "Turn KNOB 2 (TRACK) to 2"),
-    KEY(6, "B key: the pad on B too", 1.6f),
-    TURN_TO(C_K2, U_SONGTRK, 2, 0, "KNOB 2 to 3"),
-    KEY(6, "B key: the monks on B", 1.6f),
-    SAY(C_NONE, "Track 4 stays on A: the same drone through both", 5),
-    SAY(C_K4, "KNOB 4 (REPS): play a section more than once", 4), END};
+    SAY(C_NONE, "A song: 32 places, a pattern in each", 5),
+    TURN_TO(C_K1, U_SONGROW, 1, 0, "Turn KNOB 1 to the next place"),
+    SAY(C_K2, "KNOB 2: the pattern that goes there", 4),
+    SAY(C_K3, "KNOB 3: play it more than once", 4), END};
 static const act_t L15_PLAY[] = {
     TAP(C_PLAY, "Press PLAY: the song from the top"),
     SAY(C_NONE, "Section A", 12),
@@ -974,7 +968,6 @@ static int reached(const act_t *a)
     case U_ACT: return ui.act == a->arg;
     case U_STEPTIME: return TSEL->step[ui.cursor].time == a->arg;
     case U_SONGROW: return ui.song_row == a->arg;
-    case U_SONGTRK: return ui.song_trk == a->arg;
     }
     return 0;
 }

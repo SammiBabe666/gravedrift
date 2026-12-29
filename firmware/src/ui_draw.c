@@ -282,6 +282,8 @@ static int head_slot(char *b)
 {
     uint32_t k = song.sel % NTRK, s;
     b[1] = b[2] = 0;
+    if (chain.running && sw.on)                         /* (4.4: the header's song group says which) */
+        return 0;
     if (chain.running) {
         s = chain.lane[k];
         b[0] = s < 4u ? (char)('A' + s) : '-';
@@ -300,7 +302,10 @@ static void head_group(void)
     char b[8];
     int32_t x;
     if (chain.running) {
-        fmt_int(b, (int32_t)chain.row + 1);
+        if (sw.on)
+            bank_name(b, song_pat(sw.at) ? song_pat(sw.at) - 1u : 0u);
+        else
+            fmt_int(b, (int32_t)chain.row + 1);
         x = HEAD_GRP_R - (16 + 4 + text_w(&AF_M, b));
         x += cv_icon_mid(x, H_HEAD / 2, 16, ICON_X_SONG, T_MID, T_SURF);   /* SONG: the disc */
     } else {
@@ -326,7 +331,7 @@ static void draw_head(void)
     uint32_t sig = (uint32_t)song.playing * 3u + rec * 5u + (uint32_t)(song.octave + 8) * 11u + song.sel * 13131u +
                    (ui.msg_t ? str_hash(7u, ui.msg) : ui.layer * 7919u + (uint32_t)layer_locked() * 3u) + (uint32_t)song.g[G_BPM] * 101u + (ui.bpm_t != 0) * 31u +
                    (uint32_t)seq_counting() * 7u + (ui_prefs & PREF_BPM_LOCK) * 4099u +
-                   (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + 1u) * 104729u : 0u) +
+                   (uint32_t)batt_shown() * 7777u + (chain.running ? (chain.row + sw.on * (sw.at + 2u) + 1u) * 104729u : 0u) +
                    (slot ? str_hash(11u, sl) : 0u);
     int msg = ui.msg_t || ui.layer;
     int centre = !msg || ui.bpm_t || ui.layer == LAYER_GLO;   /* the BPM being changed: it stays, the message right */
@@ -894,22 +899,19 @@ static void draw_columns(void)
         }
         return;
     }
-    if (cur_page()->graph == GR_SONG) {             /* SECTION, TRACK, its PAT (A..D, -), REPS (the section's) */
-        uint32_t row = ui.song_row < CHAIN_ROWS ? ui.song_row : CHAIN_ROWS - 1u, k = ui.song_trk % NTRK, sl;
-        int used = row < chain_config.count;
-        fmt_int(val, (int32_t)row + 1);
-        draw_column(0, "SEC", val, "", VAL(0u), -1, ICON_X_SONG);
-        val[0] = 'T';
-        val[1] = (char)('1' + k);
-        val[2] = 0;
-        draw_column(1, "TRACK", val, "", VAL(1u), -1, trk_icon(k, 1));
-        sl = used ? chain_config.row[row].slot[k] : CHAIN_SILENT;
-        if (used) { val[0] = sl < 4u ? (char)('A' + sl) : '-'; val[1] = 0; }
-        else str_cpy(val, "--", sizeof val);
-        draw_column(2, "PAT", val, "", used ? VAL(2u) : T_DIM, -1, ICON_X_PATTERN);
-        if (used) fmt_int(val, chain_config.row[row].repeat);
-        else str_cpy(val, "--", sizeof val);
-        draw_column(3, "REPS", val, "", used ? VAL(3u) : T_DIM, -1, ICON_AUTO);
+    if (cur_page()->graph == GR_SONG) {                /* GRAVEDRIFT 4.4: the place, its pattern, its times, the end */
+        uint32_t p = song_pat(ui.song_row);
+        fmt_int(val, (int32_t)ui.song_row + 1);
+        draw_column(0, "PLACE", val, "", VAL(0u), -1, ICON_NONE);
+        str_cpy(val, "--", sizeof val);
+        if (p)
+            bank_name(val, p - 1u);
+        draw_column(1, "PAT", val, "", p ? VAL(1u) : T_DIM, -1, ICON_X_PATTERN);
+        str_cpy(val, "--", sizeof val);
+        if (p)
+            fmt_int(val, (int32_t)song_times(ui.song_row));
+        draw_column(2, "TIMES", val, "", p ? VAL(2u) : T_DIM, -1, ICON_NONE);
+        draw_column(3, "END", song_loop() ? "LOOP" : "STOP", "", VAL(3u), -1, ICON_NONE);
         return;
     }
     if (cur_page()->graph == GR_EVENTS) {              /* AUTOMATION (ui_events.c): ROW STEP PARAM VALUE */
@@ -989,7 +991,7 @@ static void draw_columns(void)
         return;
     }
     if (cur_page()->graph == GR_TOOLS) {
-        static const char *const labels[] = {"PAT", "SOUND", "SEC", "SONG"};
+        static const char *const labels[] = {"PAT", "SOUND", "PLACE", "SONG"};
         static const uint8_t icons[] = {ICON_AUTO, ICON_AUTO, ICON_X_SONG, ICON_X_SONG};   /* ROW, SONG: the song's */
         for (c = 0; c < 4u; c++) draw_act_column(c, labels[c], VAL(c), icons[c]);
         return;
@@ -1356,10 +1358,10 @@ static void confirm_text(char *a, char *b)
             str_cpy(b, "SONG PATTERN CHANGES", 24);
         break;
     case CF_DEL_ROW:
-        str_cpy(a, "DELETE SECTION?", 24);
+        str_cpy(a, "DELETE PLACE?", 24);
         break;
     case CF_CLEAR_SONG:
-        str_cpy(a, "CLEAR SONG ORDER?", 24);
+        str_cpy(a, "CLEAR THE SONG?", 24);
         break;
     case CF_ANSWER:                                  /* GRAVEDRIFT 3.3: "REPLACE STEPS 17-32?" */
         str_cpy(a, "REPLACE ", 24);

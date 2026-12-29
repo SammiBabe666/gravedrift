@@ -26,7 +26,7 @@
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
 #define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
-#define ND_VERSION ND_EDITION ".3.1"    /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".4"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif
@@ -328,6 +328,12 @@ typedef struct {
     uint8_t count, rsv[3];
     chain_row_t row[CHAIN_ROWS];
 } chain_config_t;
+/* GRAVEDRIFT 4.4: the song of patterns (song_ui.c), in the same 84 bytes: count 0 (no rows: an empty song to firmware before)
+ * and rsv[0] SONG_TAG. pat: 0 none, the pattern + 1; times 1..16 */
+#define SONG_N 32u
+#define SONG_TAG 0x4Eu
+typedef struct { uint8_t count, tag, loop, rsv, pat[SONG_N], times[SONG_N], free[16]; } song_places_t;
+_Static_assert(sizeof(song_places_t) == sizeof(chain_config_t), "the song of patterns fits the chain");
 typedef struct { uint8_t slot, repeat; } chain_row_v9_t;   /* frozen: the rows of FUN6..FUN9 */
 typedef struct {
     uint8_t count, rsv[3];
