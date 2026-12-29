@@ -22,11 +22,11 @@
 static const int8_t TRIM_ANALOG[] = {-2, 8, 10, -3, 14, 1, 5, 23, 8, -3, -7, -6, 12, 1, 5, 21, 19};
 static const int8_t TRIM_PHASE[] = {-14, -20, -4, 13, 20, -1, -3};
 static const int8_t TRIM_LOFI[] = {0, 15, -4, 11, 1, 9, -6, 10, -4};
-static const int8_t TRIM_SAMPLE[] = {-6, -6, -8, -9, -7, -1, -6, 0, 8, 3, 7, -2, -2, 2, -1, 1, -5, -4, -3, -2, 0, -2};
+static const int8_t TRIM_SAMPLE[] = {-6, -6, -1, -1, -7, -1, -6, -1, 8, 3, 7, -2, -2, 2, -1, 1, -5, -4, -3, -2, 0, -2};
 static const int8_t TRIM_VOICE[] = {-14, -11, 9, -5, -14, -16, 9, -9, -17};
 static const int8_t TRIM_TRIO[] = {15, -4, -6, 17, -9, 0, -1, -5, -1, 14};
 static const int8_t TRIM_WHEEL[] = {-1, 2, -2, 18, -3, 15, -7, 4, 18, 10};
-static const int8_t TRIM_GRAIN[] = {21, 13, 17, 3, 7, 15};
+static const int8_t TRIM_GRAIN[] = {14, 16, 17, 3, 7, 15};
 static const int8_t TRIM_PHYS[] = {4, 21, 28, 22, 21, 9, 2, 6, 36, 36, 29, 18, 3, 3};
 static const int8_t TRIM_NOISE[] = {6, 8, 8, 12, 9, 25};
 static const int8_t TRIM_FM6[] = {-4, 10, 14, 4, 22, 20, 11, 14, 19, 18, 18, 18, 24, 10, 26};

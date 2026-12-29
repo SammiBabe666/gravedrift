@@ -38,6 +38,7 @@ static __attribute__((noinline)) void pb_swap(uint32_t carry)
     uint32_t i;
     an_quiet();                                        /* (GRAVEDRIFT 3.3: other music: the answer is over) */
     mu.on = 0;                                         /* (4.3: the variation too) */
+    sh_stop();                                         /* (4.5: and what SEANCE plays) */
     for (i = 0; i < NTRK; i++) {
         seq_release(&trk[i]);
         motion_restore(&trk[i]);

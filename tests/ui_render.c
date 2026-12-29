@@ -758,7 +758,7 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_HEAD_BPM_LOCKED, S_HEAD_GLO_TURN, S_HEAD_DOWNBEAT, S_HEAD_BEAT_2,
        S_SONG_LANES, S_SONG_LANES_PLAYING, S_SONG_LANES_SILENT, S_SONG_PICTURES, S_HEAD_SLOT, S_HEAD_SLOT_EDITED, S_HEAD_SLOT_SONG,
        S_MENU_TUNE, S_MENU_INFO, S_HOME_TRACKS, S_HOME_TRACKS_STOPPED, S_HOME_TRACKS_HOT, S_MENU_HOME,
-       S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_COUNT };   /* GRAVEDRIFT 3 */
+       S_HAUNT, S_HAUNT_OFF, S_LOWWAY, S_LOWWAY_TWO, S_ANSWER, S_ANSWER_NONE, S_ANSWER_DRUM, S_ANSWER_ASK, S_SEANCE, S_SEANCE_NONE, S_SEANCE_RUN, S_SEANCE_LONG, S_SEANCE_ASK, S_SEANCE_BPM, S_COUNT };   /* GRAVEDRIFT 3 */
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "phrases", "project", "tools", "song_empty", "song", "step", "auto_steps", "auto_add_chance", "automation", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_from_home", "mixer_pan", "env", "env_dest", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -781,7 +781,8 @@ static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "mes
     "head_bpm_locked", "head_glo_turn", "head_downbeat", "head_beat_2",
     "song_lanes", "song_lanes_playing", "song_lanes_silent", "song_pictures", "head_slot", "head_slot_edited", "head_slot_song",
     "menu_tune", "menu_info", "home_tracks", "home_tracks_stopped", "home_tracks_hot", "menu_home",
-    "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask"};
+    "haunt", "haunt_off", "lowway", "lowway_two", "answer", "answer_none", "answer_drum", "answer_ask",
+    "seance", "seance_none", "seance_run", "seance_long", "seance_ask", "seance_bpm"};
 
 /* the STEP page's piano roll (ui_graph.c graph_roll) on track 1, stopped unless said: an empty pattern; ACID in
  * A minor; POLY chords (Am7 F C G, tied); a line with ties, slides and accents in C major; LEN 32 on its second
@@ -1030,6 +1031,28 @@ static void setup(int s)
         else if (s != S_ANSWER_NONE) for (uint32_t i = 0; i < 16u; i++) step_put(&q->step[i], PH[i] > 1u ? ST_NOTE : PH[i] ? ST_TIE : ST_REST, 0, PH[i] > 1u, &PH[i]);
         go_title("ANSWER"); answer_go(s == S_ANSWER_DRUM ? AN_NEW : AN_DOWN); ui.msg_t = 0; q->seq_idx = 21;
         aw.bank = s == S_ANSWER_DRUM; if (s == S_ANSWER_ASK) confirm_open(CF_ANSWER, 16); break; }
+    case S_SEANCE: case S_SEANCE_NONE: case S_SEANCE_RUN: case S_SEANCE_LONG: case S_SEANCE_ASK: case S_SEANCE_BPM: {   /* GRAVEDRIFT 4.5 */
+        static const uint8_t N[14][3] = {{0, 7, 50}, {2, 2, 62}, {4, 1, 65}, {5, 3, 69}, {8, 8, 48}, {9, 2, 64}, {13, 2, 60}, {16, 7, 50}, {17, 2, 65}, {21, 2, 67}, {24, 6, 53}, {26, 2, 69}, {28, 4, 72}, {33, 7, 50}};
+        uint32_t i, r, big = s == S_SEANCE_LONG;
+        memset(&se, 0, sizeof se); memset(&sv, 0, sizeof sv); song.playing = 0; song.g[G_BPM] = 80;
+        if (s != S_SEANCE_NONE) {
+            for (r = 0; r < (big ? 30u : 1u); r++)
+                for (i = 0; i < 14u; i++) {
+                    uint32_t t = (N[i][0] + r * 36u) * (s == S_SEANCE_RUN ? 256u : 279u) + (i * 37u) % 41u;
+                    if (big || !i) se.take[se.tw % SE_TAKES] = (se_take_t){se.w, 0, 16, s == S_SEANCE_RUN}, se.tw += !i || (big && se.tw < 47u && !(i & 1u));
+                    se.ev[se.w++ % SE_N] = (se_ev_t){t, (uint16_t)(N[i][1] * 240u), N[i][2], 100};
+                }
+            if (big) se.take[(se.tw - 1u) % SE_TAKES].first = 0, se.take[0].first = 0;
+            sv.open = 1; sv_show(se.tw - 1u);
+            if (big) { se.ev[0].len = 40000; sv.start = 1070; sv_again(1); sv.bpm = 240; sv.to = 64; }
+            sv.tight = s == S_SEANCE_RUN;
+        }
+        sv.open = 1; go_title("SEANCE"); ui.msg_t = 0;
+        if (s == S_SEANCE) { sh.play = sv.cur; sh.len = sv.len_s; sh.straight = 1; sh_start(15, 1); trk[0].seq_idx = 10; }
+        else sh_stop();
+        if (s == S_SEANCE_ASK) confirm_open(CF_SEANCE, 18);
+        if (s == S_SEANCE_BPM) { song.g[G_BPM] = 120; confirm_open(CF_SEANCE_BPM, 174); }
+        break; }
     case S_LOWWAY: case S_LOWWAY_TWO:                 /* the Low Way screen, 5 s on: one line; two (the widest) */
         go_home(); ui_lowway = 0; lw_first = s == S_LOWWAY ? 4 : 3; lw.on = 0; break;
     case S_CLOCK: go_title("CLOCK"); break;          /* (1.2: HOME > MIXER > CLOCK; up to 1.1.5 GLO > GLOBAL) */

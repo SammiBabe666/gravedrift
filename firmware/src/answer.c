@@ -16,10 +16,11 @@ static struct {
 } an;
 
 static int an_plays(const track_t *t) { return an.live == (uint32_t)(t - trk) + 1u && !chain.running; }
-static const step_t *play_steps(const track_t *t) { return an_plays(t) ? an_buf[an.play] : mu_plays(t) ? mu_buf[mu.play][t - trk] : seq_steps(t); }
+static const step_t *play_steps(const track_t *t) { return an_plays(t) ? an_buf[an.play] : mu_plays(t) ? mu_buf[mu.play][t - trk] : se_plays(t) ? mu_buf[sh.play][t - trk] : seq_steps(t); }
+static int play_tight(const track_t *t) { return se_plays(t) ? sh.tight : t->p[P_SQNT]; }   /* (4.5) */
 static uint32_t play_len(const track_t *t)
 {
-    return an_plays(t) ? an.len : t->p[P_SLEN] > 0 ? (uint32_t)t->p[P_SLEN] : 1u;
+    return an_plays(t) ? an.len : se_plays(t) ? sh.len : t->p[P_SLEN] > 0 ? (uint32_t)t->p[P_SLEN] : 1u;
 }
 /* nothing of an answer plays any more; its own sound ends (the main loop with the interrupts off; the ISR) */
 static __attribute__((noinline)) void an_quiet(void)

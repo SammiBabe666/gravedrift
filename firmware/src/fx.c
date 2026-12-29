@@ -229,8 +229,11 @@ static inline void master_out(int32_t *l, int32_t *r)
 /* length of one division (N_DIV order) in samples at the song tempo */
 static const uint8_t DIV_DEN[6] = {1, 2, 4, 8, 3, 6};    /* original IDs stay fixed; slow rates append */
 static uint32_t midi_beat_samples;                    /* zero until an external clock has a measured tempo */
+static volatile uint32_t solo_beat;                   /* GRAVEDRIFT 4.5: what SEANCE plays alone has its own speed (0: none) */
 static uint32_t beat_samples(void)
 {
+    if (solo_beat)
+        return solo_beat;
     return song.g[G_CLOCK] && midi_beat_samples ? midi_beat_samples : (uint32_t)FS * 60u / (uint32_t)song.g[G_BPM];
 }
 static uint32_t div_samples(uint32_t div)

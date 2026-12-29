@@ -313,12 +313,12 @@ async function editorSamplePresets() {
   const names = E.parse[C.NAMES](await rq(E.req.names(4)));
   await rq(E.req.preset(4, 0));
   const set = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
-  ok(eq(names.names, ["PIANO", "PIANO", "TENOR RECORD", "TENOR RECORD", "PIANO", "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "SCALE PIANO", "MUSIC BOX", "COLD PARLOR", "NOLA AHH", "NOLA OHH", "NOLA MMM", "NOLA BREATH", "OLD HORN", "HUNTING HORN", "BATTLE HORN", "GHOST AHH", "GHOST OHH", "GHOST MMM"])
-    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "RECORDER", "RECORDER"]) && set.names[4] === "PIANO"
-    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX", "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"]),
-    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them; FLUTE and SAX the recorder's");
-  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 7 && E.aliasOf(set.names, 5) === 5 &&
-     E.aliasOf(set.names, 4) === 0 && E.aliasOf(set.names, 3) === 10 && E.aliasOf(names.names, 3) === 7, "SAMPLE: an entry named like an earlier one is an alias of it");
+  ok(eq(names.names, ["PIANO", "PIANO", "BOWED PSALT", "BOWED PSALT", "PIANO", "BOWED PSALT", "REN ORGAN", "BOWED PSALT", "FOLK HARP", "SCALE PIANO", "MUSIC BOX", "COLD PARLOR", "NOLA AHH", "NOLA OHH", "NOLA MMM", "NOLA BREATH", "OLD HORN", "HUNTING HORN", "BATTLE HORN", "GHOST AHH", "GHOST OHH", "GHOST MMM"])
+    && eq(set.names.slice(0, 4), ["PIANO", "PIANO", "PSALTERY", "PSALTERY"]) && set.names[4] === "PIANO"
+    && eq(set.names.slice(5, 8), ["USR1", "USR2", "USR3"]) && eq(set.names.slice(8), ["PSALTERY", "RENORGAN", "PSALTERY", "FOLKHARP", "SCALEPIANO", "MUSICBOX", "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"]),
+    "SAMPLE: TRANH and PERC removed, SET 1 and 4 kept as PIANO aliases, USR1..3 at 5..7; GHOULBOX 1.1's sets after them; FLUTE, SAX and RECORDER the psaltery's");
+  ok(E.aliasOf(names.names, 1) === 0 && E.aliasOf(names.names, 2) === 5 && E.aliasOf(names.names, 7) === 5 && E.aliasOf(names.names, 5) === 5 && E.aliasOf(set.names, 5) === 5 &&
+     E.aliasOf(set.names, 4) === 0 && E.aliasOf(set.names, 3) === 8 && E.aliasOf(set.names, 10) === 8 && E.aliasOf(set.names, 8) === 8 && E.aliasOf(names.names, 3) === 5, "SAMPLE: an entry named like an earlier one is an alias of it");
   const alias = E.parse[C.PRESET](await rq(E.req.preset(4, 1)));
   const setAlias = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 1)));
   const setPerc = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 4)));

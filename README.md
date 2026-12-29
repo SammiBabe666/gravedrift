@@ -16,7 +16,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 
 ## What it does
 
-- **92 sounds, 15 engines.** [The whole list](#the-sounds)
+- **91 sounds, 15 engines.** [The whole list](#the-sounds)
 - **Nola Drift's own voice**, as an instrument you can play.
 - **[Bloom](#bloom):** one knob turns the reverb into a huge room that rises behind every note.
 - **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
@@ -72,7 +72,7 @@ patterns do not work there.
 | **SAMPLE** | Nola Drift's voice | NOLA AHH, NOLA OHH, NOLA MMM, NOLA BREATH, GHOST AHH, GHOST OHH, GHOST MMM |
 | | horns, from real players | OLD HORN, HUNTING HORN, BATTLE HORN |
 | | her piano and music box | SCALE PIANO, MUSIC BOX, COLD PARLOR |
-| | old instruments | TENOR RECORD, BOWED PSALT, REN ORGAN, FOLK HARP |
+| | old instruments | BOWED PSALT, REN ORGAN, FOLK HARP |
 | **LUNG** | an old accordion that gets tired | PARLOR, CARNIVAL |
 | **BONE** | a bone flute that cracks | LONELY BONE, BONE BREATH, CRACKED BONE |
 | **GLASS** | a wet finger on wine glasses | CLEAR GLASS, SHIVER GLASS, BLACK GLASS |
@@ -158,9 +158,35 @@ It says where it is going.
 - It holds one at a time, and asks before it replaces it: **OCT+** yes, **OCT-** no.
 - Hold **SAVE** on either page to let it go.
 
+## Seance
+
+*It was listening all along.*
+
+Everything you play is remembered, whether you were recording or not. When something good happens, go to SEANCE and keep it.
+There is nothing to switch on.
+
+1. Play. On any page, with the sequencer stopped or running, on the keys or over MIDI.
+2. Tap HOME until SEANCE shows (after MUTATE). What you just played is there, as steps, and your first note is step 1.
+3. Press the first white key, **HEAR**. It goes round until you press it again, or OCT-.
+4. **OCT+** keeps it, in the pattern **TO** shows. If that pattern has notes in it, it asks first.
+
+- **It guesses your speed** from the notes. If it feels wrong, turn **SPEED (KNOB 3)**: it starts again from what you played, so nothing
+  is lost. After you keep it, it asks if the FM-1 should take that speed too.
+- **START (KNOB 1)** and **LENGTH (KNOB 2)** pick the part you want, up to 64 steps.
+- **TO (KNOB 4)** is any of the 64 patterns. It starts on an empty one.
+- **LOOSE or TIGHT**, the fourth white key: as early and late as you played it, or right on the steps.
+- **OLDER and NEWER**, the second and third white keys: a pause of about 4 seconds begins a new take, and the last ones are kept too.
+  It holds the last 512 notes, twice what a full pattern can.
+- **Played while the sequencer runs**, the notes land on the steps you played them on, and the other tracks are kept with them. The FM-1 cannot save
+  while it plays, so it is [saved after you press STOP](#kept-while-playing).
+- With the arpeggiator on, it remembers the notes the arpeggiator played.
+- A held note ends when the next one starts on the same track, as it does when you record.
+- Looking and listening never change what it remembers. Switching off does: it starts empty.
+- To undo a keep, hold **SAVE** on the page. What was in the pattern comes back.
+
 ## Haunt
 
-1. Tap HOME until HAUNT shows (the last one, after MUTATE).
+1. Tap HOME until HAUNT shows (the last one, after SEANCE).
 2. Turn **KNOB 1** up while a sequence plays. 0 is OFF, 100 brings a ghost back every time round.
 
 - A ghost is a note you deleted. It sounds where it was, a little late, short and much quieter than a note.
@@ -263,6 +289,9 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 patterns alone.
 
 ## What changed
+
+**New in 4.5:** **[SEANCE](#seance)** remembers what you play when you are not recording, and turns it into a pattern if you want it.
+To make room, TENOR RECORD is gone; a song that used it plays BOWED PSALT. FOG VEIL is now made of BOWED PSALT too.
 
 **New in 4.4.2: leveled for jamming, mix to perfection.** The sounds used to be as much as 29 dB apart, and two loud ones together could distort. Now all 92 are about
 as loud as each other, and 0 dB in the mixer is the normal level for every voice. The first time it starts, the mixer goes to 0 by

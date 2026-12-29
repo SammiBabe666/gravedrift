@@ -221,7 +221,10 @@ static int32_t enum_orig(const param_desc_t *d, int32_t v)
 {
     if (d->names == N_DRUM_KIT)
         return v >= 0 && v < DK_COUNT ? (int32_t)DK_PLAYS[v] : v;
-    return d->names == SMP_ALL_NAMES && v >= 0 && v < (int32_t)SMP_USR_V0 ? SMP_SET_ORIG[v] + (SMP_SET_ORIG[v] < SMP_USR_V0 ? 0 : SMP_USER_SLOTS) : v;   /* (the aliases: 0..4) */
+    if (d->names != SMP_ALL_NAMES || v < 0 || v >= (int32_t)SMP_NALL || (v >= (int32_t)SMP_USR_V0 && v < (int32_t)(SMP_USR_V0 + SMP_USER_SLOTS)))
+        return v;
+    v = SMP_SET_ORIG[v < (int32_t)SMP_USR_V0 ? v : v - (int32_t)SMP_USER_SLOTS];   /* (the aliases: 0..4, and 10, once RECORDER) */
+    return v < (int32_t)SMP_USR_V0 ? v : v + (int32_t)SMP_USER_SLOTS;
 }
 
 /* a stored value as the parameter takes it (projects, user presets, motion): inside d's range, and a retired
@@ -420,7 +423,7 @@ enum { FAM_HOME, FAM_ENV, FAM_LFO, FAM_FX, FAM_SCL, FAM_EDIT, FAM_GLO, FAM_SAVE,
 enum { SC_TRACK, SC_GLOBAL, SC_ENGINE, SC_STEP, SC_TRK };   /* SC_TRK: the TRACKS page (ui_input.c tracks_edit) */
 enum { GR_NONE, GR_ADSR, GR_LFO, GR_STEPS, GR_ARP, GR_SCALE, GR_FX, GR_ROLL, GR_BROWSE, GR_SLOTS, GR_USER, GR_TRK,
        GR_SLCR, GR_MOD, GR_PATS, GR_SONG, GR_TOOLS, GR_CHORD, GR_SLICES, GR_EVENTS,
-       GR_FMOP, GR_FMOP2, GR_FMENV, GR_BANKS, GR_HAUNT, GR_ANSWER, GR_MUTATE };   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
+       GR_FMOP, GR_FMOP2, GR_FMENV, GR_BANKS, GR_HAUNT, GR_ANSWER, GR_MUTATE, GR_SEANCE };   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
 
 typedef struct {
     const char *title;
@@ -482,7 +485,8 @@ static const page_t PAGES[] = {
     {"ANSWER", FAM_TRK, SC_GLOBAL, GR_ANSWER, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 3.3 (DREAM's place): KEYS tapped again;
                                                                            * a key answers a phrase (answer_ui.c) */
     {"MUTATE", FAM_TRK, SC_GLOBAL, GR_MUTATE, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 4.3: ANSWER tapped again (mutate_ui.c) */
-    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: MUTATE tapped again
+    {"SEANCE", FAM_TRK, SC_GLOBAL, GR_SEANCE, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 4.5: MUTATE tapped again (seance_ui.c) */
+    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: SEANCE tapped again
                                                                            * (haunt.c) */
 #if GB_BANKS
     {"BANKS", FAM_SEQ, SC_GLOBAL, GR_BANKS, {0xFF, 0xFF, 0xFF, 0xFF}},     /* PATTERN BANKS: AUTOMATION tapped again; a

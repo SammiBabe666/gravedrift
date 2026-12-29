@@ -259,7 +259,7 @@ static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_
     {"TAVERN", 96, 30, {{ENGI_GURDY, 2, 15}, {ENGI_PHYS, 11, 20}, {ENGI_PHYS, 9, 18}, {ENGI_LUNG, 1, 0}}}, /* DANCE
                                     * GURDY BALLAD, DUNGEON HARP ARPEGGIO, LUTE MARCH, CARNIVAL (no notes) */
     {"CHAPEL", 66, 40, {{7, 6, 14}, {5, 4, 16}, {ENGI_SAMPLE, 7, 19}, {ENGI_GURDY, 4, 21}}},     /* CATHEDRAL DIRGE,
-                                    * MONKS CHANT, TENOR RECORD LAMENT, VIELLE ANTIPHON */
+                                    * MONKS CHANT, BOWED PSALT LAMENT, VIELLE ANTIPHON */
     {"BLANK", 72, 40, {{ENGI_GURDY, 0, 0}, {0, 12, 0}, {5, 4, 0}, {ENGI_GURDY, 1, 0}}},         /* DUNGEON's sounds, no
                                     * notes: a clean start */
     {"DUNGEON", 72, 40, {{ENGI_GURDY, 0, 15}, {0, 12, 14}, {5, 4, 16}, {ENGI_GURDY, 1, 17}}},   /* HURDY GURDY BALLAD,

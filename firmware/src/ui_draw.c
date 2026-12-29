@@ -727,7 +727,7 @@ static void foot_hint(char *a, char *b)
     uint32_t c = act_col();
     str_cpy(a, "OCT+ ", 8);
     str_cpy(a + 5, c ? act_name(c - 1u) : "--", 8);
-    str_cpy(b, cur_page()->graph == GR_MUTATE ? "OCT- ORIGINAL" : ui.act && cur_page()->graph != GR_PATS ? "OCT- CANCEL" : "OCT- BACK", 16);
+    str_cpy(b, cur_page()->graph == GR_MUTATE ? "OCT- ORIGINAL" : cur_page()->graph == GR_SEANCE ? (sh.on ? "OCT- STOP" : "OCT- BACK") : ui.act && cur_page()->graph != GR_PATS ? "OCT- CANCEL" : "OCT- BACK", 16);
 }
 
 /* SAVE > USER / PROJECT: EDIT renames the selected slot (ui_name.c); SEQ > AUTOMATION: EDIT deletes the row's
@@ -1093,6 +1093,22 @@ static void draw_columns(void)
         draw_act_column(3, "KEEP", mw.have && !mw.mine ? T_THEME : T_DIM, ICON_AUTO);
         return;
     }
+    if (cur_page()->graph == GR_SEANCE) {                /* GRAVEDRIFT 4.5: where it starts, how long, how fast, where to */
+        uint32_t id = seance_to();
+        int on = sv.have != 0;
+        fmt_int(val, (int32_t)sv.start + 1);
+        draw_column(0, "START", on ? val : "--", "", on ? VAL(0u) : T_DIM, on ? (int32_t)(sv.start * 1000u / (sv.total > 1u ? sv.total - 1u : 1u)) : 0, ICON_NONE);
+        fmt_int(val, sv.len_s);
+        draw_column(1, "LENGTH", on ? val : "--", "", on ? VAL(1u) : T_DIM, on ? sv.len_s * 1000 / (int32_t)NSTEP : 0, ICON_NONE);
+        fmt_int(val, sv.bpm);
+        draw_column(2, "SPEED", on ? (sv.run ? "SYNC" : val) : "--", on && !sv.run ? "BPM" : "", on ? VAL(2u) : T_DIM, on && !sv.run ? (sv.bpm - 40) * 5 : 0, ICON_NONE);
+        if (id < PB_N)
+            bank_name(val, id);
+        else
+            str_cpy(val, "FULL", 8);
+        draw_column(3, "TO", val, "", VAL(3u), -1, ICON_X_FOLDER);
+        return;
+    }
     if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
         uint32_t m = lowway_min();
         fmt_int(val, hn.amt);
@@ -1395,6 +1411,19 @@ static void confirm_text(char *a, char *b)
         bank_name(a + str_len(a), k % PB_N);
         str_cpy(a + str_len(a), "?", 2);
         str_cpy(b, "NOT SAVED YET", 24);
+        break;
+    case CF_SEANCE:                                  /* GRAVEDRIFT 4.5: "REPLACE B03?" */
+        str_cpy(a, "REPLACE ", 24);
+        bank_name(a + str_len(a), k % PB_N);
+        str_cpy(a + str_len(a), "?", 2);
+        str_cpy(b, "IT HAS NOTES IN IT", 24);
+        break;
+    case CF_SEANCE_BPM:                              /* .. "SET 74 BPM?" */
+        str_cpy(a, "SET ", 24);
+        fmt_int(a + 4, (int32_t)k);
+        str_cpy(a + str_len(a), " BPM?", 8);
+        str_cpy(b, "SAVED. NO: STAY AT ", 24);
+        fmt_int(b + str_len(b), song.g[G_BPM]);
         break;
     case CF_BANK_OVR: case CF_BANK_ERASE:             /* PATTERN BANKS: "OVERWRITE A01?" */
         str_cpy(a, ui.confirm == CF_BANK_OVR ? "OVERWRITE " : "ERASE ", 24);

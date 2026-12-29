@@ -192,7 +192,7 @@ static struct {
 
 enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PAT,
        CF_DEL_ROW, CF_CLEAR_SONG, CF_INIT_SOUND, CF_CLEAR_MOTION, CF_ERASE_USER, CF_ANSWER,
-       CF_BANK_OVR, CF_BANK_ERASE, CF_HOLD, CF_BANK_LEAVE };   /* CF_ANSWER (3.3):
+       CF_BANK_OVR, CF_BANK_ERASE, CF_HOLD, CF_BANK_LEAVE, CF_SEANCE, CF_SEANCE_BPM };   /* CF_ANSWER (3.3):
                                    * an answer over steps that are there (confirm_trk: the phrase's length) */   /* ui.confirm: TOOLS' clears;
                                    * SAVE over a used slot; a pattern over the user's steps;
                                    * USER ERASE */
@@ -353,7 +353,7 @@ static uint32_t large_kind(void)
         return home_tracks() ? LK_LABEL : LK_TALL;      /* a list page; the rows' names in M: draw_home_tracks) */
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER || g == GR_MUTATE ? LK_LABEL : LK_TALL;
+           g == GR_SLICES || g == GR_EVENTS || g == GR_BANKS || g == GR_HAUNT || g == GR_ANSWER || g == GR_MUTATE || g == GR_SEANCE ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height */
 static uint32_t card_h(void) { return large_kind() == LK_TALL ? LG_CARD_H : CARD_H; }
@@ -502,6 +502,8 @@ static void page_entered(void)
         ui.act = 4u;
         ui_message("PRESS KEY 1");
     }
+    if (!ui.home && pg->graph == GR_SEANCE)
+        ui.act = 4u;
 }
 
 static int step_on(const step_t *st) { return st->time == ST_NOTE && (st->n || st->hit); }
@@ -1585,6 +1587,8 @@ static void confirm_open(uint32_t kind, uint32_t trk);
 #include "song_ui.c"                               /* GRAVEDRIFT 4.4: GLO > SONG, a song of patterns */
 #include "hold.c"                                  /* GRAVEDRIFT 4.3: to the next empty pattern, after STOP */
 #include "answer_ui.c"                             /* GRAVEDRIFT 3.3: HOME > ANSWER, variations of a phrase */
+static int32_t accel(uint32_t role, int32_t s, int32_t range);
+#include "seance_ui.c"                             /* GRAVEDRIFT 4.5: HOME > SEANCE, what was played, as steps */
 #include "mutate_ui.c"                             /* GRAVEDRIFT 4.3: HOME > MUTATE, variations of a rhythm */
 
 /* ---------------------------------------------------- action pages --- */
@@ -1607,7 +1611,7 @@ static uint32_t act_cols(void)                   /* the columns that are actions
         return 2u;                               /* LOAD */
     if (pg->graph == GR_BANKS)
         return 12u;                              /* ERASE SAVE */
-    if (pg->graph == GR_ANSWER || pg->graph == GR_MUTATE)
+    if (pg->graph == GR_ANSWER || pg->graph == GR_MUTATE || pg->graph == GR_SEANCE)
         return 8u;                               /* KEEP */
     if (pg->graph == GR_USER)
         return 14u;                              /* LOAD ERASE SAVE */
@@ -1641,6 +1645,8 @@ static const char *act_name(uint32_t c)          /* column c's action (the foote
         return song.playing || chain_busy() ? "STOP" : "PLAY";
     if (cur_page()->graph == GR_PATS)
         return "LOAD";
+    if (cur_page()->graph == GR_SEANCE)
+        return "KEEP";
     if (cur_page()->graph == GR_BANKS)
         return c == 2u ? "ERASE" : "SAVE";
     if (cur_page()->graph == GR_USER)
@@ -1669,6 +1675,8 @@ static int act_ready(void)
         return aw.have != 0u;
     if (cur_page()->graph == GR_MUTATE)
         return mw.have && !mw.mine;
+    if (cur_page()->graph == GR_SEANCE)
+        return sv.have && sv.mask;
     if (cur_page()->graph == GR_BANKS)
         return !song.playing && (c == 3u || bank_used(bk_sel));
     if (cur_page()->graph == GR_USER)

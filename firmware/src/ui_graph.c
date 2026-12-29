@@ -1024,6 +1024,83 @@ static void graph_mutate(void)
         mutate_lane(76, 34, mu_buf[mw.cur][song.sel], TSEL->step, TSEL);
     }
 }
+/* HOME > SEANCE: its four keys; which take, how many steps; the take whole (a long one: the 256 steps about the part), a line for
+ * each note as long and as high as it was, and in the frame the part START and LENGTH give, its beats, the step that plays */
+static void graph_seance(void)
+{
+    static const char *const K[4] = {"HEAR", "OLDER", "NEWER", "LOOSE"};
+    static const uint8_t X[4] = {8, 58, 114, 171};
+    uint32_t i, from, span, lo = 127, hi = 0, old = sv_oldest();
+    char n[24] = {0, 0};
+    int32_t a, b, r;
+    if (!sv.have) {
+        panel_note("NOTHING YET", "PLAY SOMETHING", "IT IS LISTENING");
+        return;
+    }
+    for (i = 0; i < 4u; i++) {
+        int off = (i == 1u && sv.take <= old) || (i == 2u && sv.take + 1u >= se.tw);
+        n[0] = (char)('1' + i);
+        n[1] = 0;
+        cv_text_on(X[i], 6, &AF_S, n, T_DIM, T_SURF);
+        cv_text_on(X[i] + 10, 6, &AF_S, i == 3u && sv.tight ? "TIGHT" : K[i], !i && sh.on ? T_ACCENT : off ? T_DIM : T_TEXT, T_SURF);
+    }
+    str_cpy(n, "TAKE ", sizeof n);
+    fmt_int(n + 5, (int32_t)(sv.take - old) + 1);
+    str_cpy(n + str_len(n), " OF ", 5);
+    fmt_int(n + str_len(n), (int32_t)(se.tw - old));
+    cv_text_on(8, 23, &AF_S, n, T_THEME, T_SURF);
+    fmt_int(n, (int32_t)sv.total);
+    str_cpy(n + str_len(n), sv.total == 1u ? " STEP" : " STEPS", 7);
+    cv_text_r(226, 23, &AF_S, n, T_MID, T_SURF);
+    span = sv.start + sv.len_s > sv.total ? sv.start + sv.len_s : sv.total;
+    from = 0;
+    if (span > 256u) {
+        from = sv.start > 96u ? sv.start - 96u : 0u;
+        from = from + 256u > span ? span - 256u : from;
+        span = 256u;
+    }
+    #define SX(k) (10 + (int32_t)((k) * 212u / span))
+    a = SX(sv.start - from);
+    b = SX(sv.start - from + sv.len_s);
+    b = b > a + 4 ? b : a + 4;
+    cv_rect(a, 45, b - a, 64, T_RAISE);
+    for (i = 4; i < sv.len_s; i += 4u)
+        if (span <= 128u || !(i & 15u))
+            cv_rect(SX(sv.start - from + i), 45, 1, 64, i & 15u ? T_SURF : T_DIM);
+    for (i = 0; i < sv.n; i++) {
+        uint32_t p = sv_ev(i)->note & 127u;
+        lo = p < lo ? p : lo;
+        hi = p > hi ? p : hi;
+    }
+    r = hi > lo + 12u ? (int32_t)(hi - lo) : 12;
+    for (i = 0; i < sv.n; i++) {
+        uint32_t k = sv.k[i], e = k + sv.len[i];
+        int32_t y = 103 - (int32_t)((sv_ev(i)->note & 127u) - lo) * 54 / r, x, w;
+        if (e <= from || k >= from + span)
+            continue;
+        k = k > from ? k - from : 0u;
+        e = e - from < span ? e - from : span;
+        x = SX(k);
+        w = SX(e) - x - 1;
+        cv_rect(x, y, w < 2 ? 2 : w, 3, sv.k[i] >= sv.start && sv.k[i] < sv.start + sv.len_s ? T_THEME : T_DIM);
+    }
+    cv_rect(a, 42, 2, 70, T_ACCENT);
+    cv_rect(b - 2, 42, 2, 70, T_ACCENT);
+    if (sh.on) {
+        for (i = 0; i < NTRK && !(sh.on >> i & 1u); i++)
+            ;
+        cv_rect(SX(sv.start - from + trk[i % NTRK].seq_idx % sv.len_s), 45, 1, 64, T_TEXT);
+    }
+    #undef SX
+}
+static uint32_t seance_sig(void)
+{
+    uint32_t i;
+    for (i = 0; i < NTRK && !(sh.on >> i & 1u); i++)
+        ;
+    return fnv(fnv(sv.n * 31u + sv.total * 7u + sv.take * 131u, &sv.start, sizeof sv.start), sv.k, sv.n * sizeof sv.k[0]) +
+           sv.have + sv.len_s * 3u + sv.bpm * 257u + sv.tight * 65599u + (sh.on ? 1u + trk[i % NTRK].seq_idx : 0u) * 7919u + se.tw * 104729u;
+}
 /* HOME > HAUNT: the four tracks' steps (the bank of 32 that plays): a note a small dim tick, a ghost a tall one that
  * breathes; the step playing in the accent */
 static uint32_t haunt_sig(void)
@@ -1084,6 +1161,8 @@ static uint32_t graph_signature(void)
             h = h * 31u + steps_sig(&trk[i]) + (song.playing ? trk[i].seq_idx + 1u : 0u) + (uint32_t)trk[i].p[P_SLEN] * 77u;
         return h ^ (fnv(1u, mu_buf[mw.cur], sizeof mu_buf[0]) + mw.have + mw.mine * 2u + mw.prev * 4u + mw.all * 16u) * 16777619u;
     }
+    if (pg->graph == GR_SEANCE)
+        return h ^ seance_sig() * 16777619u;
     if (pg->graph == GR_ANSWER)
         return h ^ (steps_sig(t) + aw.have * 3u + aw.kind * 64u + an_phrase() * 512u + fnv(1u, aw.step, sizeof aw.step) +
                     (song.playing || an.solo ? t->seq_idx + 1u : 0u) * 65599u) * 16777619u;
@@ -2063,6 +2142,10 @@ static void draw_graph(void)
         case GR_MUTATE:                                 /* GRAVEDRIFT 4.3 (mutate_ui.c) */
             cv_oy = 0;
             graph_mutate();
+            break;
+        case GR_SEANCE:                                 /* GRAVEDRIFT 4.5 (seance_ui.c) */
+            cv_oy = 0;
+            graph_seance();
             break;
         case GR_ANSWER:                                 /* GRAVEDRIFT 3.3 (answer_ui.c) */
             cv_oy = 0;

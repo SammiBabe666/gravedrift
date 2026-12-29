@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* GHOULBOX 1.1: the CC0 sets PSALTERY, RENORGAN, RECORDER, FOLKHARP (SET 8..11): each zone sounds, the looped ones
- * hold without a click at the seam, the harp decays to silence, the four fit their flash budget */
+/* GHOULBOX 1.1: the CC0 sets PSALTERY, RENORGAN, FOLKHARP (SET 8, 9, 11; 10 was RECORDER): each zone sounds, the looped ones
+ * hold without a click at the seam, the harp decays to silence, the three fit their flash budget */
 #define main hostsim_main
 #include "hostsim.c"
 #undef main
@@ -48,9 +48,9 @@ static double click_ratio(const int32_t *x, uint32_t a, uint32_t b)
 int main(void)
 {
     static const struct { uint32_t v; const char *name; int looped; } SET[] = {
-        {8, "PSALTERY", 1}, {9, "RENORGAN", 1}, {10, "RECORDER", 1}, {11, "FOLKHARP", 0}};
+        {8, "PSALTERY", 1}, {9, "RENORGAN", 1}, {11, "FOLKHARP", 0}};
     uint32_t k, z, len, bytes = 0;
-    for (k = 0; k < 4u; k++) {
+    for (k = 0; k < 3u; k++) {
         uint32_t s = SET[k].v < SMP_NALL ? smp_set_at(SET[k].v) : SMP_NONE;   /* (a value past the list: no such set) */
         const smp_set_t *set = &SMP_SETS[s == SMP_NONE ? 0u : s];
         int ok = s != SMP_NONE && str_eq(SMP_ALL_NAMES[SET[k].v], SET[k].name) && set->nz >= 3u;
@@ -79,11 +79,11 @@ int main(void)
             free(x);
         }
     }
-    printf("sets: the four use %u B of flash\n", bytes);
-    check("the four fit their budget (<= 130 KB)", bytes <= 130u * 1024u);
-    check("1.0's values unchanged: PIANO 0, USR1 5; FLUTE 2 and SAX 3 play the tenor recorder (GRAVEDRIFT 4.1)",
-          str_eq(SMP_ALL_NAMES[0], "PIANO") && str_eq(SMP_ALL_NAMES[2], "RECORDER") && str_eq(SMP_ALL_NAMES[3], "RECORDER") && str_eq(SMP_ALL_NAMES[10], "RECORDER") &&
-          str_eq(SMP_ALL_NAMES[5], "USR1") && smp_set_at(2) == 2u && SMP_SETS[2].z0 == SMP_SETS[7].z0 && SMP_SETS[3].nz == SMP_SETS[7].nz);
+    printf("sets: the three use %u B of flash\n", bytes);
+    check("the three fit their budget (<= 130 KB)", bytes <= 130u * 1024u);
+    check("1.0's values unchanged: PIANO 0, USR1 5; FLUTE 2 and SAX 3 and RECORDER 10 play the bowed psaltery (GRAVEDRIFT 4.5)",
+          str_eq(SMP_ALL_NAMES[0], "PIANO") && str_eq(SMP_ALL_NAMES[2], "PSALTERY") && str_eq(SMP_ALL_NAMES[3], "PSALTERY") && str_eq(SMP_ALL_NAMES[10], "PSALTERY") &&
+          str_eq(SMP_ALL_NAMES[5], "USR1") && smp_set_at(2) == 2u && SMP_SETS[2].z0 == SMP_SETS[5].z0 && SMP_SETS[3].nz == SMP_SETS[5].nz && SMP_SETS[7].z0 == SMP_SETS[5].z0 && smp_set_at(10) == 7u);
     puts(bad ? "SAMPLE SETS TEST FAILED" : "sample sets passed");
     return bad != 0;
 }

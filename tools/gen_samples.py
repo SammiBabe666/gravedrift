@@ -73,13 +73,13 @@ TR = 22050                                   # stored sample rate
 # from the web editor). TRANH was removed (66 KB of flash); its index 1 stays, an alias of PIANO
 # ("alias": the set named). PERC (the GM kit) was removed (66 KB); its index 4 stays, an alias of
 # PIANO too (PERC_SLOT; its sounds load as the DRUM engine)
-CC0_SETS = [("PIANO", "oneshot"), ("PIANO", "alias"), ("RECORDER", "alias"), ("RECORDER", "alias"), ("PIANO", "alias"),   # (3: SAX until GRAVEDRIFT 3;
-            # 2: FLUTE until GRAVEDRIFT 4.1, 31 KB and hidden: its room went to Nola Drift's voice and the horns; both play RECORDER)
+CC0_SETS = [("PIANO", "oneshot"), ("PIANO", "alias"), ("PSALTERY", "alias"), ("PSALTERY", "alias"), ("PIANO", "alias"),   # (3: SAX until GRAVEDRIFT 3;
+            # 2: FLUTE until GRAVEDRIFT 4.1, 31 KB and hidden: its room went to Nola Drift's voice and the horns; both play PSALTERY)
             # GHOULBOX 1.1: appended (data sets 5..8); their SET values follow USR1..3 (8..11: eng_sample.c smp_set_at)
-            ("PSALTERY", "sus"), ("RENORGAN", "sus"), ("RECORDER", "sus"), ("FOLKHARP", "oneshot")]
+            ("PSALTERY", "sus"), ("RENORGAN", "sus"), ("PSALTERY", "alias"), ("FOLKHARP", "oneshot")]   # (7: RECORDER until GRAVEDRIFT 4.5, 20 KB: SEANCE's room)
 USR_V0 = 5                                   # eng_sample.c SMP_USR_V0: the SET value of USR1 (1.0's, fixed)
 NUSR = 3                                     # the user slots USR1..3
-PRESET_NAME = {"PSALTERY": "BOWED PSALT", "RENORGAN": "REN ORGAN", "RECORDER": "TENOR RECORD", "FOLKHARP": "FOLK HARP"}
+PRESET_NAME = {"PSALTERY": "BOWED PSALT", "RENORGAN": "REN ORGAN", "FOLKHARP": "FOLK HARP"}
 GB_FX = "FX(0, 20, 15, 95)"                  # GHOULBOX presets' sends (the HALL)
 PERC_SLOT = 4                                # core.h SMP_SET_PERC: SAMPLE's factory presets end before it
 for _s in json.loads((ND / "samples.json").read_text()):
@@ -121,7 +121,7 @@ ENV = {"wave":(5, 80, 100, 50), "kit": (0, 127, 127, 60), "multi": (0, 85, 0, 75
 # PIANO's notes cut to 0.75 s (saves flash), faded out over the last SET_FADE s (the 5-zone PIANO of 1.0 .. 1.1.5:
 # SLICE's PIANO, the PIANO HD user slot)
 SET_KEEP = {"PIANO": 0.75,
-            "PSALTERY": 0.80, "RENORGAN": 0.70, "RECORDER": 0.60, "FOLKHARP": 1.10}   # GHOULBOX: <= 130 KB, the four
+            "PSALTERY": 0.80, "RENORGAN": 0.70, "FOLKHARP": 1.10}   # GHOULBOX: <= 130 KB, the four
 SET_FADE = {"PIANO": 0.15, "FOLKHARP": 0.50}
 
 _wavs = {}
@@ -478,8 +478,8 @@ class Builder:
         L.append("/* GHOULBOX: SET / SRC values 0..4 are the 1.0 sets, then USR1..3, then the sets added since */")
         L.append("#define SMP_SET_NAMES_V1 " + ", ".join(f'"{n}"' for n, _, _ in named[:USR_V0]))
         L.append("#define SMP_SET_NAMES_NEW " + ", ".join(f'"{n}"' for n, _, _ in named[USR_V0:]))
-        new = list(range(USR_V0 + NUSR, len(named) + NUSR))           # the sets added since, by value
-        old = [v for v in range(USR_V0) if self.alias.get(v, v) == v] + [v for v in range(USR_V0) if self.alias.get(v, v) != v]
+        new = [v for v in range(USR_V0 + NUSR, len(named) + NUSR) if v - NUSR not in self.alias]   # the sets added since, by value
+        old = [v for v in range(USR_V0) if self.alias.get(v, v) == v] + [v for v in range(USR_V0) if self.alias.get(v, v) != v] + [i + NUSR for i in sorted(self.alias) if i >= USR_V0]
         L.append("/* GHOULBOX: the SET / SRC knob's order (params.c enum_order): the sets added since, USR1..3, the 1.0 sets,"
                  " their aliases last (every value once) */")
         L.append("static const uint8_t SMP_SET_ORDER[] = {" + ", ".join(map(str, new + list(range(USR_V0, USR_V0 + NUSR)) + old)) + "};")

@@ -30,7 +30,7 @@ def ghoulbox_names():
     """GHOULBOX's own presets: tools/ghoulbox_presets.py, FM6's F9.., SAMPLE's CC0 sets"""
     names = set(re.findall(r'\("([A-Z0-9 ]+)", \[', (ROOT / "tools/ghoulbox_presets.py").read_text()))
     return names | {"FRENCH HORN", "VIRGINAL", "GLASS CHOIR", "DARK STRINGS", "LOFI FLUTE", "PIPE ORGAN", "TUBA",
-                    "BOWED PSALT", "REN ORGAN", "TENOR RECORD", "FOLK HARP", "CRYPT KIT", "TOMB DRUMS"}
+                    "BOWED PSALT", "REN ORGAN", "FOLK HARP", "CRYPT KIT", "TOMB DRUMS"}
 
 
 def main(site):

@@ -20,6 +20,7 @@ static struct {
 static chain_pattern_t mu_orig __attribute__((section(".pool")));   /* the steps and locks before the first keep */
 static chain_pattern_t mu_undo __attribute__((section(".pool")));   /* .. before the last keep or restore */
 
+static void mutate_undone(void) { mw.undo = 0; }         /* (mu_undo is something else now: hold.c) */
 static int mutate_on(void) { return !ui.home && cur_page()->graph == GR_MUTATE; }
 static int mutate_keys_on(void) { return mutate_on() && !ui.menu && !ui.confirm && !ui.layer; }
 static uint32_t mutate_amt(void) { return mw.amt ? mw.amt : 35u; }
@@ -248,6 +249,8 @@ static uint32_t mutate_leds(uint32_t *glow)             /* lit: what is heard; g
 static void mutate_put(const chain_pattern_t *q)
 {
     uint32_t i, f = motion_guard();
+    if (kept_idea.had)                                  /* (mu_undo held what SEANCE replaced) */
+        kept_idea.had = kept_idea.undo = 0;
     haunt_same();                                       /* (what it replaces leaves no ghosts) */
     for (i = 0; i < NTRK; i++) {
         motion_restore(&trk[i]);

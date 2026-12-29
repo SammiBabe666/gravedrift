@@ -66,8 +66,8 @@ int main(void)
     bad += check("rose: playing 40 steps: the step that plays is lit, its 16 are shown, nothing past LEN", ok);
     go_title("ENV"); draw(); for (ok = 1, i = 0; i < 40u; i++) { p = trk[0].seq_idx; while (trk[0].seq_idx == p) { frame(); render(FS * 4u / 1000u); } frame(); frame(); ok &= is(trk[0].seq_idx % 16u, ux_mix(T_SURF, T_ACCENT, 54)); }
     bad += check("rose: a page that stands still (ENV) follows the steps by itself", ok); seq_stop();
-    { static const char *const ON[5] = {"ENV", "LFO", "REVERB", "FX", "CLOCK"}, *const OFF[7] = {"STEP", "BANKS", "PRESETS", "MUTATE", "ANSWER", "HAUNT", "SONG"};
-      for (ok = 1, i = 0; i < 5u; i++) { go_title(ON[i]); ok &= ca_glass(); } for (i = 0; i < 7u; i++) { go_title(OFF[i]); ok &= !ca_glass(); } }
+    { static const char *const ON[5] = {"ENV", "LFO", "REVERB", "FX", "CLOCK"}, *const OFF[8] = {"SEANCE", "STEP", "BANKS", "PRESETS", "MUTATE", "ANSWER", "HAUNT", "SONG"};
+      for (ok = 1, i = 0; i < 5u; i++) { go_title(ON[i]); ok &= ca_glass(); } for (i = 0; i < 8u; i++) { go_title(OFF[i]); ok &= !ca_glass(); } }
     bad += check("rose: on the pages with a curve, not where small notes, names and numbers are", ok);
     draw_splash(); for (ok = 1, i = 0; i < 8u; i++) { splash_light(i); ok &= (host_screen[(SPL_ROSE_Y - 40) * 240 + 120] == swap16(ux_mix(T_BG, T_ACCENT, 80))) == (i > 0u); } ok &= SPL_LIT == 7u;
     bad += check("power-on: the panes light from the top", ok);

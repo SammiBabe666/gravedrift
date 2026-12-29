@@ -253,6 +253,8 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "GRAVEDRIFT 4.3.1: the rose window, the windows of BANKS, the power-on" "$OUT/cathedral_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/mutate_test" tests/mutate_test.c -lm
     run "GRAVEDRIFT 4.3: HOME > MUTATE, a pattern held until STOP" "$OUT/mutate_test"
+    ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/seance_test" tests/seance_test.c -lm
+    run "GRAVEDRIFT 4.5: HOME > SEANCE, 40 jams by uneven hands, takes, holds, the arp, MIDI, running, asked before replacing" "$OUT/seance_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
     run "ANSWER (GRAVEDRIFT 3.3): nothing written until kept, 4000 phrases, ties, scale, keep, undo, a pattern, playing, 7500 random moves" "$OUT/answer_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/levels_test" tests/levels_test.c -lm

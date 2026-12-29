@@ -178,6 +178,12 @@ static void arp_remove(track_t *t, uint32_t note)
     t->nheld = (uint8_t)k;
 }
 
+/* GRAVEDRIFT 4.5 (seance.c): a note begins, ends; all of a track's end */
+static void se_on(track_t *t, uint32_t note, uint32_t vel);
+static void se_off(uint32_t ti, uint32_t note);
+static void se_quiet(uint32_t ti);
+static int se_plays(const track_t *t);
+static uint32_t se_step_len(const track_t *t, uint32_t period, uint32_t idx);
 #define ND_NONE 0u                      /* track_t nd_late / nd_early: nothing latched (seq_tick; else its seq_pos + 1) */
 static void rec_note(track_t *t, uint32_t note, uint32_t vel);
 static void rec_release(track_t *t, uint32_t note);
@@ -198,6 +204,7 @@ enum { AM_OFF, AM_UP, AM_DN, AM_UPDN, AM_RND, AM_ORD, AM_REPEAT, AM_DNUP, AM_UP8
 static void arp_forget(track_t *t)               /* (its notes ended otherwise: trk_all_off) */
 {
     t->arp_note = t->arp_ch[0] = t->arp_ch[1] = t->arp_ch[2] = 0;
+    se_quiet(trk_index(t));
 }
 
 /* CHORD's notes. Not inlined: they run once an arp step, and kept out of the audio ISR's loop over the tracks
@@ -209,6 +216,7 @@ static __attribute__((noinline)) void arp_chord_off(track_t *t, int rec)   /* th
         if (t->arp_ch[i]) {
             if (rec)
                 rec_release(t, t->arp_ch[i]);
+            se_off(trk_index(t), t->arp_ch[i]);
             trk_note_off(t, t->arp_ch[i]);
             t->arp_ch[i] = 0;
         }
@@ -229,6 +237,7 @@ static __attribute__((noinline)) void arp_chord(track_t *t, const uint32_t *list
             t->arp_ch[i - 1u] = (uint8_t)nt;
         if (rec_on(t))
             rec_note(t, nt, 100);
+        se_on(t, nt, 100);
         trk_note_on(t, nt, 100);
     }
 }
@@ -238,6 +247,7 @@ static void arp_silence(track_t *t)              /* the sounding arp note(s) end
     if (t->arp_ch[0] | t->arp_ch[1] | t->arp_ch[2])
         arp_chord_off(t, 0);
     trk_note_off(t, t->arp_note);
+    se_off(trk_index(t), t->arp_note);
     t->arp_note = 0;
 }
 
@@ -248,6 +258,7 @@ static void arp_off(track_t *t)                  /* the sounding arp note(s) end
     trk_note_off(t, t->arp_note);
     if (rec_on(t))
         rec_release(t, t->arp_note);
+    se_off(trk_index(t), t->arp_note);
     t->arp_note = 0;
 }
 
@@ -371,6 +382,7 @@ static void arp_step(track_t *t, uint32_t n, uint32_t gate_n)
         t->arp_note = (uint8_t)list[j];
         if (rec_on(t))
             rec_note(t, t->arp_note, 100);           /* recording: what the arp plays */
+        se_on(t, t->arp_note, 100);
         trk_note_on(t, t->arp_note, 100);
     }
 }
@@ -382,6 +394,8 @@ static void arp_tick(track_t *t, uint32_t n) { arp_step(t, n, n); }
  * and the odd ones shorter, so every odd step starts late */
 static uint32_t step_samples(const track_t *t, uint32_t period, uint32_t idx)
 {
+    if (se_plays(t))
+        return se_step_len(t, period, idx);
     return swing_step_len(t, period, idx);   /* core.h: own + global, at most 100 */
 }
 
@@ -591,8 +605,10 @@ static void input_on(track_t *t, uint32_t note, uint32_t vel)
         rec_note(t, note, vel);
     if (t->p[P_AMODE])
         arp_add(t, note);
-    else
+    else {
+        se_on(t, note, vel);
         trk_note_on(t, note, vel);
+    }
 }
 
 static int midi_note_held(const track_t *t, uint32_t note);
@@ -611,6 +627,8 @@ static void input_off(track_t *t, uint32_t note)
                 cin_up[i] |= (uint8_t)(1u << k);
     }
     rec_release(t, note);
+    if (!t->p[P_AMODE])
+        se_off(trk_index(t), note);
     arp_remove(t, note);                            /* both: the note may have started in the */
     trk_note_off(t, note);                          /* other mode (ARP switched while held) */
 }
@@ -828,6 +846,7 @@ static void keyboard_block(void)
 /* -------------------------------------------------------- sequencer --- */
 static void seq_release(track_t *t);
 #include "mutate.c"                                 /* GRAVEDRIFT 4.3: HOME > MUTATE, a variation heard before it is kept */
+#include "seance.c"                                 /* GRAVEDRIFT 4.5: HOME > SEANCE, what was played is remembered */
 #include "answer.c"                                 /* GRAVEDRIFT 3.3: HOME > ANSWER, a variation heard before it is kept */
 
 static uint8_t cko_top;                             /* (GRAVEDRIFT 4.2, clock_out.c: the sequencer went to the top) */
@@ -836,6 +855,9 @@ static void seq_start(void)
 {
     uint32_t i;
     cko_top = 1;
+    se_break();
+    se.bar = 0;
+    sh_stop();
     seq_heard_forget();                            /* (GHOULBOX 2.4: FREEZE knows this run's passes only) */
     motion_begin();
     chain_start();
@@ -891,6 +913,7 @@ static void seq_stop(void)
 {
     uint32_t i;
     an.sreq = an.solo = 0;                         /* (its sound: seq_release below) */
+    sh_stop();
     song.playing = 0;
     cin_left = 0;                                  /* (a count-in: cancelled, nothing recorded) */
     cin_flush = 0;
@@ -1067,7 +1090,7 @@ static __attribute__((noinline)) void seq_ratchet(track_t *t, uint32_t period)
  * a NOTE step that plays something, x1 (a ratcheted step's parts divide the step: on its start); else 0 */
 static int32_t seq_nudge(const track_t *t, const step_t *s)
 {
-    if (t->p[P_SQNT] || s->time != ST_NOTE || (!s->n && !s->hit) || step_ratchet(s) != 1u)
+    if (play_tight(t) || s->time != ST_NOTE || (!s->n && !s->hit) || step_ratchet(s) != 1u)
         return 0;
     return step_nudge(s);
 }
@@ -1076,6 +1099,8 @@ static int32_t seq_nudge(const track_t *t, const step_t *s)
 static const motion_store_t *chain_motion(const track_t *t)
 {
     uint32_t s = chain.lane[trk_index(t)];
+    if (se_plays(t) || sh.solo)
+        return 0;                                   /* (4.5: what SEANCE plays has none) */
     return !chain.running ? &motion : s < 4u ? &chain.source[s].motion : 0;
 }
 
@@ -1173,9 +1198,11 @@ static void seq_tick(track_t *t, uint32_t n)
     }
     if (hn.t[t - trk].ns | hn.t[t - trk].nw)           /* GRAVEDRIFT 3.2: the ghosts on this track */
         haunt_run((uint32_t)(t - trk), n);
-    if (!song.playing && an.solo != (uint32_t)(t - trk) + 1u)
+    if (!song.playing && !sh.solo && an.solo != (uint32_t)(t - trk) + 1u)
         return;
-    period = div_samples((uint32_t)t->p[P_SDIV]);
+    if (se_plays(t))
+        sh_own(t, (uint32_t)(t - trk), n);
+    period = div_samples(se_plays(t) ? 2u : (uint32_t)t->p[P_SDIV]);
     t->seq_pos += n;
     len = play_len(t);
     for (;;) {
@@ -1192,11 +1219,11 @@ static void seq_tick(track_t *t, uint32_t n)
         rec_hold(t, t->seq_idx, len);
         if (song.g[G_HAND])
             hand_roll((uint32_t)(t - trk), period);
-        if (t->p[P_SQNT] && !t->nd_fired && !song.g[G_HAND])
+        if (play_tight(t) && !t->nd_fired && !song.g[G_HAND])
             seq_play(t, t->seq_idx, period);        /* QUANTIZE ON: every step on its start, as before 1.2 */
         else
             seq_nd_start(t, period, len);
-        if (hn.amt && !chain.running && !an_plays(t) && !mu_plays(t))
+        if (hn.amt && !chain.running && !an_plays(t) && !mu_plays(t) && !se_plays(t) && !sh.solo)
             haunt_step(t, (uint32_t)(t - trk), t->seq_idx, period);
     }
     if (t->rat_left)
@@ -1272,6 +1299,7 @@ static void click_tick(uint32_t adv)
         while (clk_pos >= p) {                      /* (as seq_tick: the remainder kept) */
             clk_pos -= p;
             clk_step = (clk_step + 1u) & 15u;
+            se.bar += !clk_step;
             if (!(clk_step & 3u))
                 beat = clk_step ? 1u : 2u;
         }
@@ -1396,6 +1424,7 @@ static void events_block(uint32_t n)
         t->armp = t->p[P_AMODE];
         t->aholdp = t->p[P_AHOLD];
     }
+    se_block(n);
     keyboard_block();
     while (mi_r != mi_w) {                            /* USB-MIDI (and TRS) in */
         uint32_t at = mi_r % MQ, pkt = midi_in_q[at], status = (pkt >> 8) & 0xFFu;
@@ -1433,7 +1462,7 @@ static void events_block(uint32_t n)
     chain_tick(seq_n);
     pb_tick(seq_n);                                 /* (PATTERN BANKS, banks.c) */
     for (i = 0; i < NTRK; i++)
-        seq_tick(&trk[i], an.solo == i + 1u ? n : seq_n);
+        seq_tick(&trk[i], an.solo == i + 1u || sh.solo ? n : seq_n);
     if (cin_flush)
         cin_record();
     if (song.playing)

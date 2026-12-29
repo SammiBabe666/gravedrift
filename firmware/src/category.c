@@ -26,8 +26,8 @@ static const char *const PRESET_CAT[NENGINES] = {   /* GHOULBOX: its sounds afte
     "LKPLUU" "L",                /* 2 PHASE: BRASS, ORGAN, STRING, RESO, SICK LULLABY, WIRE; GRIM BRASS */
     "LBLLL" "LPL" "L",               /* 3 LOFI: PULSE LD, WAVE BASS, ARP 8BIT, WAVE LEAD, STEP LEAD; TOWER LEAD, CASIO CHOIR,
                                   * RECORDER; GHOST RADIO */
-    "KKLL" "K" "PKLU" "KUK" "PPPFLLL" "PPP",   /* 4 SAMPLE: PIANO, (PIANO: the retired TRANH's alias), (TENOR RECORD: FLUTE, SAX), (PIANO: the retired
-                                  * PERC's alias); BOWED PSALT, REN ORGAN, TENOR RECORD, FOLK HARP;
+    "KKPP" "K" "PKPU" "KUK" "PPPFLLL" "PPP",   /* 4 SAMPLE: PIANO, (PIANO: the retired TRANH's alias), (BOWED PSALT: FLUTE, SAX), (PIANO: the retired
+                                  * PERC's alias); BOWED PSALT, REN ORGAN, (BOWED PSALT: TENOR RECORD), FOLK HARP;
                                   * Nola Drift edition: SCALE PIANO, MUSIC BOX, COLD PARLOR; NOLA AHH OHH MMM BREATH, OLD, HUNTING, BATTLE HORN;
                                   * GHOST AHH OHH MMM */
     "PLPF" "PPFP" "P",               /* 5 VOICE: CHOIR AAH, VOX LEAD, BLACK VESPER, WHISPER; MONKS, CRYPT CHOIR, WRAITH, LOW DRONE; HAUNTED OHHH */

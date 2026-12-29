@@ -55,10 +55,12 @@ static void bank_unask(void)
 }
 /* the live sequences are something else now (a project, a scene, DREAM): no pattern's, not saved in one */
 static void mutate_forget(void);                       /* (mutate_ui.c) */
+static void seance_forget(void);                       /* (seance_ui.c) */
 static void bank_forget(void)
 {
     bank_unask();
     mutate_forget();
+    seance_forget();
     haunt_forget();                                /* GRAVEDRIFT 3.2: other music, no ghosts of the old */
     pb.armed = PB_IDLE;
     pb.cur = pb.next = PB_NONE;

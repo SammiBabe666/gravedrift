@@ -1770,15 +1770,15 @@ function makeMockDevice(opt = {}) {
         P("ARP 8BIT", [2, 0, 96, 0, 0, 0, 2, 110], [0, 60, 80, 40], 0, 13), P("WAVE LEAD", [0, 4, 92, 0, 0, 18, 0, 110], [0, 70, 90, 30], 1, 3),
         P("STEP LEAD", [4, 0, 40, 34, 0, 16, 0, 127], [0, 64, 127, 55], 1, 4),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("TOWER LEAD", [0, 1, 64, 0, 0, 30, 0, 70], [5, 70, 110, 60], 1, 4), P("CASIO CHOIR", [0, 4, 92, 0, 0, 20, 0, 80], [60, 90, 115, 90], 0, 5), P("RECORDER", [2, 1, 64, 0, 0, 24, 0, 60], [12, 70, 115, 50], 1, 4), P("GHOST RADIO", [1, 4, 70, 70, 0, 40, 0, 46], [30, 80, 110, 90], 0, 4) /* GHOULBOX end */] },
-    { name: "SAMPLE", titles: ["SET", "TONE"], edit: [E("SET", ["PIANO", "PIANO", "RECORDER", "RECORDER", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
+    { name: "SAMPLE", titles: ["SET", "TONE"], edit: [E("SET", ["PIANO", "PIANO", "PSALTERY", "PSALTERY", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "PSALTERY", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
           "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"], 0), D("TUNE", F.SEMI, -24, 24, 0), D("BITS", F.INT, 0, 127, 0),
         E("LOOP", NONOFF, 1), D("CUT", F.INT, 0, 127, 127), NONE, D("DRV", F.PCT, 0, 127, 0), NONE],
       presets: [P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]), P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),
-        P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),   /* (FLUTE's and SAX's aliases) */
+        P("BOWED PSALT", [8, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("BOWED PSALT", [8, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),   /* (FLUTE's and SAX's aliases) */
         P("PIANO", [0, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),   /* (PERC's alias: hidden) */
         /* GHOULBOX 1.1: the CC0 sets, SET 8..11 (after USR1..3) */
         P("BOWED PSALT", [8, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("REN ORGAN", [9, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]),
-        P("TENOR RECORD", [10, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("FOLK HARP", [11, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),
+        P("BOWED PSALT", [8, 0, 0, 1, 127, 0, 0, 0], [12, 80, 120, 60]), P("FOLK HARP", [11, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]),
         /* Nola Drift edition */ P("SCALE PIANO", [12, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 70]), P("MUSIC BOX", [13, 0, 0, 1, 127, 0, 0, 0], [0, 111, 0, 92]), P("COLD PARLOR", [12, 0, 44, 1, 50, 0, 30, 0], [2, 92, 100, 80], 0, 3),
         /* 4.1: her voice, the horns */ P("NOLA AHH", [14, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]), P("NOLA OHH", [15, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]),
         P("NOLA MMM", [16, 0, 0, 1, 118, 0, 0, 0], [45, 80, 120, 84]), P("NOLA BREATH", [17, 0, 0, 1, 127, 0, 0, 0], [0, 127, 127, 90]),
@@ -1804,11 +1804,11 @@ function makeMockDevice(opt = {}) {
         P("GOSPEL", [6, 0, 0, 0, 1, 60, 40, 2], [0, 64, 127, 45], 0, 6), P("SOFT FLUTE", [1, 0, -2, 0, 0, 10, 0, 1], [0, 64, 127, 55], 0, 5),
         P("ROCK DRIVE", [7, 0, 0, 0, 0, 70, 100, 2], [0, 64, 127, 40], 0, 4),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("CRYPT ORGAN", [12, 2, 0, -3, 0, 5, 15, 1], [20, 64, 127, 70], 0, 5), P("CATHEDRAL", [15, 3, 0, -2, 0, 0, 10, 0], [30, 64, 127, 90], 0, 5), P("HARMONIUM", [10, 0, 1, -4, 0, 10, 25, 1], [15, 64, 127, 50], 0, 6), P("TOWER FLUTE", [0, 0, -3, -6, 0, 0, 30, 1], [25, 64, 127, 60], 1, 4), P("TAPE ORGAN", [1, 1, -2, -5, 0, 8, 60, 1], [18, 64, 127, 64], 0, 5) /* GHOULBOX end */] },
-    { name: "GRAIN", titles: ["GRAN", "SPRY"], edit: [E("SRC", ["PIANO", "PIANO", "RECORDER", "RECORDER", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "RECORDER", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
+    { name: "GRAIN", titles: ["GRAN", "SPRY"], edit: [E("SRC", ["PIANO", "PIANO", "PSALTERY", "PSALTERY", "PIANO", "USR1", "USR2", "USR3", "PSALTERY", "RENORGAN", "PSALTERY", "FOLKHARP", "SCALEPIANO", "MUSICBOX",
           "AHH", "OHH", "MMM", "BREATH", "OLDHORN", "HUNTHORN", "BATTLE"], 0),
         D("POS", F.PCT, 0, 127, 32), D("SIZE", F.PCT, 0, 127, 80), D("DENS", F.PCT, 0, 127, 80),
         D("PTCH", F.SEMI, -24, 24, 0), D("SPRD", F.PCT, 0, 127, 30), D("RAND", F.PCT, 0, 127, 10), D("TONE", F.PCT, 0, 127, 127)],
-      presets: [P("FOG VEIL", [10, 60, 122, 112, -12, 90, 2, 62], [92, 90, 124, 114], 0, 5), P("GLITCH", [2, 64, 24, 112, 0, 100, 90, 127], [0, 70, 100, 30], 0, 4),
+      presets: [P("FOG VEIL", [8, 60, 122, 112, -12, 90, 2, 62], [92, 90, 124, 114], 0, 5), P("GLITCH", [13, 64, 24, 112, 0, 100, 90, 127], [0, 70, 100, 30], 0, 4),
         P("FROZEN", [0, 40, 108, 72, 0, 0, 10, 92], [50, 100, 127, 100], 0, 5), P("SHIMMER", [0, 30, 70, 100, 12, 30, 24, 110], [30, 90, 110, 90], 0, 7),
         /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("MOTHLIGHT", [13, 20, 104, 96, 0, 60, 4, 100], [40, 90, 120, 110], 0, 5), P("DROWNED KEYS", [12, 4, 112, 120, -12, 8, 2, 110], [50, 95, 127, 112], 0, 5) /* GHOULBOX end */] },
     { name: "PHYS", titles: ["BODY", "EXCT"], edit: [E("MODEL", ["MODAL", "STRNG", "MEMB", "SYMP"], 0), D("STRC", F.PCT, 0, 127, 64),
@@ -2505,11 +2505,12 @@ async function readDevicePreferences(rq, info, names, previous = null) {
 }
 /* an enum value or a preset named like another is an alias kept for stored numbers: the device loads the original,
    the lists hide the alias (shown when set). The original: the first entry when it has that name (SAMPLE / GRAIN 1
-   and 4, once TRANH and PERC: PIANO 0; 3, once SAX: FLUTE 2), else the last with it (DRUM KIT 1..3, once HAND CYM H+CYM: 66 10 77 at 6 5 8;
+   and 4, once TRANH and PERC: PIANO 0; 2, 3 and 10, once FLUTE, SAX and RECORDER: PSALTERY 8, its third), else the last with it (DRUM KIT 1..3, once HAND CYM H+CYM: 66 10 77 at 6 5 8;
    EDITOR_PROTOCOL.md). -> the original's index */
 function aliasOf(names, i) {
   if (!names || names[i] == null) return i;
-  const k = names[0] === names[i] ? 0 : names[i] === "FLUTE" ? names.indexOf("FLUTE") : names.lastIndexOf(names[i]);
+  const k = names[0] === names[i] ? 0 : names[i] === "FLUTE" ? names.indexOf("FLUTE")
+    : names[i] === "PSALTERY" || names[i] === "BOWED PSALT" ? names.flatMap((n, j) => n === names[i] ? [j] : []).slice(0, 3).pop() : names.lastIndexOf(names[i]);
   return k >= 0 ? k : i;
 }
 

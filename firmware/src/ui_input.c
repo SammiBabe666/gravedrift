@@ -76,7 +76,7 @@ static int mom_turn(uint32_t k, int32_t s)
     } else {
         if (act_cols() || lock_held() || !(pg->scope == SC_TRACK || pg->scope == SC_ENGINE || pg->scope == SC_GLOBAL) ||
             pg->graph == GR_EVENTS || pg->graph == GR_SONG || pg->graph == GR_BROWSE || pg->graph == GR_USER ||
-            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || pg->graph == GR_MUTATE || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
+            pg->graph == GR_PATS || pg->graph == GR_BANKS || pg->graph == GR_HAUNT || pg->graph == GR_ANSWER || pg->graph == GR_MUTATE || pg->graph == GR_SEANCE || (pg->graph == GR_SLICES && k < 2u) || (pg->graph == GR_MOD && k == 0u))
             return 0;
         d = page_desc(pg, k, &vp);
     }
@@ -335,6 +335,8 @@ static uint32_t key_leds(uint32_t *br)                 /* (*br: a layer's keys t
         return song_leds(0) | (fm1_in.notes & ~kb_layer);
     if (mutate_keys_on() && !name_on())
         return mutate_leds(&c) | (fm1_in.notes & ~kb_layer);
+    if (seance_keys_on() && !name_on())
+        return seance_leds(&c) | (fm1_in.notes & ~kb_layer);
     c = name_on() && !ui.menu ? name_leds() : ui.layer ? layer_leds(br) : grid_on() ? grid_leds() :
                  (fm1_in.notes & ~kb_layer) | play_leds() | step_leds();
 #if FELUCCA_SLICE
@@ -397,6 +399,8 @@ static void ui_leds(void)
         (void)song_leds(&g);
     if (keys_map && mutate_keys_on() && !name_on())
         (void)mutate_leds(&g);   /* (key_leds: the grid's map) */
+    if (keys_map && seance_keys_on() && !name_on())
+        (void)seance_leds(&g);
     beat = g && grid_on() ? grid_beats() & ~c : 0u;                  /* (the grid's empty beat starts: brighter than the glow) */
     sc = keys_map ? 0u : scale_leds(&sr);               /* SCALE LEDS: the scale's keys glow, the root's brighter */
     for (k = 0; k < 27u; k++) {
@@ -831,6 +835,10 @@ static void edit_param(uint32_t slot, int32_t steps)
         return;
     }
 #endif
+    if (pg->graph == GR_SEANCE) {                         /* KNOB 1 START, 2 LENGTH, 3 SPEED, 4 TO */
+        seance_knob(slot, steps);
+        return;
+    }
     if ((act_cols() >> slot) & 1u) {                      /* an action's knob picks it (right) or drops it (left); */
         if (pg->graph != GR_PATS)                         /* OCT+ does it (act_do) */
             ui.act = steps > 0 ? (uint8_t)(slot + 1u) : ui.act == slot + 1u ? 0u : ui.act;
@@ -925,6 +933,10 @@ static void act_do(void)
     }
     if (cur_page()->graph == GR_MUTATE) {
         mutate_keep();
+        return;
+    }
+    if (cur_page()->graph == GR_SEANCE) {
+        seance_keep();
         return;
     }
     if (cur_page()->graph == GR_BANKS) {
@@ -1470,6 +1482,7 @@ static void ui_input(void)
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
         haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
         mutate_tick();                                  /* (GRAVEDRIFT 4.3) */
+        seance_tick();                                  /* (GRAVEDRIFT 4.5) */
         song_tick();                                    /* (GRAVEDRIFT 4.4: the song's next pattern) */
         hold_tick();                                    /* (.. a pattern held until STOP) */
         answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
@@ -1621,6 +1634,12 @@ static void ui_input(void)
                 answer_put();
             } else if (kind == CF_HOLD) {                /* 4.3: another pattern than the one held */
                 hold_put();
+            } else if (kind == CF_SEANCE) {              /* 4.5: into a pattern with notes in it */
+                seance_put(ui.confirm_trk);
+            } else if (kind == CF_SEANCE_BPM) {          /* .. and the FM-1 at the speed it was played at */
+                song.g[G_BPM] = (int16_t)clamp((int32_t)ui.confirm_trk, 40, 240);
+                ui.bpm_t = 40;
+                ui_message("PRESS PLAY");
             } else if (kind == CF_BANK_OVR || kind == CF_BANK_ERASE) {
                 bank_put(ui.confirm_trk, kind == CF_BANK_ERASE);
             } else if (kind == CF_BANK_LEAVE) {          /* 4.4.1: saved first, then the other one */
@@ -1710,6 +1729,8 @@ static void ui_input(void)
         act_do();
     } else if (act_cols() && (oct & 1u) && cur_page()->graph == GR_MUTATE) {
         mutate_original();                              /* (4.3: OCT- the original) */
+    } else if (act_cols() && (oct & 1u) && cur_page()->graph == GR_SEANCE) {
+        seance_back();                                  /* (4.5: OCT- stops what is heard, or HOME) */
     } else if (act_cols() && (oct & 1u)) {              /* OCT- drops it, or (none picked) goes HOME */
         if (cur_page()->graph != GR_PATS && ui.act)
             ui.act = 0;
@@ -1728,6 +1749,8 @@ static void ui_input(void)
         answer_keys(notes);
     } else if (song.grid == 5u) {                       /* GRAVEDRIFT 4.3: MUTATE's three keys */
         mutate_keys(notes);
+    } else if (song.grid == 7u) {                       /* GRAVEDRIFT 4.5: SEANCE's four */
+        seance_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
         bank_keys(notes);
     } else if (song.grid) {
@@ -1783,7 +1806,7 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
-            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || (pg->graph == GR_MUTATE && k < 3u) || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || (pg->graph == GR_MUTATE && k < 3u) || pg->graph == GR_SEANCE || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

@@ -492,10 +492,10 @@ static int test_sound_loads(void)
     project_load(1);
     bad += check("a project load drops the copy and takes none", undo.trk == 0 && undo_depth == 0);
     ui_power_on();
-    bad += check("SAMPLE factory presets: 1.0's four (PIANO; FLUTE and SAX: TENOR RECORD's aliases), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's thirteen",
+    bad += check("SAMPLE factory presets: 1.0's four (PIANO; FLUTE and SAX: BOWED PSALT's aliases), PERC's alias, then GHOULBOX's four (BOWED PSALT .. FOLK HARP), Nola Drift's thirteen",
                  ENGINES[4]->npresets == 22u && str_eq(ENGINES[4]->presets[12].name, "NOLA AHH") && str_eq(ENGINES[4]->presets[18].name, "BATTLE HORN") && str_eq(ENGINES[4]->presets[21].name, "GHOST MMM") && preset_hidden(ENGINES[4], 2) && str_eq(ENGINES[4]->presets[11].name, "COLD PARLOR") && str_eq(ENGINES[4]->presets[9].name, "SCALE PIANO") &&
                  str_eq(ENGINES[4]->presets[10].name, "MUSIC BOX") && str_eq(ENGINES[4]->presets[0].name, "PIANO") &&
-                 str_eq(ENGINES[4]->presets[3].name, "TENOR RECORD") && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
+                 str_eq(ENGINES[4]->presets[3].name, "BOWED PSALT") && str_eq(ENGINES[4]->presets[7].name, "BOWED PSALT") && preset_hidden(ENGINES[4], 7) && preset_orig(ENGINES[4], 7) == 5u && str_eq(ENGINES[4]->presets[5].name, "BOWED PSALT") &&
                  str_eq(ENGINES[4]->presets[8].name, "FOLK HARP") && preset_hidden(ENGINES[4], 4));
     {   /* TRANH (SET 1, preset 1) is gone: both are PIANO aliases, kept for old data, never offered */
         const param_desc_t *sd = &ENGINES[4]->edit[0];
@@ -512,13 +512,13 @@ static int test_sound_loads(void)
         apply_preset_to(TSEL, 1);
         bad += check("SAMPLE: old SET 1 / preset 1 (TRANH) play PIANO; browsing and knobs skip them",
                      SMP_SETS[1].z0 == SMP_SETS[0].z0 && SMP_SETS[1].nz == SMP_SETS[0].nz && pos == pos0 &&
-                     shown == 17u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's thirteen) */
+                     shown == 16u && TSEL->preset == 0u && TSEL->p[P_E0] == 0 &&   /* (GHOULBOX 1.1: its four CC0 presets; Nola Drift's thirteen) */
                      str_eq(sd->names[1], "PIANO") && enum_step(sd, 0, 1) == 5 && enum_step(sd, 5, 1) == 0 &&
-                     enum_step(sd, 1, 2) == 5 && enum_orig(sd, 2) == 10 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
+                     enum_step(sd, 1, 2) == 5 && enum_orig(sd, 2) == 8 && enum_orig(sd, 10) == 8 && enum_orig(sd, 1) == 0 && enum_orig(sd, 5) == 5 &&
                      enum_orig(&ENGINES[8]->edit[0], 1) == 0);
         bad += check("SAMPLE / GRAIN SET 4 (PERC, retired): a PIANO alias, knobs skip it, USR1..3 stay 5..7",
                      str_eq(sd->names[SMP_SET_PERC], "PIANO") && enum_orig(sd, SMP_SET_PERC) == 0 &&
-                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 0 && enum_orig(sd, 3) == 10 &&   /* (3: SAX until GRAVEDRIFT 3; with 2, FLUTE, the RECORDER's alias since 4.1) */ str_eq(sd->names[5], "USR1") &&
+                     enum_step(sd, 3, 4) == 5 && enum_step(sd, 5, 4) == 0 && enum_orig(sd, 3) == 8 &&   /* (3: SAX until GRAVEDRIFT 3; with 2, FLUTE, the PSALTERY's alias since 4.5) */ str_eq(sd->names[5], "USR1") &&
                      str_eq(sd->names[7], "USR3") && sd->max == 20 &&
                      enum_orig(&ENGINES[8]->edit[0], SMP_SET_PERC) == 0 && SMP_SETS[SMP_SET_PERC].z0 == SMP_SETS[0].z0);
     }
@@ -2698,7 +2698,7 @@ static int test_page_cycles(void)
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
               str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "ANSWER") ||
-              str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "MUTATE");   /* HOME's: MIXER CLOCK KEYS (2.1) ANSWER MUTATE (4.3) HAUNT */
+              str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "MUTATE") || str_eq(PAGES[i].title, "SEANCE");   /* HOME's: MIXER CLOCK KEYS (2.1) ANSWER MUTATE (4.3) SEANCE (4.5) HAUNT */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
         ok &= FAM_BTN[cur_fam()] == (f == FAM_TRK ? B_HOME : f == FAM_GLO ? B_GLO : f == FAM_SEQ ? B_SEQ :
@@ -2707,7 +2707,7 @@ static int test_page_cycles(void)
     for (i = 0; i < NPAGES; i++)
         ok &= !str_eq(PAGES[i].title, "PATTERN") && !str_eq(PAGES[i].title, "CHANCE") && !str_eq(PAGES[i].title, "AUTO LIST");
     bad += check("1.2: SEQ has STEP and AUTOMATION only; SONG is GLO's only page, PHRASES SAVE's, MIXER CLOCK KEYS ANSWER "
-                 "MUTATE HAUNT HOME's (their LED HOME)", ok);
+                 "MUTATE SEANCE HAUNT HOME's (their LED HOME)", ok);
     {   /* 1.2: GLOBAL and SYSTEM are gone; their knobs: BPM SWG CLK on HOME > CLOCK, TUNE and ROUT on no page (the MENU's),
          * MIDI SYNC CPU on none (INFO shows the USB state and the CPU) */
         uint32_t k, clock = 0;
@@ -2882,6 +2882,8 @@ static int test_product_ux(void)
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "MUTATE");   /* (4.3) */
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "SEANCE");   /* (4.5) */
+    press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");    /* (GRAVEDRIFT 3.2) */
     press(B_HOME);
     ok &= ui.home && !ui.menu;
@@ -2910,10 +2912,12 @@ static int test_product_ux(void)
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "MUTATE");   /* (4.3) */
     press(B_HOME);
+    ok &= !ui.home && str_eq(cur_page()->title, "SEANCE");   /* (4.5) */
+    press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > MUTATE > HAUNT > HOME (CLOCK: BPM SWG CLK HAND; KEYS: MODE TRK SPLT OCT; "
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > MUTATE > SEANCE > HAUNT > HOME (CLOCK: BPM SWG CLK HAND; KEYS: MODE TRK SPLT OCT; "
                  "ANSWER: none); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
@@ -4094,17 +4098,17 @@ static int test_quick_layers(void)
         set_engine_of(TSEL, ENGI_SAMPLE); go_home(); frame();
         eng_list_pos(&tot);
         btn_down(B_EDIT); frame();
-        c0 = eng_list_pos(&tot);                        /* (GHOULBOX 1.1: SAMPLE's kept presets are its four CC0 sets) */
-        ok = c0 == 0u && tot == 17u && TSEL->preset == 5u;
-        for (n = 0; n < 34u; n++) {                     /* round both ways: the four and Nola Drift's thirteen, never the aliases (1, 4) */
-            turn(EN_K2, n < 17u ? 1 : -1);
+        c0 = eng_list_pos(&tot);                        /* (GHOULBOX 1.1: SAMPLE's kept presets are its three CC0 sets) */
+        ok = c0 == 0u && tot == 16u && TSEL->preset == 5u;
+        for (n = 0; n < 32u; n++) {                     /* round both ways: the three and Nola Drift's thirteen, never the aliases (1 to 4, 7) */
+            turn(EN_K2, n < 16u ? 1 : -1);
             seen |= 1u << TSEL->preset;
-            alias |= TSEL->preset == 1u || TSEL->preset == 4u;
+            alias |= (TSEL->preset >= 1u && TSEL->preset <= 4u) || TSEL->preset == 7u;
         }
         (void)c1; (void)c2;
-        ok &= !alias && seen == (0x1FFFFu << 5) && TSEL->eng_req == ENGI_SAMPLE;
+        ok &= !alias && seen == ((0x1FFFFu << 5) & ~(1u << 7)) && TSEL->eng_req == ENGI_SAMPLE;
         btn_up(B_EDIT); frame();
-        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its four CC0 presets and Nola Drift's thirteen both ways, never an alias", ok);
+        bad += check("  #124 SAMPLE (GHOULBOX 1.1): KNOB 2 steps its three CC0 presets and Nola Drift's thirteen both ways, never an alias", ok);
     }
     song.playing = 0;
     lay_combo(B_EDIT, white(LY_INIT));
@@ -9028,11 +9032,12 @@ static int test_home_tracks(void)
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "MUTATE");
+    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SEANCE");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > MUTATE > HAUNT > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > MUTATE > SEANCE > HAUNT > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();
@@ -9283,14 +9288,14 @@ static int test_hidden_presets(void)
     bad += check("hidden presets: 46 names (PIANO covers SAMPLE's two), each one a real preset",
                  ok && NELEM(GB_HIDDEN) == 46u);
     preset_all_pos(&total);
-    ok = total == 92u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS) */
+    ok = total == 91u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS; 4.5: - TENOR RECORD) */
     for (i = 0; i < total; i++) {
         e = preset_all_at(i, &k);
         ok &= e < NENGINES && !preset_hidden(ENGINES[e], k);
         for (uint32_t j = 0; j < NELEM(KEEP); j++)
             shown += str_eq(ENGINES[e]->presets[k].name, KEEP[j]);
     }
-    bad += check("hidden presets: the PRESETS list holds the 92 kept, none hidden", ok && shown >= NELEM(KEEP));
+    bad += check("hidden presets: the PRESETS list holds the 91 kept, none hidden", ok && shown >= NELEM(KEEP));
     ok = NENG_SHOWN == 15u + FELUCCA_FM4 && !eng_ok(ENGI_SLICE) && !eng_ok(ENGI_DRUM);
     for (i = 0, k = 0; i < NENG_SHOWN; i++) {
         ok &= eng_vis(i) != ENGI_SLICE && eng_vis(i) != ENGI_DRUM;
@@ -9302,10 +9307,10 @@ static int test_hidden_presets(void)
                  str_eq(ENGINES[ENGI_SAMPLE]->presets[TSEL->preset].name, "BOWED PSALT") && TSEL->p[P_E0] == 8);
     {
         const param_desc_t *sd = &ENGINES[ENGI_SAMPLE]->edit[0];
-        int32_t v = 8, seen[15], n;
-        for (n = 0; n < 15; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
-        bad += check("1.1: the SET knob from PSALTERY: RENORGAN RECORDER FOLKHARP SCALEPIANO MUSICBOX, her voice and the horns, USR1 USR2 USR3",
-                     seen[0] == 9 && seen[1] == 10 && seen[2] == 11 && seen[3] == 12 && seen[4] == 13 && seen[5] == 14 && seen[11] == 20 && seen[12] == 5 && seen[13] == 6 && seen[14] == 7);
+        int32_t v = 8, seen[14], n;
+        for (n = 0; n < 14; n++) { v = param_turn(sd, v, 1); seen[n] = v; }   /* (params.c: one detent, in the shown order) */
+        bad += check("1.1: the SET knob from PSALTERY: RENORGAN FOLKHARP SCALEPIANO MUSICBOX, her voice and the horns, USR1 USR2 USR3",
+                     seen[0] == 9 && seen[1] == 11 && seen[2] == 12 && seen[3] == 13 && seen[4] == 14 && seen[10] == 20 && seen[11] == 5 && seen[12] == 6 && seen[13] == 7);
         for (k = 0; k < ENGINES[ENGI_GURDY]->npresets && !str_eq(ENGINES[ENGI_GURDY]->presets[k].name, "BAGPIPE"); k++)
             ;
         bad += check("1.1: GURDY has BAGPIPE, browsable", k < ENGINES[ENGI_GURDY]->npresets && !preset_hidden(ENGINES[ENGI_GURDY], k));
@@ -9389,7 +9394,7 @@ static int test_scenes(void)
         {"PORCELAIN", "BLACK VESPER", "PARLOR", "LONELY BONE"},   /* (GRAVEDRIFT 4) */
         {"LOW DRONE", "CRYPT CHOIR", "CAVE WIND", "BONE BREATH"},
         {"DANCE GURDY", "DUNGEON HARP", "LUTE", "CARNIVAL"},
-        {"CATHEDRAL", "MONKS", "TENOR RECORD", "VIELLE"},
+        {"CATHEDRAL", "MONKS", "BOWED PSALT", "VIELLE"},
         {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
         {"HURDY GURDY", "CRYPT PAD", "MONKS", "DRONE WHEEL"},
     };
