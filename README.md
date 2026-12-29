@@ -263,7 +263,7 @@ patterns alone.
 
 ## What changed
 
-**New in 4.4.1:** it is easier to find your way around. On [BANKS](#patterns) every white key loads its pattern. An empty one opens blank, ready to write in, and if you have changes that
+**New in 4.4.1:** it is easier to find your way around, with pattern switching inspired by the Roland P-6, on a synth. On [BANKS](#patterns) every white key loads its pattern. An empty one opens blank, ready to write in, and if you have changes that
 are not saved it asks first. BANKS now says which keys do what, and STEP says that PRESETS sets the note's length.
 
 **New in 4.4:** **[SONG](#song)** plays your patterns in the order you choose, up to 32 places. It replaces the old SONG page, which could only
