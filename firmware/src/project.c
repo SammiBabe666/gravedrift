@@ -1319,8 +1319,22 @@ static void autosave_poll(void)
     if (!as.err) {
         as.saved = sig;
         as.writes++;
+        favorites.factory[15][28] |= GB_MIG_LEVELS;     /* (levels_once: they are kept now) */
     }
 #endif
+}
+
+/* 4.4.2 (levels.c), the first start after installing it: the mixer at 0 dB, once. The voices of the last session were mixed
+ * against the old, uneven levels; one turned OFF stays OFF. Only the music now: no saved project is touched. Marked as done
+ * when the autosave has it (GB_MIG_LEVELS), so a power-off before that does it again */
+static void levels_once(void)
+{
+    uint32_t k;
+    if (favorites.factory[15][28] & GB_MIG_LEVELS)
+        return;
+    for (k = 0; k < NTRK; k++)
+        if (trk[k].p[P_LEVEL] > 0)
+            trk[k].p[P_LEVEL] = LEVEL_0DB;
 }
 
 /* power-on, after the defaults (main.c): the autosave becomes the music when `allowed` (no crash, hang or failed boot
@@ -1347,6 +1361,8 @@ static int autosave_boot(int allowed)
 #endif
     as.saved = as.seen = autosave_sig();
     as.t = fm1_ms;
+    if (rc)
+        levels_once();                                  /* (after it: a change, so it is saved) */
     return rc;
 }
 

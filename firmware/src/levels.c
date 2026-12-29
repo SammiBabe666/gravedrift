@@ -1,23 +1,21 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Nola Drift */
-/* GRAVEDRIFT 4.4.2: even levels. Every factory sound was as loud as it came out, 29 dB between LUTE and MONKS, and four
- * voices at the mixer's start ran into the limiter. Now each sound has a trim of its own, in half dB, that brings them
- * all to one loudness (about the middle of what they were, so TAPE, BLOOM and the ambience meet the same level as before);
- * the room for four voices together is taken at MASTER (HEADROOM, fx.c); and the mixer reads 0 dB where a voice starts
- * (LEVEL 104, the default it always was). The trim is no parameter: it goes with the sound's engine and preset number.
- * Measured at LEVEL 104, MASTER full: mostly (4/5) the loudness as headphones or an amp give it (LUFS: the loudest 0.4 s
- * and 0.1 s, notes and chords, three octaves), a little (1/5) as the FM-1's own speaker does (nothing deep: a dark sound is far quieter there, though it
- * measures the same). The target is HURDY GURDY, by Nola's ear on the FM-1. tests/levels_test.c measures them again and
- * fails when a sound strays.
+/* GRAVEDRIFT 4.4.2: even levels. Every factory sound was as loud as it came out, 29 dB between LUTE and MONKS, and two of the
+ * loud ones together distorted. Now each sound has a trim of its own, in half dB, that brings them all to one loudness, about
+ * the middle of what they were (so MASTER, TAPE, BLOOM, the ambience and the click are as they were), and the mixer reads
+ * 0 dB where a voice starts (LEVEL 104, the default it always was). The trim is no parameter: it goes with the sound's engine
+ * and preset number. Measured at LEVEL 104: mostly (4/5) the loudness as headphones or an amp give it (LUFS: the loudest
+ * 0.4 s and 0.1 s, notes and chords, three octaves), a little (1/5) as the FM-1's own speaker does (nothing deep: a dark sound
+ * is far quieter there). The target is HURDY GURDY. tests/levels_test.c measures them again and fails when a sound strays.
  *
  * What is saved stays as it was: a project's LEVELs load as they were set (the mixer's numbers read 4 dB higher than
- * before: 0 dB was 112), and nothing in a store changed. */
+ * before: 0 dB was 112), and nothing in a store changed. The mixer of the last session goes to 0 dB once (project.c
+ * levels_once). */
 #ifndef GB_EVEN
-#define GB_EVEN 1                                       /* 0 (tests only): no trims, no HEADROOM: the sound of 4.4.1, bit for bit */
+#define GB_EVEN 1                                       /* 0 (tests only): no trims: the sound of 4.4.1, bit for bit */
 #endif
-#define HEADROOM (GB_EVEN ? 1 : 0)                      /* MASTER full is 6 dB under the mix: four voices at 0 dB are clean
-                                                         * up to about 3/4 of the knob (12 dB was, by Nola's ear, too quiet) */
 #define LEVEL_0DB 104                                   /* params.c P_LEVEL's default: 0 dB on the mixer */
+#define GB_MIG_LEVELS 8u                                /* favorites.factory[15][28], as settings_persist.c's GB_MIG_*: done */
 #define LEVEL_GAIN_MAX 32767                            /* Q12, +18 dB: (8 loud voices >> 2) x this fits 32 bits */
 static const int8_t TRIM_ANALOG[] = {2, 2, 14, -5, 18, 5, 1, 13, 12, 1, -8, -7, 3, -6, 0, 11, 5};
 static const int8_t TRIM_PHASE[] = {-10, -16, -10, 17, 12, 3, -10};
@@ -28,7 +26,7 @@ static const int8_t TRIM_TRIO[] = {19, 0, -5, 21, -4, -2, -3, -7, 2, 8};
 static const int8_t TRIM_WHEEL[] = {2, 6, 2, 8, 1, 6, -6, -2, 8, 1};
 static const int8_t TRIM_GRAIN[] = {12, 17, 13, 7, 8, 11};
 static const int8_t TRIM_PHYS[] = {8, 16, 32, 26, 25, 13, 6, 10, 33, 37, 29, 18, 6, 1};
-static const int8_t TRIM_NOISE[] = {10, 12, 12, 16, 14, 33};
+static const int8_t TRIM_NOISE[] = {10, 12, 12, 16, 14, 35};
 static const int8_t TRIM_FM6[] = {0, 12, 18, 8, 12, 24, 15, 18, 9, 12, 10, 8, 14, 4, 16};
 static const int8_t TRIM_GURDY[] = {5, 0, 6, 2, 4, 2};
 static const int8_t TRIM_LUNG[] = {6, 7};

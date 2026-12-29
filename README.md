@@ -90,8 +90,8 @@ patterns do not work there.
 
 There are no drums. Pair it with a drum machine, or let it breathe.
 
-**How loud it all is (4.4.2):** every sound is evened out, so changing sounds doesn't make you jump, and four voices fit together
-without distorting. In the MIXER, **0 dB** is the normal level: leave every voice there, and set how loud it all is with MASTER.
+**How loud it all is (4.4.2):** every sound is evened out, so changing sounds doesn't make you jump, and four voices together stay clean
+up to about the middle of MASTER; above it they are held back so they don't distort. In the MIXER, **0 dB** is the normal level: leave every voice there, and set how loud it all is with MASTER.
 The mixer is for your own balance, above or below 0. To see it, tap HOME until MIXER shows; **KNOB 1** is LEVEL.
 
 **GLASS, knob by knob:** RUB is how fast the finger goes round, WET the squeak, RIM the edge of the tone, SHIV the shiver, and CHIP
@@ -264,10 +264,11 @@ patterns alone.
 
 ## What changed
 
-**New in 4.4.2:** even levels. The sounds used to be as much as 29 dB apart, and four voices together could distort. Now all 92 are about
-as loud as each other, 0 dB in the mixer is where a voice starts, and MASTER sets the volume of it all. The sounds are quieter than
-before at the same MASTER, most of all the choirs, so turn it up. Your saved projects and patterns are not changed: a voice you had turned
-down stays down, and the mixer shows it 4 dB higher (what said -16 says -12). Turn it to 0 if you had it down only for the loudness.
+**New in 4.4.2:** even levels. The sounds used to be as much as 29 dB apart, and two loud ones together could distort. Now all 92 are about
+as loud as each other, and 0 dB in the mixer is the normal level for every voice. The first time it starts, the mixer goes to 0 by
+itself, once. MASTER works as it did. The loud sounds, most of all the choirs, are quieter than they were, and the quiet ones louder.
+Your saved projects are not changed: a voice you had turned down in one stays down, and the mixer shows it 4 dB higher (what said -16
+says -12). Turn it to 0 if you had it down only for the loudness, and save.
 
 **New in 4.4.1:** it is easier to find your way around, with pattern switching inspired by the Roland P-6, on a synth. On [BANKS](#patterns) every white key loads its pattern. An empty one opens blank, ready to write in, and if you have changes that
 are not saved it asks first. BANKS now says which keys do what, and STEP says that PRESETS sets the note's length.

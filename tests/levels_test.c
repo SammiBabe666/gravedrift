@@ -47,6 +47,7 @@ static void notes(track_t *t, int oct, uint32_t n)
 }
 #define LEN ((uint32_t)(16 * 30.0 / 72 * FS))
 static float *out;
+static int32_t lim_top;                                 /* the limiter's most at work */
 static double pull;                                     /* the share of the time the limiter takes off over 3 dB */
 static void play(uint32_t master)
 {
@@ -54,8 +55,10 @@ static void play(uint32_t master)
     uint32_t t, i, n = 0, over = 0;
     song.master_q12 = master;
     transport_req = 1;
+    lim_top = LIM_T;
     for (t = 0; t + CTL <= LEN; t += CTL, n++) {
         mix_block(o, CTL);
+        if (lim_env > lim_top) lim_top = lim_env;
         for (i = 0; i < 2u * CTL; i++)
             out[2u * t + i] = (float)o[i] / 32768.0f * 4096.0f / (float)master;
         over += lim_env > LIM_T * 1.41;
@@ -128,7 +131,7 @@ static double sound(uint32_t e, uint32_t k)             /* notes and chords, thr
 int main(void)
 {
     uint32_t e, k, n = 0, list[256][2], i, q;
-    double lo = 0, hi = -99, sum = 0, worst = 0, ref;
+    double lo = 0, hi = -99, sum = 0, worst = 0, ref, held = 0;
     int c, stray = 0;
     out = malloc(LEN * 2u * sizeof *out);
     ref = sound(ENGI_GURDY, 0);
@@ -156,7 +159,7 @@ int main(void)
     }
     printf("  %u sounds, %.1f .. %.1f dB from HURDY GURDY at 0 dB\n", n, lo, hi);
     check("every sound at 0 dB as loud as the others", !stray);
-    for (c = 0; c < 2; c++) {                           /* MASTER at 3/4 of its knob, then full */
+    for (c = 0; c < 2; c++) {                           /* MASTER at half its knob, then full */
         srand(7);
         for (q = 0, sum = worst = 0; q < 40u; q++) {
             fresh();
@@ -165,13 +168,15 @@ int main(void)
                 host_preset(&trk[i], s[0], s[1]);
                 notes(&trk[i], i == 1u ? -1 : i == 3u ? 1 : 0, i == 0u || i == 2u ? 3u : 1u);
             }
-            play(c ? 4088 : 2300);
+            play(c ? 4088 : 1020);
+            held += c ? 20 * log10(lim_top / (double)LIM_T) / 40 : 0;
             sum += pull / 40;
             if (pull > worst) worst = pull;
         }
-        printf("  four at once, MASTER %s: over 3 dB taken off %.0f %% of the time, at most %.0f %%\n", c ? "full" : "3/4", sum, worst);
-        check(c ? "  full: under half of the time (4.4.1: nearly all of it)" : "four voices at 0 dB, MASTER 3/4: the limiter seldom at work",
-              c ? sum < 45 : sum < 2 && worst < 10);
+        printf("  four at once, MASTER %s: over 3 dB taken off %.0f %% of the time, at most %.0f %%\n", c ? "full" : "half", sum, worst);
+        if (c) printf("  held back at the most: %.1f dB on average\n", held);
+        check(c ? "  full: it holds back no more than 4.4.1 did (12.9 dB at the most, on average)" : "four voices at 0 dB, MASTER at half: the limiter seldom at work",
+              c ? held < 12.9 : sum < 2 && worst < 10);
     }
     check("the mixer: 0 dB where a voice starts, OFF at 0", TP[P_LEVEL].def == LEVEL_0DB && LEVEL_DB_X10[LEVEL_0DB] == 0 &&
           LEVEL_DB_X10[80] == -120 && level_gain(0, 0) == 0 && level_gain(0, LEVEL_0DB) == LEVEL_Q12[LEVEL_0DB]);

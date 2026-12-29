@@ -214,7 +214,7 @@ static void sound(void)
     check("the downbeat ~1760 Hz, a beat ~1320 Hz (within 3 %)",
           nc == 5u && fabs(c_hz[0] / 1760.0 - 1.0) < 0.03 && fabs(c_hz[1] / 1320.0 - 1.0) < 0.03 && fabs(c_hz[2] / 1320.0 - 1.0) < 0.03);
     check("the downbeat 6 dB louder (+-1 dB), MID's peak -12 dBFS of the mix (+-1 dB)",
-          fabs(20.0 * log10((double)c_peak[0] / c_peak[1]) - 6.02) < 1.0 && fabs(20.0 * log10((c_peak[0] << HEADROOM) / 8192.0)) < 1.0);
+          fabs(20.0 * log10((double)c_peak[0] / c_peak[1]) - 6.02) < 1.0 && fabs(20.0 * log10(c_peak[0] / 8192.0)) < 1.0);
     check("short: silent within 40 ms, no step at its start (a sine from 0: its first sample sin(2 pi f / FS) of the peak)",
           ms > 20.0 && ms < 40.0 && abs(dac[c_at[0]]) < c_peak[0] * 3 / 10);
     for (lv = 0; lv < 3u; lv++) {
@@ -226,7 +226,7 @@ static void sound(void)
     printf("click: LOW / MID / HIGH downbeat peaks %d %d %d\n", pk[0], pk[1], pk[2]);
     check("CLICK LEVEL LOW / MID / HIGH: -18 / -12 / -6 dBFS of the mix (6 dB steps, +-0.5 dB)",
           fabs(20.0 * log10(pk[1] / (double)pk[0]) - 6.02) < 0.5 && fabs(20.0 * log10(pk[2] / (double)pk[1]) - 6.02) < 0.5 &&
-          fabs(20.0 * log10((pk[2] << HEADROOM) / 16384.0)) < 1.0);
+          fabs(20.0 * log10(pk[2] / 16384.0)) < 1.0);
     fresh(); grid_track(); click_mode = CLICK_ON; song.master_q12 = 1024; transport_req = 1;
     run(100); clicks(0);
     k = nc ? (uint32_t)c_peak[0] : 0u;

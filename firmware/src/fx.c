@@ -598,7 +598,7 @@ static __attribute__((noinline)) void scope_take_mix(uint32_t n)
 {
     uint32_t i;
     for (i = 1; i < n; i += 2u)                         /* (((x >> 2) * MASTER_FULL) >> 10 is x) */
-        scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)clamp((mix_l[i] + wet[i]) >> HEADROOM, -32767, 32767);
+        scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)clamp(mix_l[i] + wet[i], -32767, 32767);
 }
 
 /* the master with the FX layer's effects between its level and master_out (perform.c) */
@@ -612,8 +612,8 @@ static __attribute__((noinline)) void perf_master(int32_t *out, uint32_t n)
     }
     tape_block(mix_l, mix_r, n);                        /* GHOULBOX: TAPE / CRSH, before MASTER */
     for (i = 0; i < n; i++) {
-        mix_l[i] = ((mix_l[i] >> 2) * mg) >> (10 + HEADROOM);
-        mix_r[i] = ((mix_r[i] >> 2) * mg) >> (10 + HEADROOM);
+        mix_l[i] = ((mix_l[i] >> 2) * mg) >> 10;
+        mix_r[i] = ((mix_r[i] >> 2) * mg) >> 10;
     }
     perf_block(mix_l, mix_r, n);
     for (i = 0; i < n; i++) {
@@ -652,8 +652,8 @@ static void mix_block(int32_t *out, uint32_t n)
     }
     tape_block(mix_l, mix_r, n);                        /* GHOULBOX: TAPE / CRSH, before MASTER */
     for (i = 0; i < n; i++) {
-        int32_t l = ((mix_l[i] >> 2) * mg) >> (10 + HEADROOM);
-        int32_t r = ((mix_r[i] >> 2) * mg) >> (10 + HEADROOM);
+        int32_t l = ((mix_l[i] >> 2) * mg) >> 10;
+        int32_t r = ((mix_r[i] >> 2) * mg) >> 10;
         master_out(&l, &r);
         out[2u * i] = l;
         out[2u * i + 1u] = r;

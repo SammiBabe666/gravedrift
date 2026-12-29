@@ -39,7 +39,7 @@ static __attribute__((noinline)) void click_render(int32_t *out, uint32_t n)
     if (clk.env <= 0)
         return;
     s = clk.s; c = clk.c; k = clk.k; env = clk.env;
-    g = (int32_t)(((uint32_t)clk.g * song.master_q12) >> (12 + HEADROOM));   /* (MASTER and its room, as the rest of the DAC's signal) */
+    g = (int32_t)(((uint32_t)clk.g * song.master_q12) >> 12);   /* (MASTER, as the rest of the DAC's signal) */
     for (i = 0; i < n; i++) {
         int32_t v, l, r;
         s += (k * c) >> 15;

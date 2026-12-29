@@ -373,6 +373,29 @@ static int autosave_test(void)
         as_power_on();
         bad += check("autosave: a record that is no project: ignored", autosave_boot(1) == 0 && song.g[G_BPM] != 97);
     }
+    {   /* 4.4.2: the first start after installing: the mixer at 0 dB once, OFF stays OFF, the slots as they were; then never */
+        project_store_t slot = proj_slot[1];
+        as_power_on();
+        autosave_boot(1);
+        trk[0].p[P_LEVEL] = 80; trk[1].p[P_LEVEL] = 110; trk[2].p[P_LEVEL] = 0;
+        as_run(70000u);
+        ok = (favorites.factory[15][28] & GB_MIG_LEVELS) != 0u;
+        favorites.factory[15][28] &= (uint8_t)~GB_MIG_LEVELS;   /* (that session was 4.4.1's) */
+        as_power_on();
+        ok &= autosave_boot(1) == 1 && trk[0].p[P_LEVEL] == LEVEL_0DB && trk[1].p[P_LEVEL] == LEVEL_0DB && !trk[2].p[P_LEVEL] &&
+              !(favorites.factory[15][28] & GB_MIG_LEVELS);
+        bad += check("autosave: 4.4.2's first start: the mixer at 0 dB, OFF stays OFF", ok);
+        as_power_on();                                  /* (switched off before it was written) */
+        ok = autosave_boot(1) == 1 && trk[0].p[P_LEVEL] == LEVEL_0DB;
+        as_run(70000u);
+        ok &= as.writes == 1u && (favorites.factory[15][28] & GB_MIG_LEVELS);
+        trk[0].p[P_LEVEL] = 90;                         /* the player's own mix since */
+        as_run(70000u);
+        as_power_on();
+        ok &= autosave_boot(1) == 1 && trk[0].p[P_LEVEL] == 90 && trk[1].p[P_LEVEL] == LEVEL_0DB;
+        bad += check("autosave:   written, marked, and never again: the player's own mix comes back; no slot touched",
+                     ok && !memcmp(&slot, &proj_slot[1], sizeof slot));
+    }
     /* a power cut in the middle of a write: the copy before stays in charge */
     memset(nor + 0xE5000u, 0xFF, 0x2000u);
     as_power_on();
