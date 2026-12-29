@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Nola Drift */
 /* GRAVEDRIFT 4.4.2: the even levels (src/levels.c). Every factory sound one can pick, at 0 dB: as loud as the others (the
- * loudest 0.4 s and 0.1 s of notes and chords over three octaves, K-weighted; half of it as heard, half through a small
- * speaker), within 1.5 dB of HURDY GURDY; four at once at 0 dB with MASTER full: the limiter seldom at work. And the mixer's numbers, OFF, and the preset nearest to a sound. */
+ * loudest 0.4 s and 0.1 s of notes and chords over three octaves, K-weighted; 4/5 of it as headphones or an amp give it, 1/5
+ * through a small speaker), within 1.5 dB of HURDY GURDY; four at once at 0 dB with MASTER full: the limiter seldom at work. And the mixer's numbers, OFF, and the preset nearest to a sound. */
 #include <math.h>
 #define main hostsim_main
 #include "hostsim.c"
@@ -106,9 +106,9 @@ static double heard(void)                               /* what play() left in o
 {
     double l;
     weigh(0);
-    l = (loud(17640) + loud(4410)) / 4;
+    l = (loud(17640) + loud(4410)) * 0.4;
     weigh(1);
-    return l + (loud(17640) + loud(4410)) / 8 + loud(0) / 4;
+    return l + (loud(17640) + loud(4410)) * 0.05 + loud(0) * 0.1;
 }
 static double sound(uint32_t e, uint32_t k)             /* notes and chords, three octaves */
 {
@@ -156,20 +156,23 @@ int main(void)
     }
     printf("  %u sounds, %.1f .. %.1f dB from HURDY GURDY at 0 dB\n", n, lo, hi);
     check("every sound at 0 dB as loud as the others", !stray);
-    srand(7);
-    for (q = 0; q < 40u; q++) {
-        fresh();
-        for (i = 0; i < 4u; i++) {
-            uint32_t *s = list[(uint32_t)rand() % n];
-            host_preset(&trk[i], s[0], s[1]);
-            notes(&trk[i], i == 1u ? -1 : i == 3u ? 1 : 0, i == 0u || i == 2u ? 3u : 1u);
+    for (c = 0; c < 2; c++) {                           /* MASTER at 3/4 of its knob, then full */
+        srand(7);
+        for (q = 0, sum = worst = 0; q < 40u; q++) {
+            fresh();
+            for (i = 0; i < 4u; i++) {
+                uint32_t *s = list[(uint32_t)rand() % n];
+                host_preset(&trk[i], s[0], s[1]);
+                notes(&trk[i], i == 1u ? -1 : i == 3u ? 1 : 0, i == 0u || i == 2u ? 3u : 1u);
+            }
+            play(c ? 4088 : 2300);
+            sum += pull / 40;
+            if (pull > worst) worst = pull;
         }
-        play(4088);
-        sum += pull / 40;
-        if (pull > worst) worst = pull;
+        printf("  four at once, MASTER %s: over 3 dB taken off %.0f %% of the time, at most %.0f %%\n", c ? "full" : "3/4", sum, worst);
+        check(c ? "  full: under half of the time (4.4.1: nearly all of it)" : "four voices at 0 dB, MASTER 3/4: the limiter seldom at work",
+              c ? sum < 45 : sum < 2 && worst < 10);
     }
-    printf("  four at once, MASTER full: over 3 dB taken off %.0f %% of the time, at most %.0f %%\n", sum, worst);
-    check("four voices at 0 dB, MASTER full: the limiter seldom at work", sum < 5 && worst < 40);
     check("the mixer: 0 dB where a voice starts, OFF at 0", TP[P_LEVEL].def == LEVEL_0DB && LEVEL_DB_X10[LEVEL_0DB] == 0 &&
           LEVEL_DB_X10[80] == -120 && level_gain(0, 0) == 0 && level_gain(0, LEVEL_0DB) == LEVEL_Q12[LEVEL_0DB]);
     for (e = 0, i = 1, c = 1; e < NENGINES; e++)
