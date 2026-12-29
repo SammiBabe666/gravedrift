@@ -815,7 +815,9 @@ function parseNotes(s) {
 function fmtValue(d, v) {
   const sign = (x) => (x > 0 ? "+" + x : String(x));
   switch (d.fmt) {
-    case F.PCT: return [String(d.max === 100 ? v : Math.trunc((v * 100 + 63) / 127)), "%"];   /* 0..100 (SWG): the value */
+    case F.PCT:
+      if (d.label === "HAND" && !v) return ["OFF", ""];   /* (GRAVEDRIFT 4.2, params.c param_format) */
+      return [String(d.max === 100 ? v : Math.trunc((v * 100 + 63) / 127)), "%"];   /* 0..100 (SWG): the value */
     case F.BIPCT: return [sign(Math.trunc(v * 100 / 64)), "%"];
     case F.TIME: {
       const ms10 = Math.round(10 * Math.pow(10000, (v & 127) / 127));
@@ -1737,7 +1739,7 @@ function makeMockDevice(opt = {}) {
     E("SPLT", ["G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4",
                "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5"], 4),   /* GHOULBOX 2.1: HOME > KEYS) */
     E("OCT", ["-2", "-1", "0", "+1", "+2"], 2),
-    D("BLOOM", F.PCT, 0, 127, 0), D("DENS", F.INT, 1, 8, 4), D("DRFT", F.INT, 1, 8, 6),   /* G_BLOOM (id 33, GRAVEDRIFT 4: bloom.c); */
+    D("BLOOM", F.PCT, 0, 127, 0), D("HAND", F.PCT, 0, 127, 0), D("DRFT", F.INT, 1, 8, 6),   /* G_BLOOM (id 33, GRAVEDRIFT 4: bloom.c); */
     E("MOOD", ["MIN", "DOR", "PHRY", "HARM", "MAJ", "MIX"], 0),                          /* 34..36 were DREAM's: nothing reads them */
   ];
   const NONE = D("-", F.INT, 0, 0, 0);
