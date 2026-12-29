@@ -190,6 +190,8 @@ static void pr_bars(const step_t *st, int32_t x, int32_t w, uint16_t c, int acc_
             pr_split(x, ybot - 1, w, 1, c, hits);
         else if (acc)
             pr_split(x, y, w, PR_RH, c == T_ACCENT ? c : T_TEXT, hits);
+        else if (step_soft(st))                       /* (4.2: SOFT, a thin bar) */
+            pr_split(x, y + PR_RH / 2, w, 1, c, hits);
         else
             pr_split(x, y + 1, w, PR_RH - 2, c, hits);
     }
@@ -435,7 +437,7 @@ static uint32_t steps_hash(const track_t *t)
         const step_t *st = &seq_steps(t)[i];
         h = (h ^ (st->note[0] + st->n * 128u + st->time * 1024u + st->flags * 4096u + st->note[1] * 65536u)) *
             16777619u;
-        h = (h ^ (st->hit | (uint32_t)st->acc << 8 | (uint32_t)st->note[2] << 16 | (uint32_t)st->note[3] << 24)) * 16777619u;
+        h = (h ^ (st->hit | (uint32_t)st->acc << 8 | (uint32_t)st->note[2] << 16 | (uint32_t)st->note[3] << 24) ^ st->vel * 0x9E3779B1u) * 16777619u;
     }
     return h;
 }
@@ -1405,14 +1407,6 @@ static void graph_user(void)
     }
 }
 /* SAVE > PHRASES: the pattern list around the one picked ("03  MELODY", "U07  MY BASS") */
-/* GHOULBOX 2.4: HOME > SCENES, the six keys and their scenes; the one playing (or coming) lit */
-static void graph_scenes(void)
-{
-    static const char *const KEY[GB_NSCENE] = {"F3", "G3", "A3", "B3", "C4", "D4"};
-    uint32_t i, on = scene_req < GB_NSCENE ? scene_req : scene_cur;
-    for (i = 0; i < GB_NSCENE; i++)
-        list_row(LIST_Y((int32_t)i), i == on, KEY[i], T_MID, GB_SCENES[i].name, T_TEXT, 232);
-}
 /* SEQ > BANKS (bank_ui.c): the bank's 16 patterns in two rows of 8, as the white keys go: filled the one playing, a
  * bright frame the one waiting (it blinks), raised the used ones, a number alone the empty ones; the line under a cell
  * marks the one picked. Above them what plays (with * : steps not saved yet) and what comes next */
@@ -1906,7 +1900,8 @@ static void home_track_row(uint32_t c)
             cv_rrect(bx, TR_SB - 7, TR_BW, 7, 2, i == ph ? cpl : cn, under);
         } else if (st->time == ST_NOTE && st->n) {   /* notes: a bar, accented taller */
             int acc = (st->flags & SF_ACCENT) != 0u;
-            cv_rrect(bx, TR_SB - (acc ? 10 : 7), TR_BW, acc ? 10 : 7, 2, i == ph ? cpl : acc ? ca : cn, under);
+            int32_t bh = acc ? 10 : step_soft(st) ? 4 : 7;   /* (4.2: SOFT, lower) */
+            cv_rrect(bx, TR_SB - bh, TR_BW, bh, bh < 7 ? 1 : 2, i == ph ? cpl : acc ? ca : cn, under);
             carry = 1;
             continue;
         } else if (st->time == ST_NOTE && st->hit) { /* DRUM hits: a pad, two for two hits or more */
@@ -2414,10 +2409,6 @@ static void draw_graph(void)
         case GR_SLOTS:
             cv_oy = 0;
             graph_slots();
-            break;
-        case GR_SCENES:                                 /* GHOULBOX 2.4 (scenes.c) */
-            cv_oy = 0;
-            graph_scenes();
             break;
         case GR_ANSWER:                                 /* GRAVEDRIFT 3.3 (answer_ui.c) */
             cv_oy = 0;

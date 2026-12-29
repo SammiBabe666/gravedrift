@@ -168,8 +168,10 @@ _Static_assert(sizeof(project_v5_t) == 3352u && sizeof(project_v6_t) == 3388u, "
  * grow by two (8 bytes) before it; RING (2.3) took one: one more (4 bytes) */
 #define PROJ_KEYS_OFF (PROJ_AMB_OFF - 2u)
 /* GRAVEDRIFT 4: BLOOM (bloom.c), one little-endian word below KEYS: 0x8000 + BLOOM. It was GHOULBOX 2.3's HOME > DREAM: 0 or
- * 1 .. 768 there (EVOL DENS DRFT MOOD), which nothing reads any more: BLOOM 0. Two bytes left below it */
+ * 1 .. 768 there (EVOL DENS DRFT MOOD), which nothing reads any more: BLOOM 0 */
 #define PROJ_DREAM_OFF (PROJ_KEYS_OFF - 2u)
+/* GRAVEDRIFT 4.2: HAND (seq.c), a byte below BLOOM, 0..127; every project before wrote 0 there: OFF. One byte left below it */
+#define PROJ_HAND_OFF (PROJ_DREAM_OFF - 1u)
 typedef union { uint32_t align; uint8_t raw[PROJ_STORE_SIZE]; } project_store_t;
 _Static_assert(PROJ_NG == 27u && G_COUNT == PROJ_NG + 10u, "FUN7 globals retain original IDs; GHOULBOX's ten in the tail");
 _Static_assert(sizeof(project_store_t) == 3840u && PROJ_STORE_V7 == sizeof(project_v6_t), "FUN10 / FUN7 sizes");
@@ -639,7 +641,7 @@ static int proj_pack(project_store_t *out, const project_t *q)
             b[pos++] = (uint8_t)(s->probability | (r >> 1) << 7);
         }
     }
-    if (pos + sizeof q->chain + sizeof q->motion > PROJ_DREAM_OFF) return 0;
+    if (pos + sizeof q->chain + sizeof q->motion > PROJ_HAND_OFF) return 0;
     memcpy(b + pos, &q->chain, sizeof q->chain); pos += sizeof q->chain;
     memcpy(b + pos, &q->motion, sizeof q->motion);
     b[PROJ_AMB_OFF] = (uint8_t)(q->g[G_AMB] + 1); b[PROJ_AMB_OFF + 1u] = (uint8_t)(q->g[G_CRKL] + 1);   /* GHOULBOX */
@@ -654,6 +656,7 @@ static int proj_pack(project_store_t *out, const project_t *q)
         b[PROJ_DREAM_OFF] = (uint8_t)v;
         b[PROJ_DREAM_OFF + 1u] = (uint8_t)(v >> 8);
     }
+    b[PROJ_HAND_OFF] = (uint8_t)clamp(q->g[G_HAND], 0, 127);
     memcpy(b + PROJ_FM6_OFF, q->fm6, sizeof q->fm6);
     {   /* the name (0-padded; stops at the first 0) */
         char n[PROJ_NAME_LEN + 1u];
@@ -730,6 +733,8 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
     }
     if (v10 && b[PROJ_DREAM_OFF + 1u] == 0x80u)          /* GRAVEDRIFT 4: BLOOM (DREAM's of before: 0) */
         q->g[G_BLOOM] = (int16_t)(b[PROJ_DREAM_OFF] & 127u);
+    if (v10)                                             /* GRAVEDRIFT 4.2: HAND */
+        q->g[G_HAND] = (int16_t)(b[PROJ_HAND_OFF] & 127u);
     if (v7 && (q->g[G_RTYPE] < 0 || q->g[G_RTYPE] > 1))   /* a FUN7 may still hold the old drum channel there */
         proj_rtype_room(q->g);
     for (t = 0; t < NTRK; t++) {

@@ -280,9 +280,9 @@ async function editorMock() {
        d27.label === "AMB" && d28.label === "CRKL" && d27.def === 0 && d28.def === 40 && info.gcount === 37 &&
        d29.label === "MODE" && eq(d29.names, ["OFF", "LAYER", "SPLIT"]) && d29.def === 0 && d30.label === "TRK" && d30.def === 3 &&
        d31.label === "SPLT" && d31.names.length === 24 && d31.names[d31.def] === "C4" && d32.label === "OCT" && d32.names[d32.def] === "0" &&
-       d33.label === "BLOOM" && d33.def === 0 && d33.max === 127 && d34.label === "DENS" && d34.min === 1 && d34.max === 8 && d34.def === 4 &&
+       d33.label === "BLOOM" && d33.def === 0 && d33.max === 127 && d34.label === "HAND" && d34.min === 0 && d34.max === 127 && d34.def === 0 &&
        d35.label === "DRFT" && d35.def === 6 && d36.label === "MOOD" && eq(d36.names, ["MIN", "DOR", "PHRY", "HARM", "MAJ", "MIX"]),
-      "editor: REVERB TYPE (24); TAPE / CRSH (25, 26); GHOULBOX's AMB / CRKL (27, 28), 2.1's KEYS (29..32), GRAVEDRIFT 4's BLOOM (33)");
+      "editor: REVERB TYPE (24); TAPE / CRSH (25, 26); GHOULBOX's AMB / CRKL (27, 28), 2.1's KEYS (29..32), GRAVEDRIFT 4's BLOOM (33), 4.2's HAND (34)");
   }
   const st = E.parse[E.CMD.STEP_SET](await rq(E.req.stepSet(5, { n: 2, notes: [60, 64], time: 0, flags: 1, vel: 100 })));
   ok(st.n === 2 && st.notes[1] === 64 && st.vel === 100, "editor: STEP_SET");

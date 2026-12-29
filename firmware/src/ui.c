@@ -74,6 +74,7 @@ static uint32_t up_gen;                      /* bumped on every user bank change
 #define PREF_CHORD_ADD (0x04u << 16)
 #define PREF_NAMES_OFF (0x08u << 16)           /* GHOULBOX 2.1: MENU > CONTROL > NOTE NAMES OFF (ui_input.c names_notice) */
 #define PREF_SEQ_OUT (0x10u << 16)             /* GHOULBOX 2.4: MENU > MIDI > SEQ OUT ON (seq.c seq_out_on) */
+#define PREF_CLK_OUT (0x20u << 16)             /* GRAVEDRIFT 4.2: MENU > MIDI > CLOCK OUT ON (clock_out.c) */
 /* 1.3 (Discussions #112, #134): MENU > DISPLAY > HOME, what the HOME page shows under its four cards: 0 SCOPE (the
  * oscilloscope, as before), 1 TRACKS (the four tracks as rows: ui_graph.c draw_home_tracks). A byte of its own no engine
  * uses, saved with the settings; 0 in older settings = SCOPE; an unknown value (a later firmware's view) reads as SCOPE
@@ -104,7 +105,7 @@ static void rp_put(uint32_t f, uint32_t v)
  * 0 in older ones = FLAT; 2, the retired PIXEL (1.0.1), reads as LINE; anything else unknown as FLAT (settings_persist.c). gfx.c draws from its copy, ux.style
  * (ui_draw.c style_apply) */
 #define ui_style (favorites.factory[15][29])
-#define ui_scene (favorites.factory[15][27])   /* 1.3: MENU > SYSTEM > SCENE (engines.c GB_SCENES; 0 = DRIFT) */
+/* (favorites.factory[15][27] was GHOULBOX's MENU > SYSTEM > SCENE, gone with GRAVEDRIFT 4.2: nothing reads it) */
 static void draw_gaps(uint32_t y, uint32_t h);        /* (ui_draw.c) */
 
 static uint8_t sync_reload;                  /* engine / preset / project / user preset loaded: editor RELOAD push */
@@ -211,7 +212,7 @@ enum { CF_NONE, CF_CLEAR_SEQ, CF_CLEAR_TRK, CF_OVR_PROJ, CF_OVR_USER, CF_LOAD_PA
  * Off: lcd_power(0) (DISPOFF, SLPIN) and nothing is drawn. Waking, a frame at a time (never a wait in
  * the loop): 120 ms after the SLPIN, SLPOUT (lcd_power(1)); 120 ms after that one frame redraws everything
  * (ui.force), then DISPON (lcd_power(2)) */
-#define ui_scr (favorites.factory[15][25])   /* GHOULBOX: [15][25] (Felucca's [15][27] is GHOULBOX's SCENE, ui_scene) */
+#define ui_scr (favorites.factory[15][25])   /* GHOULBOX: [15][25] (Felucca's [15][27] is GHOULBOX's SCENE, up to 4.1) */
 /* MENU > ANIM IDLE (1.2, Discussion #135; menu_items.c, ui_input.c idle_leds): bit 0, the LEDs' idle animation, in a
  * byte no engine uses, kept with the settings; 0 in every older setting = off. The other bits: 0 (room for a delay) */
 #define ui_idle (favorites.factory[15][10])
@@ -1568,7 +1569,6 @@ static void track_select(uint32_t i)
 #include "ui_events.c"                            /* SEQ > AUTOMATION: locks, events, CHANCE, RATCH as a list (an action page) */
 #include "sleep.c"                                 /* GHOULBOX 2.4: MENU > SYSTEM > SLEEP */
 #include "lowway.c"                                /* GRAVEDRIFT 3.2: the Low Way screen */
-#include "scenes.c"                                /* GHOULBOX 2.4: HOME > SCENES, a live scene switch */
 static void confirm_open(uint32_t kind, uint32_t trk);
 #include "bank_ui.c"                               /* PATTERN BANKS: SEQ > BANKS, program changes */
 #include "answer_ui.c"                             /* GRAVEDRIFT 3.3: HOME > ANSWER, variations of a phrase */

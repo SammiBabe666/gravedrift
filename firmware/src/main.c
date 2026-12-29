@@ -96,12 +96,12 @@ static void fm1_fault(const fm1_crash_t *c)
     fm1_reboot();
 }
 
-/* power-on: GHOULBOX's scene, the one MENU > SYSTEM > SCENE picks (ui.c gb_scene_load; settings_init ran before) */
+/* power-on: GRAVEDRIFT's four sounds, no notes (ui.c gb_scene_load; RESTORE LAST loads over them) */
 static void felucca_init(void)
 {
     chain_defaults(&chain_config);
     fm6_init();                               /* every track's FM6 patch: the init voice */
-    gb_scene_load(ui_scene);
+    gb_scene_load(0);
     song.master_q12 = 2048;
 }
 

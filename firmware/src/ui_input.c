@@ -802,9 +802,16 @@ static void step_edit(uint32_t slot, int32_t steps)
     case 2:
         st->time = (uint8_t)clamp((int32_t)st->time + (steps > 0 ? 1 : -1), ST_NOTE, ST_REST);
         break;
-    default: {                                            /* FLAG: - / ACC / SLD / A+S */
-        uint32_t f = (st->flags & SF_ACCENT ? 1u : 0u) | (st->flags & SF_SLIDE ? 2u : 0u);
-        f = (uint32_t)clamp((int32_t)f + (steps > 0 ? 1 : -1), 0, 3);
+    default: {                                            /* FLAG: S+S / SOFT / - / ACC / SLD / A+S (4.2: SOFT) */
+        int32_t k = step_soft(st) ? (st->flags & SF_SLIDE ? -2 : -1) :
+                                    (int32_t)((st->flags & SF_ACCENT ? 1u : 0u) | (st->flags & SF_SLIDE ? 2u : 0u));
+        uint32_t f;
+        k = clamp(k + (steps > 0 ? 1 : -1), -2, 3);
+        if (k < 0)
+            st->vel = SOFT_VEL;
+        else if (step_soft(st))                          /* (no longer soft: as a step entered) */
+            st->vel = 96;
+        f = k == -2 ? 2u : k < 0 ? 0u : (uint32_t)k;
         st->flags = (uint8_t)((st->flags & ~(SF_ACCENT | SF_SLIDE)) | (f & 1u ? SF_ACCENT : 0u) | (f & 2u ? SF_SLIDE : 0u));
         break;
     }
@@ -1500,6 +1507,7 @@ static void ui_input(void)
     fx_map_sync();                                      /* (the FX layer's key map: ui_layer.c, a settings load too) */
     fx_usb_fixed = (ui_prefs & PREF_USB_FIXED) != 0u;   /* (MENU > USB LEVEL: fx.c, audio.c) */
     scope_mix = (ui_prefs2 & (PREF_SCOPE_MIX >> 16)) != 0u;   /* (MENU > SCOPE: fx.c, audio.c) */
+    clk_out = (ui_prefs2 & (PREF_CLK_OUT >> 16)) != 0u;   /* (GRAVEDRIFT 4.2: MENU > CLOCK OUT, clock_out.c) */
     seq_out = (ui_prefs2 & (PREF_SEQ_OUT >> 16)) != 0u;   /* (GHOULBOX 2.4: MENU > SEQ OUT, seq.c) */
     rp_apply();                                         /* (MENU > CLICK, CLICK LEVEL, COUNT-IN: click.c, seq.c) */
     if (!ui.menu)
@@ -1510,7 +1518,6 @@ static void ui_input(void)
         bank_tick();                                    /* (PATTERN BANKS: program changes, a swap done) */
         haunt_scan();                                   /* (GRAVEDRIFT 3.2: a note deleted leaves a ghost) */
         answer_tick();                                  /* (GRAVEDRIFT 3.3: an answer not kept, the page left) */
-        scene_tick();                                   /* (GHOULBOX 2.4: a SCENES switch, once faded out) */
         if (eaten)
             return;                                     /* (before the buttons' timers: no tap or hold after it) */
     }
@@ -1756,8 +1763,6 @@ static void ui_input(void)
         song_keys(notes);
     } else if (song.grid == 4u) {                       /* GRAVEDRIFT 3.3: ANSWER, a key answers */
         answer_keys(notes);
-    } else if (song.grid == 5u) {                       /* GHOULBOX 2.4: SCENES, a key switches */
-        scene_keys(notes);
     } else if (song.grid == 6u) {                       /* PATTERN BANKS: a key switches the pattern */
         bank_keys(notes);
     } else if (song.grid) {

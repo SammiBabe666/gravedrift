@@ -121,7 +121,7 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
 
 ## Haunt
 
-1. Tap HOME until HAUNT shows (the last one, after SCENES).
+1. Tap HOME until HAUNT shows (the last one, after ANSWER).
 2. Turn **KNOB 1** up while a sequence plays. 0 is OFF, 100 brings a ghost back every time round.
 
 - A ghost is a note you deleted. It sounds where it was, a little late, short and much quieter than a note.
@@ -130,8 +130,26 @@ FX, then tap FX until REVERB shows. **KNOB 4** is BLOOM.
   go out over MIDI.
 - **REST (KNOB 2)** shows how many there are. Turn it a few clicks and they are gone for good.
 - They make way: a ghost never cuts off or replaces a note that is playing.
-- Switching to another pattern, project, scene or card clears them. So does switching off, which also turns HAUNT to OFF.
+- Switching to another pattern, project or card clears them. So does switching off, which also turns HAUNT to OFF.
 - They do not play in SONG mode.
+
+## Hand, and soft notes
+
+The FM-1's keys do not feel how hard you press. These two bring that back to a sequence.
+
+- **HAND:** tap HOME until CLOCK shows, and turn **KNOB 4**. Each note then plays a little softer or harder, and a little late,
+  differently every time round. Low is barely there, 100 is loose and tired. OFF is exactly as written.
+- The beat never moves, chords stay together, and your steps are not changed. It is saved with the project.
+- **SOFT:** tap SEQ until STEP shows, pick a step with KNOB 1, and turn **KNOB 4** (FLAG) one click left. SOFT plays that note
+  quietly. ACC, to the right, plays it loud, and HAND leaves an ACC note at full strength. S+S is soft and sliding.
+
+## Your tempo in a recorder (Reel, or a computer)
+
+1. Hold HOME for the menu, turn ALGORITHM to the MIDI tab, turn PRESETS to **CLOCK OUT**, and turn KNOB 1 right for ON.
+2. In the other app, turn on MIDI and let it receive the clock (in Reel: In/Out, MIDI, *Receive clock*).
+
+- The FM-1 sends its tempo over USB all the time, and Start and Stop when you press PLAY.
+- With CLK on TRS it passes on the tempo of the machine it follows. With CLK on USB it sends nothing back.
 
 ## Patterns
 
@@ -160,7 +178,6 @@ Switch the FM-1 off and on, and the sounds, knobs, steps and tempo are as you le
 
 - Before you switch off: press stop, and give it half a minute. It saves about three seconds after your last change, at most
   every 30 seconds, and never while the sequencer plays.
-- To hear the four starting instruments again: tap HOME until SCENES shows, and press the first white key.
 - MENU > SYSTEM > RESTORE LAST turns it off.
 
 ## The Low Way screen
@@ -183,6 +200,12 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 patterns alone.
 
 ## What changed
+
+**New in 4.2:**
+
+- **HAND**, a knob that makes a sequence sound played by a person, and **SOFT** steps.
+- **CLOCK OUT:** a recorder or computer can follow the FM-1's tempo over USB.
+- **SCENES is gone**, the page and the menu's SCENE. Every sound it used is still there. A fresh install starts as before.
 
 **New in 4.1.2:** over USB the FM-1 is called **GRAVEDRIFT (Felucca)**, for its sound and its MIDI. It was "Felucca". An app that
 remembers the old name may ask you to pick it once more.
@@ -211,7 +234,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.1.2` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.2` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

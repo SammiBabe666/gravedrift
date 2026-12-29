@@ -872,8 +872,7 @@ static int menu_protocol(void)
     static const char *const WANT[28][2] = {
         {"COLOR", 0}, {"STYLE", "FLAT,LINE"}, {"LARGE", "OFF,ON"}, {"ANIM", "ON,OFF,IDLE"}, {"LEDS", "OFF,DIM LO,DIM HI,INV"},
         {"HOLD", "0.3 s,0.4 s,0.5 s,0.6 s"}, {"KNOB ACCEL", "OFF,ON"}, {"FX LATCH", "OFF,ON"}, {"BPM LOCK", "OFF,ON"},
-        {"SPEAKER EQ", "FLAT,LOWCUT,BASS+"}, {"USB LEVEL", "MASTER,FIXED"}, {"SCENE", "DRIFT,CRYPT,TAVERN,CHAPEL,BLANK,DUNGEON"},
-        {"USB SERIAL", "ON,OFF"},
+        {"SPEAKER EQ", "FLAT,LOWCUT,BASS+"}, {"USB LEVEL", "MASTER,FIXED"}, {"USB SERIAL", "ON,OFF"},
         {"CLICK", "OFF,REC,ON"}, {"CLICK LEVEL", "LOW,MID,HIGH"}, {"COUNT-IN", "OFF,1 BAR,2 BARS"},   /* (1.1: appended) */
         {"RESTORE LAST", "ON,OFF"}, {"SCALE LEDS", "OFF,ON"},                                        /* (1.2) */
         {"SCREEN OFF", "NEVER,5 MIN,15 MIN,30 MIN,60 MIN"},
@@ -881,14 +880,14 @@ static int menu_protocol(void)
         {"MIDI IN", "CH1-4,SEL,CH5-8,CH9-12,CH13-16"}, {"TUNE", 0},   /* (1.2: the project's ROUT and TUNE; TUNE a number) */
         {"HOME", "SCOPE,TRACKS"},                                                                     /* (1.3) */
         {"NOTE NAMES", "ON,OFF"},                                                                     /* (GHOULBOX 2.1) */
-        {"SLEEP", "OFF,30 MIN,60 MIN,90 MIN"}, {"SEQ OUT", "OFF,ON"}};                                /* (GHOULBOX 2.4) */
-    static const int32_t DEF[28] = {-1, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};   /* (COLOR: the default palette) */
-    static const uint8_t TAB[28] = {0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 4, 4, 2, 2, 2, 4, 1, 0, 0, 1, 1, 3, 2, 0, 1, 4, 3};   /* DISPLAY CONTROL AUDIO
+        {"SLEEP", "OFF,30 MIN,60 MIN,90 MIN"}, {"SEQ OUT", "OFF,ON"},                                 /* (GHOULBOX 2.4) */
+        {"CLOCK OUT", "OFF,ON"}};                                                                    /* (GRAVEDRIFT 4.2) */
+    static const int32_t DEF[28] = {-1, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};   /* (COLOR: the default palette) */
+    static const uint8_t TAB[28] = {0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 4, 2, 2, 2, 4, 1, 0, 0, 1, 1, 3, 2, 0, 1, 4, 3, 3};   /* DISPLAY CONTROL AUDIO
                                                                                                          * MIDI SYSTEM (1.2) */
     static const char *const TABN[5] = {"DISPLAY", "CONTROL", "AUDIO", "MIDI", "SYSTEM"};
-    /* the editor ids: the index, but GHOULBOX's SCENE (index 11) keeps its 1.3 id 12, so USB SERIAL (index 12) has 11
-     * and Felucca's later rows ids one past Felucca's own (CLICK 13 .. HOME 24) */
-#define MENU_ID(i) ((i) == 11u ? 12u : (i) == 12u ? 11u : (i))
+    /* the editor ids: USB SERIAL 11, 12 free (it was SCENE's), CLICK 13 .. SEQ OUT 27, 28 PATTERN CH's, CLOCK OUT 29 */
+#define MENU_ID(i) ((i) <= 11u ? (i) : (i) == 27u ? 29u : (i) + 1u)
     int bad = 0, ok = 1;
     uint32_t i, k, n;
     menu_item_t it;
@@ -900,11 +899,11 @@ static int menu_protocol(void)
     /* GHOULBOX 2.4 (FELUCCA_CDC 0): no USB SERIAL row; the items after it come one place earlier, their ids kept */
     uint32_t nitems = FELUCCA_CDC ? 28u : 27u, w;   /* (2.4: + SLEEP id 26, SEQ OUT id 27) */
     for (i = 0; i < nitems; i++) {
-        w = !FELUCCA_CDC && i >= 12u ? i + 1u : i;        /* the item WANT, DEF, TAB and MENU_ID describe */
+        w = !FELUCCA_CDC && i >= 11u ? i + 1u : i;        /* the item WANT, DEF, TAB and MENU_ID describe */
         n = menu_desc(i, &it);
         joined[0] = 0;
         for (k = 0; k < it.nnames; k++) { if (k) strcat(joined, ","); strcat(joined, it.names[k]); }
-        ok &= w == 23u ? n > 10u && it.index == i && it.id == MENU_ID(w) && it.kind == 1 && it.min == -50 && it.max == 50 &&
+        ok &= w == 22u ? n > 10u && it.index == i && it.id == MENU_ID(w) && it.kind == 1 && it.min == -50 && it.max == 50 &&
                          !it.nnames && !strcmp(it.unit, "ct") && !strcmp(it.name, "TUNE")     /* (a number: cents) */
                        : n > 10u && it.index == i && it.id == MENU_ID(w) && it.kind == 0 && it.min == 0 && !it.unit[0] &&
                          it.max + 1 == (int32_t)it.nnames && !strcmp(it.name, WANT[w][0]) &&
@@ -924,9 +923,9 @@ static int menu_protocol(void)
     if (jf) { fprintf(jf, "]\n"); fclose(jf); }
     if (!FELUCCA_CDC) {                                  /* .. and the reply past the last item: none */
         n = menu_desc(nitems, &it);
-        bad += check("MENU_DESC without the console (GHOULBOX 2.4): 27 items (with 2.4's SLEEP and SEQ OUT), no USB SERIAL, every id as before", ok && n <= 10u);
+        bad += check("MENU_DESC without the console (GHOULBOX 2.4): 27 items (with 2.4's SLEEP and SEQ OUT, 4.2's CLOCK OUT, without SCENE), no USB SERIAL, every id as before", ok && n <= 10u);
     }
-    bad += check("MENU_DESC: 26 items (1.0.4's 12 and GHOULBOX's SCENE (id 12, before USB SERIAL 11) in the menu's order, then 1.1's CLICK, CLICK LEVEL, COUNT-IN, 1.2's RESTORE LAST, SCALE LEDS, SCREEN OFF, 1.2's SCOPE, STEP PREVIEW, CHORD ENTRY, MIDI IN, TUNE, 1.3's HOME, GHOULBOX 2.1's NOTE NAMES), ids 0..25, names, defaults; TUNE a number -50..50 ct", ok);
+    bad += check("MENU_DESC: 26 items (1.0.4's 12 and no SCENE since 4.2 in the menu's order, then 1.1's CLICK, CLICK LEVEL, COUNT-IN, 1.2's RESTORE LAST, SCALE LEDS, SCREEN OFF, 1.2's SCOPE, STEP PREVIEW, CHORD ENTRY, MIDI IN, TUNE, 1.3's HOME, GHOULBOX 2.1's NOTE NAMES), ids 0..25, names, defaults; TUNE a number -50..50 ct", ok);
     bad += check("MENU_DESC (1.0.5): after the names (TUNE: the unit) each item's tab, index and name (DISPLAY CONTROL AUDIO MIDI SYSTEM)", ok);
     {   /* an older editor reads the names and stops: the tab is past them, nothing it reads moved */
         uint32_t m = menu_desc(4, &it), p = 14, q;
@@ -967,7 +966,7 @@ static int menu_protocol(void)
     ok &= menu_set(8, 1) == 3 && (ui_prefs & PREF_BPM_LOCK);
     ok &= menu_set(9, 2) == 3 && settings.lowcut == 2u && fx_lowcut == 2u;
     ok &= menu_set(10, 1) == 3 && (ui_prefs & PREF_USB_FIXED) && fx_usb_fixed;
-    ok &= menu_set(12, 2) == 3 && ui_scene == 2u;     /* GHOULBOX 1.3: SCENE TAVERN (at the next power-on) */
+    ok &= menu_set(29, 1) == 3 && (ui_prefs2 & (PREF_CLK_OUT >> 16)) && menu_set(29, 0) == 3 && !ui_prefs2;   /* 4.2: CLOCK OUT */
     ok &= menu_set(13, 1) == 3 && click_mode == CLICK_REC && menu_set(13, 2) == 3 && click_mode == CLICK_ON;
     ok &= menu_set(14, 0) == 3 && click_lvl == 0u;
     ok &= menu_set(15, 2) == 3 && cin_bars == 2u;
@@ -984,10 +983,10 @@ static int menu_protocol(void)
     ok &= menu_set(27, 1) == 3 && (ui_prefs2 & (PREF_SEQ_OUT >> 16)) && menu_set(27, 0) == 3 &&
           !(ui_prefs2 & (PREF_SEQ_OUT >> 16));                                                     /* (2.4: SEQ OUT) */
     ui_sleep = 0;
-    for (i = 0; i < (FELUCCA_CDC ? 25u : 24u); i++) {   /* MENU_DESC reads them back (2.4 without the console: no USB SERIAL) */
-        static const int32_t SET[25] = {2, 1, 1, 1, 1, 3, 1, 1, 1, 2, 1, 2, 0, 2, 0, 2, 1, 1, 2, 1, 1, 1, 2, -13, 1};
+    for (i = 0; i < (FELUCCA_CDC ? 24u : 23u); i++) {   /* MENU_DESC reads them back (2.4 without the console: no USB SERIAL) */
+        static const int32_t SET[24] = {2, 1, 1, 1, 1, 3, 1, 1, 1, 2, 1, 0, 2, 0, 2, 1, 1, 2, 1, 1, 1, 2, -13, 1};
         menu_desc(i, &it);
-        ok &= it.value == SET[!FELUCCA_CDC && i >= 12u ? i + 1u : i];
+        ok &= it.value == SET[!FELUCCA_CDC && i >= 11u ? i + 1u : i];
     }
     bad += check("MENU_SET: every setting applied as the menu does (palette, EQ, USB LEVEL, CLICK, COUNT-IN at once, RESTORE LAST, SCALE LEDS, SCREEN OFF, SCOPE, STEP PREVIEW, CHORD ENTRY, HOME), read back", ok);
     ok = menu_set(3, 0) == 3 && !(ui_prefs & PREF_ANIM_OFF) && (ui_prefs & PREF_LARGE) && menu_set(10, 0) == 3 &&

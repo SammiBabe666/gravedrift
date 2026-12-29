@@ -775,7 +775,7 @@ static void keyboard_block(void)
     }
     lay = (fm1_in.buttons & kb_mask) || kb_lock;  /* (#83: kb_lock, a layer locked open with no button held) */
     fx = (fm1_in.buttons & perf_mask) || (kb_lock & 2u);
-    mute = song.grid == 2u || song.grid == 4u || song.grid == 5u || song.grid == 6u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
+    mute = song.grid == 2u || song.grid == 4u || song.grid == 6u ? ~0u : song.grid == 3u ? SONG_KEYS : 0u;   /* the keys that never sound
                                                  * here (4: GHOULBOX's DREAM, a key composes) */
     for (k = 0; k < 27u; k++) {
         if (!((ch >> k) & 1u))
@@ -838,9 +838,12 @@ static void keyboard_block(void)
 static void seq_release(track_t *t);
 #include "answer.c"                                 /* GRAVEDRIFT 3.3: HOME > ANSWER, a variation heard before it is kept */
 
+static uint8_t cko_top;                             /* (GRAVEDRIFT 4.2, clock_out.c: the sequencer went to the top) */
+
 static void seq_start(void)
 {
     uint32_t i;
+    cko_top = 1;
     seq_heard_forget();                            /* (GHOULBOX 2.4: FREEZE knows this run's passes only) */
     motion_begin();
     chain_start();
@@ -924,13 +927,34 @@ static void seq_stop(void)
  * part retriggered with GATE of the part; the chance is rolled once for the whole step (a failed roll: no part),
  * a slide into it glides into the first part only, and it never slides or ties out (its last part ends at its
  * gate). x1, what every older pattern holds, is the step exactly as before. */
+/* HAND (GRAVEDRIFT 4.2, HOME > CLOCK KNOB 4, G_HAND 0..127): the sequencer as if played by hand. Every step a track starts
+ * rolls once: how much softer or harder its notes are, and how late they come (most a little, few a lot; at 127 up to 60 ms,
+ * never over 5/16 of the step). Never early, and the steps' own starts do not move: the tracks, an external clock and the
+ * metronome stay together. A step's notes share the roll (chords stay whole), its RATCH parts too (on their starts). An
+ * accent stays 127. Nothing is written into a step. At 0 no random number is drawn: every sample is as before */
+static struct { uint32_t late; int32_t vel; } hand[NTRK];
+static __attribute__((noinline)) void hand_roll(uint32_t ti, uint32_t period)
+{
+    uint32_t r = rng(), a = (uint32_t)clamp(song.g[G_HAND], 0, 127), x = (r >> 4) & 255u, y = (r >> 13) & 255u, m;
+    int32_t v = (int32_t)((r >> 22) & 255u);
+    m = (uint32_t)FS * 60u / 1000u * a / 127u;
+    m = m < period * 5u / 16u ? m : period * 5u / 16u;
+    hand[ti].late = m * (x * y / 255u) / 255u;
+    hand[ti].vel = (v - 160) * (int32_t)a / 127;                 /* in 1/384 of the velocity: 42 % softer .. 25 % harder */
+}
+static uint32_t hand_vel(uint32_t ti, uint32_t vel)
+{
+    if (!song.g[G_HAND])
+        return vel;
+    return (uint32_t)clamp((int32_t)vel + (int32_t)vel * hand[ti].vel / 384, 6, 120);
+}
 #define SEQ_REP (1u << 16)
 #define SEQ_ROLLED (1u << 17)   /* seq_tick rolled the chance already (before the step's parameter locks): it passed */
 #define SEQ_MISS (1u << 18)     /* .. it failed: nothing plays */
 static __attribute__((noinline)) void seq_step(track_t *t, const step_t *s, uint32_t idx, uint32_t period, uint32_t skip)
 {
     uint32_t i, j, gate = period * (uint32_t)t->p[P_SGATE] / 128u;
-    uint32_t vel = (s->flags & SF_ACCENT) ? 127u : (s->vel ? s->vel : 96u);
+    uint32_t vel = (s->flags & SF_ACCENT) ? 127u : hand_vel(trk_index(t), s->vel ? s->vel : 96u);
     uint32_t slide_in = t->seq_hold && t->seq_n && !(skip & SEQ_REP);
     uint32_t len = play_len(t);
     uint32_t next_tie = play_steps(t)[(idx + 1u) % len].time == ST_TIE;
@@ -1022,6 +1046,7 @@ static __attribute__((noinline)) void seq_audition(void)
     if (song.playing || cin_left || i >= NTRK || idx >= NSTEP)
         return;
     t = &trk[i];
+    hand[i].vel = 0;
     at = t->seq_idx;
     t->seq_idx = (uint16_t)idx;
     seq_step(t, &t->step[idx], idx, div_samples(2), SEQ_ROLLED);
@@ -1125,10 +1150,18 @@ static __attribute__((noinline)) void seq_nd_start(track_t *t, uint32_t period, 
     t->nd_early = ND_NONE;
     if (t->nd_fired == t->seq_idx + 1u)
         ;                                           /* (it played early) */
-    else if ((d = seq_nudge(t, &play_steps(t)[t->seq_idx])) > 0)
-        t->nd_late = (uint32_t)d * period / NUDGE_DIV + 1u;
-    else
-        seq_play(t, t->seq_idx, period);
+    else {
+        const step_t *s = &play_steps(t)[t->seq_idx];
+        uint32_t late = (d = seq_nudge(t, s)) > 0 ? (uint32_t)d * period / NUDGE_DIV : 0u;
+        if (song.g[G_HAND] && s->time == ST_NOTE && (s->n || s->hit) && step_ratchet(s) == 1u) {
+            late += hand[trk_index(t)].late;               /* (HAND: later still, never into the next step) */
+            late = late < period * 7u / 16u ? late : period * 7u / 16u;
+        }
+        if (late)
+            t->nd_late = late + 1u;
+        else
+            seq_play(t, t->seq_idx, period);
+    }
     t->nd_fired = 0;
     if ((!chain.running || nx) && (d = seq_nudge(t, &play_steps(t)[nx])) < 0) {
         uint32_t at = step_samples(t, period, t->seq_idx), back = (uint32_t)-d * period / NUDGE_DIV;
@@ -1165,7 +1198,9 @@ static void seq_tick(track_t *t, uint32_t n)
         t->seq_pos = t->seq_pos >= 0x7FFFFFFFu ? (chain.running ? chain.carry : pb.carry) : t->seq_pos - cur_len;
         t->seq_idx = (uint16_t)((t->seq_idx + 1u) % len);
         rec_hold(t, t->seq_idx, len);
-        if (t->p[P_SQNT] && !t->nd_fired)
+        if (song.g[G_HAND])
+            hand_roll((uint32_t)(t - trk), period);
+        if (t->p[P_SQNT] && !t->nd_fired && !song.g[G_HAND])
             seq_play(t, t->seq_idx, period);        /* QUANTIZE ON: every step on its start, as before 1.2 */
         else
             seq_nd_start(t, period, len);
@@ -1190,6 +1225,7 @@ static track_t *midi_track(uint32_t ch) { return midi_in_block(ch) ? &trk[ch - (
 #include "banks.c"
 #include "midi_control.c"
 #include "midi_clock.c"
+#include "clock_out.c"                              /* GRAVEDRIFT 4.2: MENU > MIDI > CLOCK OUT */
 
 /* the count-in: its first beat now (accented) */
 static __attribute__((noinline)) void cin_begin(void)
@@ -1381,6 +1417,7 @@ static void events_block(uint32_t n)
                     midi_clock_pulse(ms);
                 else
                     midi_clock_transport(status, ms);
+                cko_pass(status, clock_mode);           /* (4.2: CLOCK OUT, the clock from TRS on to USB) */
             }
         } else
             midi_event(st, ch, d1, d2);
@@ -1396,6 +1433,7 @@ static void events_block(uint32_t n)
                 seq_n = midi_clock_advance(fm1_ms);
         }
     }
+    cko_block(n, clock_mode);                         /* GRAVEDRIFT 4.2: CLOCK OUT (clock_out.c), before this block's notes */
     if (an.sreq)
         an_begin();
     if (aud_req)

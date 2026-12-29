@@ -143,7 +143,7 @@ mkdir -p "$OUT"
 CC="${CC:-cc} -O1 -Wall -Wno-unused-function"
 # Nola Drift edition: GHOULBOX's own suites run with GB_BANKS=0 (the sample slots, pages and menu rows as GHOULBOX has
 # them: nothing else may have changed); the pattern banks have tests/banks_test.c, and the screens are drawn with them
-CC="$CC -DGB_BANKS=0"
+CC="$CC -DGB_TEST_SCENES=1 -DGB_BANKS=0"
 fail=0
 failed=""
 run() { name="$1"; echo "== $1"; shift; "$@" || { fail=1; failed="$failed
@@ -229,10 +229,10 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "GHOULBOX 2.4: the master fade, MENU > SYSTEM > SLEEP (fade, stop, silence, wake)" "$OUT/sleep_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/seq_out_test" tests/seq_out_test.c -lm
     run "GHOULBOX 2.4: MENU > MIDI > SEQ OUT (the sequencer's notes to USB MIDI, channels, STOP's note-offs)" "$OUT/seq_out_test"
+    ${CC% -DGB_BANKS=0} -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/hand_test" tests/hand_test.c -lm
+    run "GRAVEDRIFT 4.2: HAND, SOFT steps, MENU > MIDI > CLOCK OUT" "$OUT/hand_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/freeze_test" tests/freeze_test.c -lm
     run "GHOULBOX 2.4: SEQ TOOLS > FREEZE (the steps as they last played, LEN, one undo, EVOL off)" "$OUT/freeze_test"
-    $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/scene_test" tests/scene_test.c -lm
-    run "GHOULBOX 2.4: HOME > SCENES (a live switch: fade, load, fade in; silent keys; 20 switches while playing)" "$OUT/scene_test"
     ${CC% -DGB_BANKS=0} -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/banks_test" tests/banks_test.c -lm
     run "PATTERN BANKS: save, switch in time, program changes, unsaved work kept, 64 full patterns, power cuts" "$OUT/banks_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/latch_test" tests/latch_test.c -lm
@@ -391,7 +391,7 @@ elif ! san_ok; then
 else
     mkdir -p "$OUT/asan"
     A="$OUT/asan"
-    SCC="${CC%% *} -DGB_BANKS=0 $SAN -Ibuild/gen -Ifirmware/src"
+    SCC="${CC%% *} -DGB_TEST_SCENES=1 -DGB_BANKS=0 $SAN -Ibuild/gen -Ifirmware/src"
     export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=0}"
     if [ $IMAGE = 1 ]; then
     $SCC -o "$A/ldr_test" tests/ldr_test.c

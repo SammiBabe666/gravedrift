@@ -827,7 +827,7 @@ static void draw_foot(void)
             if (si >= (uint32_t)t->p[P_SLEN])
                 continue;
             if (step_on(st))                          /* a note: a bar (accented: the accent) */
-                cv_rrect(sx, 1, 9, 11, 2, (st->flags & SF_ACCENT) ? T_ACCENT : T_THEME, T_SURF);
+                cv_rrect(sx, step_soft(st) ? 6 : 1, 9, step_soft(st) ? 6 : 11, 2, (st->flags & SF_ACCENT) ? T_ACCENT : T_THEME, T_SURF);
             else                                      /* empty: a stub (a tie: brighter) */
                 cv_rrect(sx, 9, 9, 3, 1, st->time == ST_TIE ? T_MID : T_RAISE, T_SURF);
             if (song.seq_mode && si == ui.cursor)
@@ -1183,7 +1183,7 @@ static void draw_columns(void)
             u[0] = 0;
         }
         {
-            static const char *const FLAG_N[4] = {"-", "ACC", "SLD", "A+S"};
+            static const char *const FLAG_N[4] = {"-", "ACC", "SLD", "A+S"};   /* (4.2: SOFT, S+S soft and sliding) */
             char sn[8], sl[8];
             fmt_int(sn, (int32_t)ui.cursor + 1);
             str_cpy(sl, "/", 8);
@@ -1191,7 +1191,7 @@ static void draw_columns(void)
             draw_column(0, "STEP", sn, sl, VAL(0u), -1, ICON_AUTO);
             draw_column(1, "NOTE", val, u, step_on(st) ? VAL(1u) : T_DIM, -1, ICON_AUTO);
             draw_column(2, "TIME", TIME_N[st->time % 3u], "", VAL(2u), -1, ICON_AUTO);
-            draw_column(3, "FLAG", FLAG_N[(st->flags & SF_ACCENT ? 1u : 0u) | (st->flags & SF_SLIDE ? 2u : 0u)], "",
+            draw_column(3, "FLAG", step_soft(st) ? st->flags & SF_SLIDE ? "S+S" : "SOFT" : FLAG_N[(st->flags & SF_ACCENT ? 1u : 0u) | (st->flags & SF_SLIDE ? 2u : 0u)], "",
                         VAL(3u), -1, ICON_AUTO);
         }
         return;

@@ -7,7 +7,7 @@
  * zoom: no longer used (the large readout); kept as it was saved, unless it holds the LEDS setting (panel.c).
  * favorites.factory[15][29..31]: STYLE, MENU's flags, the layers seen (bytes no engine uses; 0 in older settings = every
  * one's default); [15][12]: CLICK / CLICK LEVEL / COUNT-IN (1.1; Felucca's [15][28]); [15][25]: SCREEN OFF (1.1.5; 0 =
- * NEVER, the default; Felucca's [15][27]). GHOULBOX: [15][27] SCENE (1.3, ui.c ui_scene), [15][28] the one-time marks
+ * NEVER, the default; Felucca's [15][27]). GHOULBOX: [15][27] was SCENE (1.3 .. GRAVEDRIFT 4.1; nothing reads it), [15][28] the one-time marks
  * below; Felucca's two moved to bytes free in both, so a GHOULBOX setting keeps its meaning;
  * [15][26]: MENU > DISPLAY > HOME (1.3; 0 = SCOPE, 1 TRACKS, ui.c ui_home_view);
  * [15][24]: MENU's 1.2 flags SCOPE MIX, STEP PREVIEW ON, CHORD ENTRY ADD (bits 0-2, ui.c ui_prefs2; 0 = the defaults);

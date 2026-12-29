@@ -190,7 +190,7 @@ static const param_desc_t GP[G_COUNT] = {
     [G_KSPLIT] = PE("SPLT", N_KSPLIT, 4),          /* (C4: F3..B3 below, seven keys) */
     [G_KOCT] = PE("OCT", N_KOCT, 2),               /* (0) */
     [G_BLOOM] = PD("BLOOM", F_PCT, 0, 127, 0),     /* GRAVEDRIFT 4: the breathing room (bloom.c); it was DREAM's EVOL */
-    [G_DDENS] = PD("DENS", F_INT, 1, 8, 4),
+    [G_HAND] = PD("HAND", F_PCT, 0, 127, 0),       /* GRAVEDRIFT 4.2: HOME > CLOCK KNOB 4 (seq.c hand_roll) */
     [G_DDRFT] = PD("DRFT", F_INT, 1, 8, 6),        /* (a change every 3 passes: ~80 s at 72 BPM) */
     [G_DMOOD] = PE("MOOD", N_DMOOD, 0),
 };
@@ -306,6 +306,10 @@ static void param_format(const param_desc_t *d, int32_t v, char *val, const char
     fmt_named = d->fmt == F_ENUM;
     switch (d->fmt) {
     case F_PCT:                                     /* a 0..100 range (SWG) is its value, others a share of 127 */
+        if (d == &GP[G_HAND] && !v) {               /* (GRAVEDRIFT 4.2) */
+            str_cpy(val, "OFF", 6);
+            break;
+        }
         fmt_int(val, d->max == 100 ? v : (v * 100 + 63) / 127);
         *unit = "%";
         break;
@@ -413,7 +417,7 @@ enum { FAM_HOME, FAM_ENV, FAM_LFO, FAM_FX, FAM_SCL, FAM_EDIT, FAM_GLO, FAM_SAVE,
 enum { SC_TRACK, SC_GLOBAL, SC_ENGINE, SC_STEP, SC_TRK };   /* SC_TRK: the TRACKS page (ui_input.c tracks_edit) */
 enum { GR_NONE, GR_ADSR, GR_LFO, GR_STEPS, GR_ARP, GR_SCALE, GR_FX, GR_ROLL, GR_BROWSE, GR_SLOTS, GR_USER, GR_TRK,
        GR_SLCR, GR_MOD, GR_PATS, GR_SONG, GR_TOOLS, GR_CHORD, GR_SLICES, GR_EVENTS,
-       GR_FMOP, GR_FMOP2, GR_FMENV, GR_SCENES, GR_BANKS, GR_HAUNT, GR_ANSWER };   /* (GR_SCENES: GHOULBOX 2.4's HOME > SCENES) */   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
+       GR_FMOP, GR_FMOP2, GR_FMENV, GR_BANKS, GR_HAUNT, GR_ANSWER };   /* (GR_STEPS: SEQ TOOLS' knobs; GR_FMOP..: FM6's operator pages, ui_fm6op.c) */
 
 typedef struct {
     const char *title;
@@ -470,13 +474,11 @@ static const page_t PAGES[] = {
     /* HOME's pages (1.2): HOME tapped on HOME the MIXER (up to 1.1.5 GLO's; LEVEL PAN REV MUTE), again CLOCK (up to 1.1.5
      * GLO > GLOBAL; its TUNE is MENU > AUDIO's now), again HOME (ui.c home_tap) */
     {"MIXER", FAM_TRK, SC_TRK, GR_TRK, {0, 1, 2, 3}},
-    {"CLOCK", FAM_TRK, SC_GLOBAL, GR_NONE, {G_BPM, G_SWING, G_CLOCK, 0xFF}},
+    {"CLOCK", FAM_TRK, SC_GLOBAL, GR_NONE, {G_BPM, G_SWING, G_CLOCK, G_HAND}},   /* (4.2: HAND) */
     {"KEYS", FAM_TRK, SC_GLOBAL, GR_NONE, {G_KMODE, G_KTRK, G_KSPLIT, G_KOCT}},   /* GHOULBOX 2.1: CLOCK tapped again */
     {"ANSWER", FAM_TRK, SC_GLOBAL, GR_ANSWER, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GRAVEDRIFT 3.3 (DREAM's place): KEYS tapped again;
                                                                            * a key answers a phrase (answer_ui.c) */
-    {"SCENES", FAM_TRK, SC_GLOBAL, GR_SCENES, {0xFF, 0xFF, 0xFF, 0xFF}},   /* GHOULBOX 2.4: ANSWER tapped again; a key
-                                                                           * switches the scene live (scenes.c) */
-    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: SCENES tapped again
+    {"HAUNT", FAM_TRK, SC_GLOBAL, GR_HAUNT, {0xFF, 0xFF, 0xFF, 0xFF}},     /* GRAVEDRIFT 3.2: ANSWER tapped again
                                                                            * (haunt.c) */
 #if GB_BANKS
     {"BANKS", FAM_SEQ, SC_GLOBAL, GR_BANKS, {0xFF, 0xFF, 0xFF, 0xFF}},     /* PATTERN BANKS: AUTOMATION tapped again; a

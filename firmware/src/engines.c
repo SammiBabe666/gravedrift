@@ -242,13 +242,18 @@ static const struct {
 static const uint8_t TRK_DEF[NPART][3] = {{0, 4, 0}, {ENGI_FM6, 4, 0}, {3, 0, 0}, {ENGI_DRUM, 0, 0}}; /* ANALOG ACID,
                                                                        * FM6 PAD (was DIGITAL PAD), LOFI PULSE LD, DRUM KIT (silent) */
 /* GHOULBOX: what felucca_init plays instead (TRK_DEF stays Felucca's: an old project's missing parts are those), in D
- * minor, 1/8 steps, HALL (ui.c gb_scene_load). 1.3: MENU > SYSTEM > SCENE picks one (ui_scene; append-only: a saved
- * value keeps its scene, an unknown one plays the first). The patterns are the dungeon nine (PATTERNS[n - 1]) */
-#define GB_NSCENE 6u
+ * minor, 1/8 steps, HALL (ui.c gb_scene_load). 1.3 .. GRAVEDRIFT 4.1: MENU > SYSTEM > SCENE picked one. The patterns are the dungeon nine (PATTERNS[n - 1]) */
+/* GRAVEDRIFT 4.2: HOME > SCENES and MENU > SYSTEM > SCENE are gone, and the scenes with them: only the first is in the
+ * firmware. The others stay for the host tests, as music to test with (GB_TEST_SCENES) */
+#ifndef GB_TEST_SCENES
+#define GB_TEST_SCENES 0
+#endif
+#define GB_NSCENE (GB_TEST_SCENES ? 6u : 1u)
 static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_SCENES[GB_NSCENE] = {
     {"DRIFT", 72, 0, {{ENGI_PHYS, 8, 0}, {5, 2, 0}, {ENGI_LUNG, 0, 0}, {ENGI_BONE, 0, 0}}},   /* GRAVEDRIFT 4, the default (0,
                                     * where DUNGEON was: it is the last now): PORCELAIN, BLACK VESPER, PARLOR, LONELY
                                     * BONE, and no notes */
+#if GB_TEST_SCENES
     {"CRYPT", 60, 55, {{5, 7, 17}, {5, 5, 14}, {11, 4, 17}, {ENGI_BONE, 1, 0}}},               /* LOW DRONE PEDAL,
                                     * CRYPT CHOIR DIRGE, CAVE WIND PEDAL, BONE BREATH (no notes; the drums went with 4) */
     {"TAVERN", 96, 30, {{ENGI_GURDY, 2, 15}, {ENGI_PHYS, 11, 20}, {ENGI_PHYS, 9, 18}, {ENGI_LUNG, 1, 0}}}, /* DANCE
@@ -259,6 +264,7 @@ static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_
                                     * notes: a clean start */
     {"DUNGEON", 72, 40, {{ENGI_GURDY, 0, 15}, {0, 12, 14}, {5, 4, 16}, {ENGI_GURDY, 1, 17}}},   /* HURDY GURDY BALLAD,
                                     * CRYPT PAD DIRGE, MONKS CHANT, DRONE WHEEL PEDAL: the scene up to 1.2 */
+#endif
 };
 #define GB_SCENE (GB_SCENES[5].part)   /* (the scene up to 1.2: tests/descdump.c, tests/ghoulbox_shots.c) */
 static uint32_t trk_def_engine(uint32_t i) { return TRK_DEF[i % NPART][0]; }

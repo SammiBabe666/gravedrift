@@ -202,8 +202,6 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <li><b>Turn <span class="k">KNOB 1–4</span></b> to shape the sound: on HOME they are the engine's four main controls.</li>
 </ol>
 <div class="note">Made a mess? Hold <span class="k">SAVE</span> to undo the last sound or pattern load. Switching the FM-1 off and on brings back what you were playing (stop and leave it for a few seconds first, so it can save it).</div>
-<h3>Other scenes</h3>
-<p>This is the <b>DUNGEON</b> scene. Hold <span class="k">HOME</span> for the menu, and on SYSTEM › <b>SCENE</b> choose the scene a new FM-1 starts with (or every power-on, with SYSTEM › RESTORE LAST set to OFF): <b>CRYPT</b> (a low drone, a crypt choir, cave wind and slow tomb drums, 60 BPM), <b>TAVERN</b> (a dance gurdy, a harp, a lute and a light drum kit, 96 BPM), <b>CHAPEL</b> (cathedral organ, monks, a recorder and a fiddle, 66 BPM), or <b>BLANK</b> (DUNGEON's sounds with no notes, for starting from nothing).</p>
 <div class="shots">
   <figure><img src="home.png" alt="HOME screen"><figcaption>HOME: four knob cards, the scope between the torches, the track's steps and sound at the bottom</figcaption></figure>
   <figure><img src="roll.png" alt="STEP page"><figcaption>SEQ › STEP: the piano roll of the selected track</figcaption></figure>
@@ -506,7 +504,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <tr><th>Button</th><th>Page</th><th>KNOB 1 · 2 · 3 · 4</th></tr>
   <tr><td rowspan="5"><span class="k">HOME</span></td><td>HOME</td><td>The engine's four main controls (ANALOG: CUT · RES · ATK · REL)</td></tr>
   <tr><td>MIXER</td><td>The selected track's LEVEL · PAN · REV · MUTE (tap HOME on HOME)</td></tr>
-  <tr><td>CLOCK</td><td>BPM · SWG · CLK (INT, USB, TRS)</td></tr>
+  <tr><td>CLOCK</td><td>BPM · SWG · CLK (INT, USB, TRS) · HAND (4.2: how much the sequence plays as if by hand)</td></tr>
   <tr><td>KEYS</td><td>MODE (OFF, LAYER, SPLIT) · TRK (the second track) · SPLT (where the keyboard divides) · OCT (chapter 15)</td></tr>
   <tr><td>DREAM</td><td>EVOL (OFF, ON) · DENS (1–8) · DRFT (1–8) · MOOD; a key composes a piece in its key (chapter 15)</td></tr>
   <tr><td rowspan="2"><span class="k">ENV</span></td><td>ENV</td><td>ATK · DEC · SUS · REL</td></tr>
@@ -535,7 +533,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <tr><td>PRESETS</td><td>sound · engine · mark as favourite · LIST (ALL, FAV, or one kind: BASS, LEAD, PAD, PLUCK, KEYS, DRUM, FX, OTHER)</td></tr>
   <tr><td rowspan="2"><span class="k">ARP</span></td><td>ARP</td><td>MODE · RATE · OCT · GATE</td></tr>
   <tr><td>ARP 2</td><td>SWG · PROB · HOLD · ORD</td></tr>
-  <tr><td rowspan="2"><span class="k">SEQ</span></td><td>STEP</td><td>STEP · NOTE · TIME (NOTE, TIE, REST) · FLAG (ACC, SLD, A+S); on a drum track STEP · LANE · HIT · ACC</td></tr>
+  <tr><td rowspan="2"><span class="k">SEQ</span></td><td>STEP</td><td>STEP · NOTE · TIME (NOTE, TIE, REST) · FLAG (SOFT, ACC, SLD, A+S); on a drum track STEP · LANE · HIT · ACC</td></tr>
   <tr><td>AUTOMATION</td><td>A list of the track's automation and its steps' CHANCE, RATCH and NUDGE: row · step · parameter · value (chapter 17)</td></tr>
 </table>
 <p><b>Action knobs</b> (LOAD, SAVE, CLEAR and the like): turn the knob right to pick the action, then press <span class="k">OCT+</span> to do it. Anything that would overwrite your work asks first.</p>
@@ -606,8 +604,6 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
 </ul>
 <p>DREAM writes ordinary patterns, 64 steps at 1/8, and sets each track's ROOT and SCL to the key, so you can play along in key, edit the steps, mute parts, and save the project like any other. <b>It replaces all four tracks' patterns</b>: the first time, if there are steps to lose, it asks (OCT+ yes, OCT− no). Change the tempo with <span class="k">GLO</span> + SELECT as usual.</p>
 <p><b>Keep what you heard (FREEZE, 2.4).</b> Because the notes have a chance each, every pass is a little different. When a pass sounds just right, stop, hold <span class="k">SEQ</span> and press <b>F4</b> (FREEZE): the selected track's steps become exactly what that pass played, every note that sounded at a sure chance and the rest gone. Do it on each track you want to keep. FREEZE also turns EVOL off, so the piece stays put. Hold <span class="k">SAVE</span> to undo it. If a track hasn't played all its steps yet since you pressed PLAY, it says PLAY IT FIRST.</p>
-<h3>Change the scene (SCENES, 2.4)</h3>
-<p>Tap <span class="k">HOME</span> on the home screen until <b>SCENES</b> shows (after DREAM). The first five white keys pick a scene while the music plays: <b>F3</b> DUNGEON, <b>G3</b> CRYPT, <b>A3</b> TAVERN, <b>B3</b> CHAPEL, <b>C4</b> BLANK. The music fades out, the scene's four sounds, patterns and tempo come in, and it fades back in, about four seconds in all, without stopping. Made for game masters: the party walks into the tavern, you press one key. A scene replaces your four tracks (save first if you want to keep them); the keys on this page play no notes.</p>
 <h3>Drums (DRUM)</h3>
 <p>The DRUM engine's <b>CRYPT</b> kit is built for dungeon synth: a low <b>frame drum</b>, a <b>rope snare</b>, a hand <b>slap</b>, a <b>shaker</b>, <b>jingles</b>, a <b>timpani</b>, a wooden <b>stick</b> and a <b>gong</b>. Two sounds use it: <b>CRYPT KIT</b> and <b>TOMB DRUMS</b> (lower, longer and further back in the hall), both suggesting the TOMBBEAT pattern. KIT also offers Felucca's kits (STD, 80, 10, 66, 55, 77) if you want something less ancient.</p>
 <p>The keys follow the General MIDI drum map, the same one drum machines and computer drum tracks use: C is the frame drum, D the rope snare, A the timpani. On a DRUM track, <span class="k">SEQ</span> › STEP becomes a <b>drum grid</b>: the white keys are the steps of the current bar and the black keys choose the lane (the drum); KNOB 1–4 are STEP, LANE, HIT and ACC (accent).</p>
@@ -663,7 +659,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <li>Press a key: it is written into the step. Press several together for a chord (up to 4 notes on a POLY track). When you let go of all keys, the cursor moves to the next step.</li>
   <li>Tap <span class="k">EDIT</span> to empty the step and move on: a rest.</li>
   <li>Set TIME (KNOB 3) to <b>TIE</b> to hold the previous note through this step instead of playing a new one.</li>
-  <li>FLAG (KNOB 4): <b>ACC</b> plays the step louder, <b>SLD</b> slides into the next note, <b>A+S</b> both.</li>
+  <li>FLAG (KNOB 4): <b>SOFT</b> (4.2) plays the step quieter, <b>ACC</b> louder, <b>SLD</b> slides into the next note, <b>A+S</b> both.</li>
 </ol>
 <h3>Record live</h3>
 <p>Press <span class="k">REC</span> to arm the selected track (from any page), press <span class="k">PLAY</span>, and play: what you play is written into the steps as they pass. The sequence loops, and you can keep adding on each pass (overdub). Press REC again to stop recording. Knob moves on an armed track are recorded too (<b>automation</b>): the sound changes at those steps every time round. <span class="k">SEQ</span> › AUTOMATION (tap SEQ twice) lists them; its first row turns them off or clears them.</p>
@@ -705,7 +701,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
 <p>Hold <span class="k">SAVE</span> to go back before the last sound load, pattern load or clear (hold again to redo).</p>
 <h3>Backups</h3>
 <p>The web editor (on the installer site) makes a full backup of the FM-1 to your computer and restores it. Do one now and then, and before any experiment you might regret.</p>
-<div class="note">The FM-1 comes back on with your last session: it saves it once you have been stopped for about 10 seconds (MENU › SYSTEM › RESTORE LAST, ON since 2.1). Set RESTORE LAST to OFF to start with the power-on scene (MENU › SYSTEM › SCENE) every time instead. Your saved projects stay in their slots; load one from <span class="k">SAVE</span> › PROJECT.</div>
+<div class="note">The FM-1 comes back on with your last session: it saves it once you have been stopped for about 10 seconds (MENU › SYSTEM › RESTORE LAST, ON since 2.1). Set RESTORE LAST to OFF to start with the four starting sounds every time instead. Your saved projects stay in their slots; load one from <span class="k">SAVE</span> › PROJECT.</div>
 </section>
 
 <section>
@@ -716,8 +712,8 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
   <tr><td>DISPLAY</td><td><b>COLOR</b> (palette; GHOULBOX's is CRYPT) · <b>STYLE</b> (FLAT or LINE) · <b>LARGE</b> (bigger knob cards) · <b>ANIM</b> (rolling digits ON or OFF; IDLE also plays a light show on the keys when you leave it alone) · <b>LEDS</b> (OFF, DIM LO, DIM HI, INV) · <b>SCREEN OFF</b> (after NEVER, 5, 15, 30 or 60 minutes) · <b>SCOPE</b> (OUT draws the sound after MASTER, MIX before it) · <b>HOME</b> (SCOPE, or TRACKS: all four tracks at a glance)</td></tr>
   <tr><td>CONTROL</td><td><b>HOLD</b> (how long a quick layer takes to open) · <b>KNOB ACCEL</b> (fast turns move further) · <b>FX LATCH</b> · <b>BPM LOCK</b> (SELECT stops changing the tempo) · <b>SCALE LEDS</b> (the keys light the scale) · <b>STEP PREVIEW</b> (on STEP, the cursor's step sounds as you move to it) · <b>CHORD ENTRY</b> (HOLD writes the keys held together into a step; ADD adds each key to it) · <b>NOTE NAMES</b> (the note or chord you play, named at the top of the screen)</td></tr>
   <tr><td>AUDIO</td><td><b>SPEAKER EQ</b> (FLAT, LOWCUT, BASS+; keep FLAT when recording) · <b>USB LEVEL</b> (MASTER or FIXED) · <b>CLICK</b> (a metronome: OFF, REC while recording, or ON) · <b>CLICK LEVEL</b> · <b>COUNT-IN</b> (OFF, 1 BAR, 2 BARS before recording) · <b>TUNE</b> (±50 cents, saved with the project)</td></tr>
-  <tr><td>MIDI</td><td><b>MIDI IN</b> (which channels play which track: chapter 20; saved with the project) · <b>SEQ OUT</b> (2.4; OFF, the default, or ON: what the sequencer plays, DREAM's parts too, also goes out over USB MIDI, each track on its own channel, so the FM-1 can drive your DAW's instruments. In the DAW, do not send that MIDI back to the FM-1, or every note plays twice)</td></tr>
-  <tr><td>SYSTEM</td><td><b>SCENE</b> (what plays at power-on: DUNGEON, CRYPT, TAVERN, CHAPEL or BLANK; chapter 3) · <b>SLEEP</b> (2.4; OFF, 30, 60 or 90 MIN: after that long without touching the FM-1, the music fades out over two minutes and stops; touch anything to bring the sound back. For game nights, study and sleep) · <b>RESTORE LAST</b> (ON, the default: your last session comes back at power-on; OFF: the scene) · HARDWARE CALIBRATION · <b>INFO</b> (the firmware, the USB connection and the CPU load) · ABOUT (the version)</td></tr>
+  <tr><td>MIDI</td><td><b>MIDI IN</b> (which channels play which track: chapter 20; saved with the project) · <b>CLOCK OUT</b> (4.2; OFF, the default, or ON: the tempo, start and stop go out over USB for a recorder or a computer to follow) · <b>SEQ OUT</b> (2.4; OFF, the default, or ON: what the sequencer plays, DREAM's parts too, also goes out over USB MIDI, each track on its own channel, so the FM-1 can drive your DAW's instruments. In the DAW, do not send that MIDI back to the FM-1, or every note plays twice)</td></tr>
+  <tr><td>SYSTEM</td><td><b>SLEEP</b> (2.4; OFF, 30, 60 or 90 MIN: after that long without touching the FM-1, the music fades out over two minutes and stops; touch anything to bring the sound back. For game nights, study and sleep) · <b>RESTORE LAST</b> (ON, the default: your last session comes back at power-on; OFF: the four starting sounds) · HARDWARE CALIBRATION · <b>INFO</b> (the firmware, the USB connection and the CPU load) · ABOUT (the version)</td></tr>
 </table>
 </section>
 
@@ -786,7 +782,7 @@ dl.gl dd { margin: 0 0 2pt; break-inside: avoid; }
 <p class="lede">A complete piece in four parts and two sections, from empty tracks to a song. Take your time: it's an hour's work the first time, and ten minutes after that.</p>
 <h3>1. Clear the table</h3>
 <ol>
-  <li>This walk-through starts from the <b>DUNGEON</b> scene, the one a new FM-1 plays. If yours comes back with something else, hold HOME and set SYSTEM › SCENE to DUNGEON and RESTORE LAST to OFF, switch off and on, then set RESTORE LAST back to ON. Don't press PLAY yet.</li>
+  <li>This walk-through starts from the <b>DUNGEON</b> scene, the one a new FM-1 plays. GRAVEDRIFT 4 starts without it: pick HURDY GURDY, CRYPT PAD, MONKS and DRONE WHEEL on the four tracks yourself. Don't press PLAY yet.</li>
   <li>For each track, T1–T4 (<span class="k">ALGORITHM</span>): hold <span class="k">REC</span> and press the lowest F key (CLEAR). The steps are cleared; the sounds stay.</li>
   <li>Turn <span class="k">SELECT</span> to about 66 BPM.</li>
 </ol>

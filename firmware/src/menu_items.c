@@ -5,7 +5,7 @@
  * SCREEN OFF; 1.2: SCOPE; 1.3: HOME), the
  * controls (HOLD: the layer threshold, KNOB ACCEL, FX LATCH, BPM LOCK; 1.2: SCALE LEDS, the keys, STEP PREVIEW, CHORD
  * ENTRY), the sound (SPEAKER EQ: FLAT LOWCUT BASS+,
- * USB LEVEL; 1.1: CLICK, CLICK LEVEL, COUNT-IN; 1.2: TUNE), MIDI (1.2: MIDI IN), GHOULBOX's SCENE, USB SERIAL, RESTORE LAST (1.2), then
+ * USB LEVEL; 1.1: CLICK, CLICK LEVEL, COUNT-IN; 1.2: TUNE), MIDI (1.2: MIDI IN; 4.2: CLOCK OUT), USB SERIAL, RESTORE LAST (1.2), then
  * CALIBRATION (the setup screen: HARDWARE CALIBRATION), INFO (1.2) and ABOUT, the rows with no value (MI_VALUES: the rows
  * before them hold one). 1.0.5: in four tabs (MI_TAB); 1.2: five.
  * 1.2: TUNE and MIDI IN are not settings: they edit the project's G_TUNE and G_ROUTE (up to 1.1.5 on GLO > GLOBAL and
@@ -17,7 +17,8 @@ enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCOPE, MI_H
 #if GB_BANKS
        MI_PCH,                                         /* PATTERN BANKS: PATTERN CH, MIDI */
 #endif
-       MI_SCENE, MI_SLEEP,
+       MI_CLKOUT,                                      /* GRAVEDRIFT 4.2: CLOCK OUT, MIDI */
+       MI_SLEEP,
 #if FELUCCA_CDC
        MI_SERIAL,
 #endif
@@ -39,7 +40,7 @@ static const char *const MI_NAME[MI_COUNT] = {"COLOR", "STYLE", "LARGE", "ANIM",
 #if GB_BANKS
                                               "PATTERN CH",
 #endif
-                                              "SCENE", "SLEEP",
+                                              "CLOCK OUT", "SLEEP",
 #if FELUCCA_CDC
                                               "USB SERIAL",
 #endif
@@ -70,7 +71,7 @@ static const uint8_t MI_TAB[MI_COUNT] = {
 #if GB_BANKS
     MTAB_MIDI,                                                              /* PATTERN CH (the pattern banks) */
 #endif
-    MTAB_SYSTEM,                                                            /* SCENE (GHOULBOX) */
+    MTAB_MIDI,                                                              /* CLOCK OUT (GRAVEDRIFT 4.2) */
     MTAB_SYSTEM,                                                            /* SLEEP (GHOULBOX 2.4) */
 #if FELUCCA_CDC
     MTAB_SYSTEM,                                                            /* USB SERIAL */
@@ -119,6 +120,7 @@ static const menu_flag_t MENU_FLAGS[] = {
     {MI_CHADD, PREF_CHORD_ADD, {"HOLD", "ADD"}},       /* 1.2, #155: ADD, keys add to the cursor step (ui_input.c) */
     {MI_NAMES, PREF_NAMES_OFF, {"ON", "OFF"}},         /* GHOULBOX 2.1: OFF, no note / chord name in the header */
     {MI_SEQOUT, PREF_SEQ_OUT, {"OFF", "ON"}},          /* GHOULBOX 2.4: ON, the sequencer's notes out over USB MIDI (seq.c) */
+    {MI_CLKOUT, PREF_CLK_OUT, {"OFF", "ON"}},          /* GRAVEDRIFT 4.2: ON, the tempo, start and stop out over USB (clock_out.c) */
 };
 /* SPEAKER EQ (settings.lowcut, fx.c fx_lowcut): an EQ on the master for the small speaker, not a speaker switch
  * (#42: "OFF" read as the speaker off). FLAT is the old OFF (0, stored as before). The built-in speaker cannot be
@@ -173,7 +175,6 @@ static uint32_t menu_n(uint32_t row)
     return row == MI_COLOR ? NPALETTES : row == MI_LOWCUT || (row >= MI_CLICK && row <= MI_COUNTIN) ? 3u :
            row == MI_HOLD ? 4u : row == MI_LEDS ? LEDS_COUNT : row == MI_SCROFF ? NELEM(SCROFF_N) :
            row == MI_TUNE ? TUNE_N : row == MI_MIDIIN ? NELEM(N_ROUTE) : row == MI_ANIM ? 3u :
-           row == MI_SCENE ? GB_NSCENE :
 #if GB_BANKS
            row == MI_PCH ? PCH_N :
 #endif
@@ -190,7 +191,6 @@ static uint32_t menu_get(uint32_t row)
     case MI_STYLE: return ui_style == ST_LINE;
     case MI_LOWCUT: return settings.lowcut % 3u;
     case MI_HOLD: return settings_hold % 4u;
-    case MI_SCENE: return ui_scene < GB_NSCENE ? ui_scene : 0u;   /* (a later version's: DUNGEON, as played) */
 #if GB_BANKS
     case MI_PCH: return pch_get();                     /* OFF, 1..16 */
 #endif
@@ -218,7 +218,6 @@ static const char *menu_vname(uint32_t row, uint32_t v)
     case MI_STYLE: return STYLE_N[v & 1u];
     case MI_LOWCUT: return SPK_EQ[v % 3u];
     case MI_HOLD: return HOLD_N[v & 3u];
-    case MI_SCENE: return GB_SCENES[v % GB_NSCENE].name;
 #if GB_BANKS
     case MI_PCH: {
         static char c[4];
@@ -275,7 +274,6 @@ static void menu_put(uint32_t row, uint32_t v)
     case MI_STYLE: ui_style = (uint8_t)(v ? ST_LINE : ST_FLAT); break;   /* (drawn so from the next frame) */
     case MI_LOWCUT: settings.lowcut = v; fx_lowcut = (uint8_t)v; break;
     case MI_HOLD: settings_hold = (uint8_t)v; break;
-    case MI_SCENE: ui_scene = (uint8_t)v; break;      /* (played at the next power-on: main.c felucca_init) */
 #if GB_BANKS
     case MI_PCH: pch_put(v); break;
 #endif

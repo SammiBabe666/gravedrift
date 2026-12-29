@@ -1691,11 +1691,11 @@ static int test_menu_tabs(void)
             }
     }
     ui_prefs = 0;
-    bad += check("MENU tabs: DISPLAY CONTROL AUDIO MIDI SYSTEM (8 8 6 1 6 rows: GHOULBOX's SCENE, NOTE NAMES; 2.4: SYSTEM + SLEEP, - USB SERIAL without the console), 1..8 each in a run, fit the page; tab gaps "
+    bad += check("MENU tabs: DISPLAY CONTROL AUDIO MIDI SYSTEM (8 8 6 3 5 rows: 4.2: CLOCK OUT, no SCENE; 2.4: SYSTEM + SLEEP, - USB SERIAL without the console), 1..8 each in a run, fit the page; tab gaps "
                  "constant (S, LARGE)",
                  ok && MTAB_COUNT == 5u && str_eq(MTAB_NAME[0], "DISPLAY") && str_eq(MTAB_NAME[MTAB_MIDI], "MIDI") &&
                  mtab_rows(MTAB_DISPLAY) == 8u && MI_TAB[MI_HOME] == MTAB_DISPLAY && mtab_rows(MTAB_CONTROL) == 8u && MI_TAB[MI_NAMES] == MTAB_CONTROL && mtab_rows(MTAB_AUDIO) == 6u &&
-                 mtab_rows(MTAB_MIDI) == 2u &&   /* (2.4: + SEQ OUT) */ mtab_rows(MTAB_SYSTEM) == (FELUCCA_CDC ? 7u : 6u) && MI_TAB[MI_SCENE] == MTAB_SYSTEM && MI_TAB[MI_TUNE] == MTAB_AUDIO &&
+                 mtab_rows(MTAB_MIDI) == 3u + GB_BANKS &&   /* (2.4: + SEQ OUT; 4.2: + CLOCK OUT) */ mtab_rows(MTAB_SYSTEM) == (FELUCCA_CDC ? 6u : 5u) && MI_TAB[MI_CLKOUT] == MTAB_MIDI && MI_TAB[MI_TUNE] == MTAB_AUDIO &&
                  MI_TAB[MI_MIDIIN] == MTAB_MIDI && MI_TAB[MI_INFO] == MTAB_SYSTEM && MI_INFO >= MI_VALUES);
 
     ui_power_on();
@@ -1712,12 +1712,13 @@ static int test_menu_tabs(void)
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_LOWCUT && menu_tab() == MTAB_AUDIO;
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_MIDIIN && menu_tab() == MTAB_MIDI;   /* (1.2) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_SEQOUT;  /* (2.4: SEQ OUT its second row) */
+    turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_CLKOUT;  /* (4.2) */
     turn(EN_PRESET, 1); ok &= ui.menu_sel == MI_MIDIIN;  /* (wraps) */
-    turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_SCENE && menu_tab() == MTAB_SYSTEM;   /* (GHOULBOX: SCENE its first row) */
+    turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_SLEEP && menu_tab() == MTAB_SYSTEM;   /* (4.2: SLEEP its first row) */
     turn(EN_ALGO, -1); turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LOWCUT;
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LATCH;   /* (back at the row left there) */
     turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_LEDS;
-    turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_SCENE && menu_tab() == MTAB_SYSTEM;   /* (wraps; 1.3: SCENE its first row) */
+    turn(EN_ALGO, -1); ok &= ui.menu_sel == MI_SLEEP && menu_tab() == MTAB_SYSTEM;   /* (wraps) */
     turn(EN_ALGO, 1); ok &= ui.menu_sel == MI_LEDS;
     bad += check("MENU: ALGORITHM steps between the tabs and wraps, each tab back at its last row", ok && ui.menu == 1);
     turn(EN_ALGO, 1); turn(EN_PRESET, -1);            /* CONTROL: from FX LATCH up to KNOB ACCEL */
@@ -2794,7 +2795,7 @@ static int test_page_cycles(void)
         ok &= f != FAM_GLO || PAGES[i].graph == GR_SONG;   /* (1.2: GLO's only page) */
         ok &= f != FAM_TRK || PAGES[i].graph == GR_TRK || str_eq(PAGES[i].title, "CLOCK") ||
               str_eq(PAGES[i].title, "KEYS") || str_eq(PAGES[i].title, "ANSWER") ||
-              str_eq(PAGES[i].title, "HAUNT") || str_eq(PAGES[i].title, "SCENES");   /* HOME's: MIXER CLOCK KEYS (2.1) DREAM (2.3) SCENES (2.4) */
+              str_eq(PAGES[i].title, "HAUNT");                    /* HOME's: MIXER CLOCK KEYS (2.1) ANSWER HAUNT (4.2: no SCENES) */
         ok &= PAGES[i].graph != GR_TRK || f == FAM_TRK;
         ui_power_on(); ui.home = 0; ui.page = (uint8_t)i; page_entered();
         ok &= FAM_BTN[cur_fam()] == (f == FAM_TRK ? B_HOME : f == FAM_GLO ? B_GLO : f == FAM_SEQ ? B_SEQ :
@@ -2802,8 +2803,8 @@ static int test_page_cycles(void)
     }
     for (i = 0; i < NPAGES; i++)
         ok &= !str_eq(PAGES[i].title, "PATTERN") && !str_eq(PAGES[i].title, "CHANCE") && !str_eq(PAGES[i].title, "AUTO LIST");
-    bad += check("1.2: SEQ has STEP and AUTOMATION only; SONG is GLO's only page, PHRASES SAVE's, MIXER CLOCK KEYS DREAM "
-                 "SCENES HOME's (their LED HOME)", ok);
+    bad += check("1.2: SEQ has STEP and AUTOMATION only; SONG is GLO's only page, PHRASES SAVE's, MIXER CLOCK KEYS ANSWER "
+                 "HAUNT HOME's (their LED HOME)", ok);
     {   /* 1.2: GLOBAL and SYSTEM are gone; their knobs: BPM SWG CLK on HOME > CLOCK, TUNE and ROUT on no page (the MENU's),
          * MIDI SYNC CPU on none (INFO shows the USB state and the CPU) */
         uint32_t k, clock = 0;
@@ -2818,8 +2819,8 @@ static int test_page_cycles(void)
         }
         ok &= clock && PAGES[clock - 1u].fam == FAM_TRK && PAGES[clock - 1u].scope == SC_GLOBAL &&
               PAGES[clock - 1u].id[0] == G_BPM && PAGES[clock - 1u].id[1] == G_SWING && PAGES[clock - 1u].id[2] == G_CLOCK &&
-              PAGES[clock - 1u].id[3] == 0xFFu;
-        bad += check("1.2: no GLOBAL, no SYSTEM page; HOME > CLOCK has BPM SWG CLK (three knobs), TUNE and ROUT on no page", ok);
+              PAGES[clock - 1u].id[3] == G_HAND;
+        bad += check("1.2: no GLOBAL, no SYSTEM page; HOME > CLOCK has BPM SWG CLK HAND, TUNE and ROUT on no page", ok);
     }
     /* remembered pages: one that left its family, or out of range, gives the family's first (1.2: GLO's whatever it was,
      * GLOBAL and SYSTEM too, now SONG; HOME's never remembered: from HOME the MIXER) */
@@ -2965,18 +2966,16 @@ static int test_product_ux(void)
         ok &= led_of(fm1_led, panel.btn[B_HOME]) && !led_of(fm1_led, panel.btn[B_GLO]);
         memcpy(led_pos, pos0, sizeof pos0);
     }
-    {   /* CLOCK's knobs: BPM SWG CLK as GLO > GLOBAL's were; KNOB 4 nothing */
+    {   /* CLOCK's knobs: BPM SWG CLK as GLO > GLOBAL's were; KNOB 4 HAND (4.2) */
         int16_t bpm = song.g[G_BPM], swg = song.g[G_SWING], clk = song.g[G_CLOCK], tune = song.g[G_TUNE];
         turn(EN_K1, 1); turn(EN_K2, 1); turn(EN_K3, 1); turn(EN_K4, 5);
-        ok &= song.g[G_BPM] == bpm + 1 && song.g[G_SWING] == swg + 1 && song.g[G_CLOCK] != clk && song.g[G_TUNE] == tune;
-        song.g[G_CLOCK] = clk;
+        ok &= song.g[G_BPM] == bpm + 1 && song.g[G_SWING] == swg + 1 && song.g[G_CLOCK] != clk && song.g[G_TUNE] == tune && song.g[G_HAND] == 5;
+        song.g[G_CLOCK] = clk; song.g[G_HAND] = 0;
     }
     press(B_HOME);                                      /* (2.1: CLOCK > KEYS; 2.3: > DREAM > HOME) */
     ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
-    press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: > SCENES > HOME) */
     press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");    /* (GRAVEDRIFT 3.2) */
     press(B_HOME);
@@ -3004,12 +3003,10 @@ static int test_product_ux(void)
         ok &= !memcmp(g0, song.g, sizeof g0);
     }
     press(B_HOME);
-    ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4: SCENES after DREAM) */
-    press(B_HOME);
     ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME);
     ok &= ui.home;
-    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > SCENES > HAUNT > HOME (CLOCK: BPM SWG CLK; KEYS: MODE TRK SPLT OCT; "
+    bad += check("HOME cycles HOME > MIXER > CLOCK > KEYS > ANSWER > HAUNT > HOME (CLOCK: BPM SWG CLK HAND; KEYS: MODE TRK SPLT OCT; "
                  "ANSWER: none); elsewhere HOME", ok);
     hold(B_HOME);
     bad += check("1.2: HOME held still opens the menu", ui.menu == 1);
@@ -9261,12 +9258,11 @@ static int test_home_tracks(void)
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "CLOCK");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "KEYS");
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "ANSWER");
-    press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "SCENES");   /* (2.4) */
     press(B_HOME); ok &= !ui.home && str_eq(cur_page()->title, "HAUNT");
     press(B_HOME); ok &= ui.home;
     frame();
     ok &= tr_px(3 + 22, tr_y(3) + 1) == T_THEME;
-    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > SCENES > HAUNT > HOME (the rows back)", ok);
+    bad += check("1.3 HOME > TRACKS: HOME tapped still goes HOME > MIXER > CLOCK > KEYS > ANSWER > HAUNT > HOME (the rows back)", ok);
 
     ui_prefs |= PREF_LARGE;                             /* MENU > LARGE: the cards as on a list page, the rows */
     ui.force = 1; frame();
@@ -9616,7 +9612,7 @@ static int test_sample_values(void)
 }
 
 /* GHOULBOX 1.2: MIDI CCs set a track's controls (the channel's track), applied in the main loop, as the editor's SET */
-/* 1.3: MENU > SYSTEM > SCENE, the power-on scene (engines.c GB_SCENES, ui.c gb_scene_load; main.c felucca_init) */
+/* the starting set, DRIFT (engines.c GB_SCENES, ui.c gb_scene_load; main.c felucca_init), and the test scenes */
 static int test_scenes(void)
 {
     static const char *const WANT[GB_NSCENE][NTRK] = {
@@ -9634,7 +9630,7 @@ static int test_scenes(void)
     };
     static const int16_t BPM[GB_NSCENE] = {72, 60, 96, 66, 72, 72};
     int bad = 0, ok = 1;
-    uint32_t s, i, k, row = MI_SCENE;
+    uint32_t s, i, k;
     for (s = 0; s < GB_NSCENE; s++) {
         ui_power_on();
         gb_scene_load(s);
@@ -9651,34 +9647,11 @@ static int test_scenes(void)
         }
     }
     bad += check("1.3 SCENE: DRIFT CRYPT TAVERN CHAPEL BLANK DUNGEON load their sounds, patterns (BLANK: none), tempo, HALL", ok);
-    ui_power_on();
-    ok = MI_TAB[row] == MTAB_SYSTEM && MI_TAB[row + 1u] == MTAB_SYSTEM && row + 1u == MI_SLEEP &&   /* (2.4: SLEEP after it) */
-         menu_n(row) == GB_NSCENE && str_eq(MI_NAME[row], "SCENE") && menu_get(row) == 0 &&
-         str_eq(menu_vname(row, 0), "DRIFT") && str_eq(menu_vname(row, 4), "BLANK") && str_eq(menu_vname(row, 5), "DUNGEON");
-    menu_put(row, 2);
-    ok &= menu_get(row) == 2 && ui_scene == 2 && menu_step(row, 1) == 3 && menu_step(row, -1) == 1;
-    menu_put(row, 5);
-    ok &= menu_step(row, 1) == 5;                              /* (stops at the end) */
-    ui_scene = 200;                                            /* a value from a later version: DUNGEON */
-    ok &= menu_get(row) == 0;
-    gb_scene_load(ui_scene);
-    ok &= !strcmp(ENGINES[trk[0].engine]->presets[trk[0].preset].name, "PORCELAIN") && song.g[G_BPM] == 72;
-    bad += check("1.3 SCENE: MENU > SYSTEM row (6 names, stops at the ends); a later version's value plays DRIFT", ok);
-    {   /* the row redraws at once when its value changes (ui_menu.c: the menu signature holds ui_scene) */
-        static uint16_t before[240 * 240];
-        ui_power_on();
-        ui_prefs |= PREF_ANIM_OFF;                     /* (no rolling digits: a frame is final) */
-        hold(B_HOME);
-        ui.menu_sel = (uint8_t)row;
-        frame(); frame();
-        turn(EN_K1, 1);
-        frame(); frame();
-        memcpy(before, host_screen, sizeof before);   /* what the menu shows after the turn, */
-        ui.force = 1;
-        frame();                                       /* .. against a full redraw: the same (no stale value) */
-        bad += check("1.4 SCENE: a knob on the row shows the new scene at once (not only after leaving the row)",
-                     ui.menu == 1 && ui_scene == 1u && !memcmp(before, host_screen, sizeof before));
-    }
+    for (i = 0, ok = 1; i < NPAGES; i++)
+        ok &= !str_eq(PAGES[i].title, "SCENES");
+    for (i = 0; i < MI_COUNT; i++)
+        ok &= !str_eq(MI_NAME[i], "SCENE");
+    bad += check("GRAVEDRIFT 4.2: no SCENES page, no SCENE in the menu", ok);
     ui_power_on();
     return bad;
 }

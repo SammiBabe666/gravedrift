@@ -26,7 +26,7 @@
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
 #define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
-#define ND_VERSION ND_EDITION ".1.2"      /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".2"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif
@@ -116,9 +116,10 @@ enum {                          /* global parameters */
     G_KMODE, G_KTRK, G_KSPLIT, G_KOCT,   /* GHOULBOX 2.1: HOME > KEYS, what the keys play (seq.c keyboard_block): OFF,
                                  * LAYER (the selected track and KTRK together) or SPLIT (KTRK below key 3 + KSPLIT);
                                  * KOCT KTRK's octave (0..4: -2..+2). Appended: FUN10's tail (project.c PROJ_KEYS_OFF) */
-    G_BLOOM, G_DDENS, G_DDRFT, G_DMOOD,   /* GRAVEDRIFT 4: BLOOM, the breathing room (bloom.c). It was GHOULBOX 2.3's EVOL; the
-                                 * other three were DREAM's too: nothing reads them, the ids stay. FUN10's tail
-                                 * (project.c PROJ_DREAM_OFF) */
+    G_BLOOM, G_HAND, G_DDRFT, G_DMOOD,   /* GRAVEDRIFT 4: BLOOM, the breathing room (bloom.c). It was GHOULBOX 2.3's EVOL;
+                                 * 4.2: HAND, the sequencer played by hand (seq.c hand_roll), was DREAM's DENS. The other two
+                                 * were DREAM's too: nothing reads them, the ids stay. FUN10's tail (project.c
+                                 * PROJ_DREAM_OFF, PROJ_HAND_OFF) */
     G_COUNT
 };
 
@@ -281,6 +282,10 @@ static uint32_t step_chance(const step_t *s) { return !s->probability ? 100u : s
 static void step_set_chance(step_t *s, uint32_t chance) { s->probability = (uint8_t)(chance >= 100u ? 0u : chance ? chance : 101u); }
 /* RATCH: a NOTE step plays its notes and hits this many times (1..4), in equal parts of the step; every older
  * pattern holds 0 there, x1 */
+/* SOFT (GRAVEDRIFT 4.2, STEP's FLAG): a step without an accent whose velocity is low. It is the velocity every step
+ * always had (96 when 0), so patterns, projects and backups hold it as they are; a note recorded that softly shows as it too */
+#define SOFT_VEL 48u
+static int step_soft(const step_t *s) { return !(s->flags & SF_ACCENT) && s->vel && s->vel <= SOFT_VEL + 8u; }
 static uint32_t step_ratchet(const step_t *s) { return ((s->flags & SF_RATCH) >> SF_RATCH_SH) + 1u; }
 static void step_set_ratchet(step_t *s, uint32_t hits)
 {

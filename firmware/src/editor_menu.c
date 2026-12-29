@@ -18,7 +18,7 @@ enum { ED_MENU_DESC = 72, ED_MENU_SET };
 enum { EDM_ENUM, EDM_INT };                            /* kind: names follow; or a unit (none yet) */
 static const uint8_t ED_MENU[][2] = {
     {MI_COLOR, 0}, {MI_STYLE, 1}, {MI_LARGE, 2}, {MI_ANIM, 3}, {MI_LEDS, 4}, {MI_HOLD, 5}, {MI_ACCEL, 6},
-    {MI_LATCH, 7}, {MI_BPMLOCK, 8}, {MI_LOWCUT, 9}, {MI_USB, 10}, {MI_SCENE, 12},                    /* SCENE: GHOULBOX 1.3's id */
+    {MI_LATCH, 7}, {MI_BPMLOCK, 8}, {MI_LOWCUT, 9}, {MI_USB, 10},                    /* (id 12 was GHOULBOX's SCENE, up to 4.1: kept free) */
 #if FELUCCA_CDC
     {MI_SERIAL, 11},                                   /* (GHOULBOX 2.4 builds without the console: no USB SERIAL, id 11 kept free) */
 #endif
@@ -38,6 +38,7 @@ static const uint8_t ED_MENU[][2] = {
 #if GB_BANKS
     {MI_PCH, 28},                                      /* PATTERN BANKS: PATTERN CH OFF / 1..16, MIDI */
 #endif
+    {MI_CLKOUT, 29},                                   /* GRAVEDRIFT 4.2: CLOCK OUT OFF / ON, MIDI */
 };
 #define ED_MENU_N NELEM(ED_MENU)
 
