@@ -507,7 +507,7 @@ static __attribute__((noinline)) void mix_spread(track_t *t, int32_t *b, uint32_
 {
     int32_t *d = spread_buf;
     uint32_t i;
-    int32_t lvl = LEVEL_Q12[t->p[P_LEVEL] & 127], pan = t->p[P_PAN], s = (t->p[P_SPRD] + 1) >> 1;
+    int32_t lvl = level_gain(t->trim, t->p[P_LEVEL]), pan = t->p[P_PAN], s = (t->p[P_SPRD] + 1) >> 1;
     int32_t pa = clamp(pan - s, -64, 63), pb = clamp(pan + s, -64, 63);
     int32_t gla = 4096 - (pa > 0 ? pa * 64 : 0), gra = 4096 + (pa < 0 ? pa * 64 : 0);
     int32_t glb = 4096 - (pb > 0 ? pb * 64 : 0), grb = 4096 + (pb < 0 ? pb * 64 : 0);
@@ -557,7 +557,7 @@ static void mix_part(track_t *t, uint32_t n)
     if (spread_on)
         mix_spread(t, b, n);
     else {
-        int32_t lvl = LEVEL_Q12[t->p[P_LEVEL] & 127], pan = t->p[P_PAN];
+        int32_t lvl = level_gain(t->trim, t->p[P_LEVEL]), pan = t->p[P_PAN];
         int32_t gl = 4096 - (pan > 0 ? pan * 64 : 0), gr = 4096 + (pan < 0 ? pan * 64 : 0);
         int32_t c = t->p[P_CHOR] * 258, d = t->p[P_DLY] * 258, r = t->p[P_REV] * 258, pk = t->peak;
         int32_t xmax = c > d ? c : d;
@@ -598,7 +598,7 @@ static __attribute__((noinline)) void scope_take_mix(uint32_t n)
 {
     uint32_t i;
     for (i = 1; i < n; i += 2u)                         /* (((x >> 2) * MASTER_FULL) >> 10 is x) */
-        scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)clamp(mix_l[i] + wet[i], -32767, 32767);
+        scope_buf[scope_w++ & (SCOPE_N - 1u)] = (int16_t)clamp((mix_l[i] + wet[i]) >> HEADROOM, -32767, 32767);
 }
 
 /* the master with the FX layer's effects between its level and master_out (perform.c) */
@@ -612,8 +612,8 @@ static __attribute__((noinline)) void perf_master(int32_t *out, uint32_t n)
     }
     tape_block(mix_l, mix_r, n);                        /* GHOULBOX: TAPE / CRSH, before MASTER */
     for (i = 0; i < n; i++) {
-        mix_l[i] = ((mix_l[i] >> 2) * mg) >> 10;
-        mix_r[i] = ((mix_r[i] >> 2) * mg) >> 10;
+        mix_l[i] = ((mix_l[i] >> 2) * mg) >> (10 + HEADROOM);
+        mix_r[i] = ((mix_r[i] >> 2) * mg) >> (10 + HEADROOM);
     }
     perf_block(mix_l, mix_r, n);
     for (i = 0; i < n; i++) {
@@ -652,8 +652,8 @@ static void mix_block(int32_t *out, uint32_t n)
     }
     tape_block(mix_l, mix_r, n);                        /* GHOULBOX: TAPE / CRSH, before MASTER */
     for (i = 0; i < n; i++) {
-        int32_t l = ((mix_l[i] >> 2) * mg) >> 10;
-        int32_t r = ((mix_r[i] >> 2) * mg) >> 10;
+        int32_t l = ((mix_l[i] >> 2) * mg) >> (10 + HEADROOM);
+        int32_t r = ((mix_r[i] >> 2) * mg) >> (10 + HEADROOM);
         master_out(&l, &r);
         out[2u * i] = l;
         out[2u * i + 1u] = r;

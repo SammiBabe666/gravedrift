@@ -26,7 +26,7 @@
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
 #define ND_EDITION "4"               /* the Nola Drift edition of it (pattern banks): ABOUT, the installer page */
-#define ND_VERSION ND_EDITION ".4.1"      /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".4.2"      /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif
@@ -345,6 +345,7 @@ typedef struct track {
     int16_t p[P_COUNT];
     uint8_t engine, preset;      /* engine: what the audio ISR renders */
     uint8_t eng_req;             /* engine the UI asked for (the ISR switches at a block start) */
+    int8_t trim;                 /* 4.4.2: the sounding engine and preset's own level, half dB (levels.c) */
     uint8_t user;                /* user preset slot + 1 the sound came from (UI), 0 = none */
     voice_t v[NVOICE];
     /* LFO */

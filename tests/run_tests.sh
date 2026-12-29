@@ -255,6 +255,8 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "GRAVEDRIFT 4.3: HOME > MUTATE, a pattern held until STOP" "$OUT/mutate_test"
     ${CC% -DGB_BANKS=0} -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/answer_test" tests/answer_test.c -lm
     run "ANSWER (GRAVEDRIFT 3.3): nothing written until kept, 4000 phrases, ties, scale, keep, undo, a pattern, playing, 7500 random moves" "$OUT/answer_test"
+    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/levels_test" tests/levels_test.c -lm
+    run "GRAVEDRIFT 4.4.2: every sound as loud as the others at 0 dB, four at once clear of the limiter" "$OUT/levels_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/haunt_test" tests/haunt_test.c -lm
     run "HAUNT and the Low Way screen (GRAVEDRIFT 3.2): a delete stays a delete, 0 is as without, quiet, gives way, REST; the screen's wake" "$OUT/haunt_test"
     $CC -O1 -w -DFELUCCA_FM4=1 -Ibuild/gen -Ifirmware/src -o "$OUT/digital_test" tests/digital_test.c -lm
@@ -311,14 +313,14 @@ if [ -f build/gen/felucca_tables.h ]; then
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/mod_test" tests/mod_test.c -lm
     mkdir -p build/mod_demo
     run "modulation matrix: off = bit-identical, the math, MIDI CC1 / CC11 / aftertouch, cost, demos" "$OUT/mod_test" build/mod_demo
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/sound14_test" tests/sound14_test.c -lm
+    $CC -O2 -w -DGB_EVEN=0 -Ibuild/gen -Ifirmware/src -o "$OUT/sound14_test" tests/sound14_test.c -lm
     mkdir -p build/sound14_demo
     run "sound items: matrix S&H / SLEW / DEPTH, ANALOG SYNC / SUB, SPREAD (bit for bit at 0, L / R, mono sum), cost, demos" \
         "$OUT/sound14_test" build/sound14_demo
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/slicer_test" tests/slicer_test.c -lm
     mkdir -p build/slicer_demo
     run "SLICER: no clicks, timing, sync with the sequencer, STUT, cost, demos" "$OUT/slicer_test" build/slicer_demo
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -Itests -o "$OUT/sample_sets_test" tests/sample_sets_test.c -lm
+    $CC -O2 -w -DGB_EVEN=0 -Ibuild/gen -Ifirmware/src -Itests -o "$OUT/sample_sets_test" tests/sample_sets_test.c -lm
     run "SAMPLE: the GHOULBOX CC0 sets (zones, loops, decay, flash)" "$OUT/sample_sets_test"
     run "SAMPLE: a missing CC0 set stops gen_samples.py (no set moves down a place)" python3 tests/gen_samples_missing_test.py
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/swing_test" tests/swing_test.c -lm
@@ -332,9 +334,9 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "TAPE / CRSH (GHOULBOX): off untouched, wow / flutter, high cut, hiss, bounded, crush, switch-on, cost" "$OUT/tape_test"
     $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/gurdy_test" tests/gurdy_test.c -lm
     run "GURDY (GHOULBOX): the drone on DRN, the trompette's strokes, one wheel, corners, cost, the crank" "$OUT/gurdy_test"
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/regress" tests/regress.c -lm
+    $CC -O2 -w -DGB_EVEN=0 -Ibuild/gen -Ifirmware/src -o "$OUT/regress" tests/regress.c -lm
     run "regression: golden renders, health, voices, CPU budget" "$OUT/regress" tests/golden.txt tests/cpu_baseline.txt
-    $CC -O2 -w -Ibuild/gen -Ifirmware/src -o "$OUT/union_test" tests/union_test.c -lm
+    $CC -O2 -w -DGB_EVEN=0 -Ibuild/gen -Ifirmware/src -o "$OUT/union_test" tests/union_test.c -lm
     run "engine memory (Felucca 1.5's, GHOULBOX): every switch between the engines with per-part state sounds as before (918 sequences)" \
         "$OUT/union_test" tests/union_golden.txt
     $CC -w -Ibuild/gen -Ifirmware/src -o "$OUT/descdump" tests/descdump.c -lm

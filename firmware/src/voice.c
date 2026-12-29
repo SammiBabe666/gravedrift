@@ -497,7 +497,7 @@ static void trk_all_off(track_t *t)
 #define XF_BLOCKS 4u                                    /* 4 x 32 samples: 2.9 ms */
 static void engine_block(track_t *t)
 {
-    uint32_t i, any = 0;
+    uint32_t i, any = 0, swap = 0;
     if (t->xf_on || t->eng_req != t->engine) {
         if (!t->xf_on) {
             for (i = 0; i < NVOICE; i++)
@@ -517,6 +517,7 @@ static void engine_block(track_t *t)
             v->env = v->env_out = 0;
         }
         t->engine = eng_idx(t->eng_req);
+        swap = 1;
         eng_mem_claim(t);                               /* its state region, before the waiting notes */
         t->xf_on = 0;
         t->nmono = 0;
@@ -531,6 +532,10 @@ static void engine_block(track_t *t)
     eng_mem_claim(t);                                   /* (an engine set directly: power-on, a test) */
     for (i = 0; i < 8u; i++)                            /* the engine's own values, for a later fade */
         t->pe_old[i] = t->p[P_E0 + i];
+    {                                                   /* 4.4.2 (levels.c): and its level */
+        int32_t to = trim_of(t->engine, t->preset, t->p[P_E0]), d = to - t->trim;
+        t->trim = (int8_t)(swap || d * d <= 16 ? to : t->trim + (d < 0 ? -4 : 4));
+    }
 }
 
 /* one control tick (CTL samples) of the amplitude envelope; returns Q15 */

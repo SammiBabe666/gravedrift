@@ -478,7 +478,7 @@ static int up_load(uint32_t k)
         for (i = 0; i < P_COUNT; i++)
             if (!param_kept(i))
                 t->p[i] = v[i];
-        t->preset = 0;
+        t->preset = (uint8_t)preset_near(r->engine, &t->p[P_E0]);   /* (4.4.2: the factory sound it came from, for its level) */
         fm1_irq_on();
         upf_track_load(t, k);                           /* FM6: the preset's own patch (up_fm6.c) */
     }

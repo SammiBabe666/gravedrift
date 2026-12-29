@@ -90,8 +90,9 @@ patterns do not work there.
 
 There are no drums. Pair it with a drum machine, or let it breathe.
 
-**Two choirs at once** can be loud enough to distort. Tap HOME until MIXER shows and turn **KNOB 1** (LEVEL) down on both, to
-about -16 to -20 dB, then turn the volume up.
+**How loud it all is (4.4.2):** every sound is evened out, so changing sounds doesn't make you jump, and four voices fit together
+without distorting. In the MIXER, **0 dB** is the normal level: leave every voice there, and set how loud it all is with MASTER.
+The mixer is for your own balance, above or below 0. To see it, tap HOME until MIXER shows; **KNOB 1** is LEVEL.
 
 **GLASS, knob by knob:** RUB is how fast the finger goes round, WET the squeak, RIM the edge of the tone, SHIV the shiver, and CHIP
 a chipped glass.
@@ -263,6 +264,11 @@ patterns alone.
 
 ## What changed
 
+**New in 4.4.2:** even levels. The sounds used to be as much as 29 dB apart, and four voices together could distort. Now all 92 are about
+as loud as each other, 0 dB in the mixer is where a voice starts, and MASTER sets the volume of it all. The sounds are quieter than
+before at the same MASTER, most of all the choirs, so turn it up. Your saved projects and patterns are not changed: a voice you had turned
+down stays down, and the mixer shows it 4 dB higher (what said -16 says -12). Turn it to 0 if you had it down only for the loudness.
+
 **New in 4.4.1:** it is easier to find your way around, with pattern switching inspired by the Roland P-6, on a synth. On [BANKS](#patterns) every white key loads its pattern. An empty one opens blank, ready to write in, and if you have changes that
 are not saved it asks first. BANKS now says which keys do what, and STEP says that PRESETS sets the note's length.
 
@@ -310,7 +316,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4.2` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |

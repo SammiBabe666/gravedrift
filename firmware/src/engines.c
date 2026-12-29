@@ -268,3 +268,4 @@ static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_
 };
 #define GB_SCENE (GB_SCENES[5].part)   /* (the scene up to 1.2: tests/descdump.c, tests/ghoulbox_shots.c) */
 static uint32_t trk_def_engine(uint32_t i) { return TRK_DEF[i % NPART][0]; }
+#include "levels.c"               /* each sound's trim (4.4.2) */
