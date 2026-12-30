@@ -1,5 +1,5 @@
 {
-  "what": "A haunted dungeon synth, made from GHOULBOX by Jason Persinger. Nola Drift adds her own voice as an instrument, old horns, an accordion, a bone flute and wine glasses, a reverb that blooms, 64 patterns in 4 banks, and a sequencer that answers your phrases and brings deleted notes back as ghosts.",
+  "what": "A haunted dungeon synth, made from GHOULBOX by Jason Persinger. SEANCE remembers what you play, recording or not. Nola Drift's own voice, old horns, an accordion, a bone flute and wine glasses, a blooming reverb, 64 patterns, a song mode, and a sequencer that answers, mutates and haunts.",
   "displayname": "GRAVEDRIFT",
   "author": "Nola Drift",
   "kinds": [
@@ -10,6 +10,7 @@
     "m-vave-fm-1"
   ],
   "play": "https://sammibabe666.github.io/gravedrift/webapp/emu/",
+  "editor": "https://sammibabe666.github.io/gravedrift/webapp/editor/",
   "image": "docs/card.png",
   "color": "#D86475",
   "sounds": "own: Scale Piano, Music Box and the Nola voices (Ahh, Ohh, Mmm, Breath), recorded by Nola Drift. CC0: all other samples, Versilian Studios VSCO-2 CE and VCSL",
