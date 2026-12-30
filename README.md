@@ -21,6 +21,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 - **[Bloom](#bloom):** one knob turns the reverb into a huge room that rises behind every note.
 - **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
 - **[Mutate](#mutate):** new versions of the rhythm you wrote. The original is always there to go back to.
+- **[Seance](#seance):** it remembers what you play when you are not recording. Hear it again, and keep it as a pattern.
 - **[Haunt](#haunt):** notes you delete come back now and then, as ghosts.
 - **[Song](#song):** put your patterns in order, and it plays them as one piece.
 - **[64 patterns](#patterns)** in 4 banks, switched while the music plays, from the keys or over MIDI. Inspired by the Roland P-6.
@@ -160,7 +161,7 @@ It says where it is going.
 
 ## Seance
 
-*It was listening all along.*
+*Speak, and it remembers. Every note you play leaves a ghost.*
 
 Everything you play is remembered, whether you were recording or not. When something good happens, go to SEANCE and keep it.
 There is nothing to switch on.
@@ -290,7 +291,7 @@ patterns alone.
 
 ## What changed
 
-**New in 4.5:** **[SEANCE](#seance)** remembers what you play when you are not recording, and turns it into a pattern if you want it.
+**New in 4.5: speak, and it remembers.** **[SEANCE](#seance)** remembers what you play when you are not recording, and turns it into a pattern if you want it.
 To make room, TENOR RECORD is gone; a song that used it plays BOWED PSALT. FOG VEIL is now made of BOWED PSALT too.
 
 **New in 4.4.2: leveled for jamming, mix to perfection.** The sounds used to be as much as 29 dB apart, and two loud ones together could distort. Now all 92 are about
@@ -346,7 +347,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.4.2` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
@@ -356,6 +357,7 @@ As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every
 | Answer | `answer.c`, `answer_ui.c` | `answer_test.c` |
 | Song | `song_ui.c`, `song_chain.c` | `song_test.c`, `ui_test.c` |
 | Mutate, kept while playing | `mutate.c`, `mutate_ui.c`, `hold.c` | `mutate_test.c` |
+| Seance | `seance.c`, `seance_ui.c` | `seance_test.c` |
 | Haunt | `haunt.c`, `haunt_ui.c` | `haunt_test.c` |
 | The Low Way screen | `lowway.c`, `tools/gen_drift_glyphs.py` | `haunt_test.c`, `ui_render.c` |
 | Backup | `editor_backup.c`, `web/fm1backup.js` | `banks_test.c`, `web/test_backup.mjs` |
