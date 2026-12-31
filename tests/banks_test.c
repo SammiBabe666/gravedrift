@@ -132,6 +132,34 @@ static int press_test(void)
       bad += check("6000 random presses, saves and answers: never a note lost or a pattern wrong", !wrong && asks > 800u); }
     return bad;
 }
+/* 4.5.1: the pattern on now erased: its notes go too, SAVE held brings them back; another one's leaves the notes alone */
+static void erase_sel(void) { ui.act = 3; octup(); octup(); }
+static int erase_test(void)
+{
+    int bad = 0, ok; char a[24], b[24]; uint32_t n;
+    BANKS_FLASH(); bank_boot(); bank_forget(); pb.kept = 0; ui.confirm = 0; ui.home = 0; go_title("BANKS"); bk_sel = 0; fill(0, 0); motion.count = 0;
+    key(white(1)); fill(40, 16); ui.act = 4; octup(); key(white(2)); fill(50, 8); ui.act = 4; octup(); key(white(1));
+    turn(EN_K3, 1); octup(); b[0] = 0; confirm_text(a, b);
+    bad += check("4.5.1 KNOB 3, OCT+: ERASE A02?, and how to undo", ui.confirm == CF_BANK_ERASE && str_eq(a, "ERASE A02?") && str_eq(b, "HOLD SAVE TO UNDO") && is(40, 16));
+    octdn(); bad += check("  no: nothing changed", bank_used(1) && is(40, 16) && pb.cur == 1);
+    erase_sel(); bad += check("  yes: erased, and the notes gone too", !bank_used(1) && blank() && pb.cur == 1 && !bank_dirty() && pb.kept);
+    seq_start(); run_ms(300); ok = song.playing && blank(); seq_stop(); run_ms(64); bad += check("  PLAY: silent", ok);
+    bank_back(); frame(); bad += check("SAVE held: the notes are back, not saved yet", is(40, 16) && pb.cur == 1 && !bank_used(1) && bank_dirty());
+    ui.act = 4; octup(); bad += check("  OCT+ saves them there again", holds(1, 40));
+    turn(EN_PRESET, 1); n = pb.swaps; octdn(); go_title("BANKS"); bk_sel = 2; erase_sel();
+    bad += check("another pattern erased: what is on now stays", !bank_used(2) && is(40, 16) && pb.cur == 1 && pb.swaps == (uint8_t)n && holds(1, 40));
+    trk[0].step[3].note[0] = 77; bk_sel = 1; erase_sel(); ok = blank(); bank_back(); frame();
+    bad += check("erased with changes not saved: they come back as they were", ok && trk[0].step[3].note[0] == 77 && pb.cur == 1);
+    ui.act = 4; bk_sel = 1; octup(); bank_forget(); bk_sel = 1; erase_sel();
+    bad += check("after a power-off, its own steps still on: gone too", !bank_used(1) && blank() && pb.cur == 1);
+    fill(60, 16); bk_sel = 0; ui.act = 4; octup(); bk_sel = 0; erase_sel(); bad += check("A01 is no exception", !bank_used(0) && blank());
+    fill(61, 16); key(white(5)); ok = ui.confirm == CF_BANK_LEAVE && ui.confirm_trk == 0u; octup(); bad += check("new notes in the erased one: asked about, saved", ok && holds(0, 61));
+    fill(62, 16); motion.count = 1; motion.event[0].place = 3; motion.event[0].param = P_REV; motion.event[0].value = 9; ui.act = 4; octup(); erase_sel(); ok = !motion.count; bank_back(); frame();
+    bad += check("the automation goes and comes back with them", ok && motion.count == 1 && is(62, 16)); motion.count = 0;
+    fill(63, 16); ui.act = 4; octup(); n = bk_seq; seq_start(); render(64); ui.act = 3; octup(); ok = !ui.confirm && bk_seq == n && is(63, 16) && bank_used(5); seq_stop(); run_ms(64);
+    bad += check("playing: nothing erased", ok);
+    return bad;
+}
 int main(void)
 {
     int bad = 0, ok; uint32_t i, k, n;
@@ -197,8 +225,9 @@ int main(void)
     seq_stop(); frame(); fill(30, 4); key(blk(3)); bk_sel = 63; ui.act = 4; octup();
     bad += check("over another pattern: asks", ui.confirm == CF_BANK_OVR); octup(); bad += check("yes: saved", pb.cur == 63);
     ui.act = 3; octup(); octup(); bad += check("ERASE asks, then empty", !bank_used(63));
+    bad += erase_test();
     /* playing: no write */
-    seq_start(); render(64); ui.act = 4; n = bk_seq; octup(); bad += check("playing: no save", bk_seq == n); seq_stop(); frame();
+    go_title("BANKS"); fill(30, 4); seq_start(); render(64); ui.act = 4; n = bk_seq; octup(); bad += check("playing: no save", bk_seq == n); seq_stop(); frame();
     /* the fullest patterns, all 64, exact */
     ok = 1;
     for (i = 0; i < PB_N; i++) {

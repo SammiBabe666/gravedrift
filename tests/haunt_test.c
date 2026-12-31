@@ -184,9 +184,15 @@ int main(void)
     fresh(); clear_all(); keep(); go_title("HAUNT"); frame(); n = haunt_count();
     turn(EN_K2, 1); ok = haunt_count() == n; turn(EN_K2, 1); turn(EN_K2, 1); turn(EN_K2, 1); frame();
     bad += check("HAUNT: REST: every ghost gone for good; the steps as they were", ok && n && !haunt_count() && same());
-    ok = lowway_min() == 2u; turn(EN_K3, -1); ok &= lowway_min() == 1u; turn(EN_K3, -1); ok &= !lowway_min(); turn(EN_K3, -1); ok &= !lowway_min();
-    for (i = 0; i < 9u; i++) turn(EN_K3, 1); ok &= lowway_min() == 20u; hs.save = 0; ui_lowway = 0;
-    bad += check("LOW WAY: 2 MIN to begin with; OFF 1 2 5 10 20", ok);
+    ok = lowway_min() == 2u; turn(EN_K3, -1); turn(EN_K3, 2); ok &= lowway_min() == 2u;
+    bad += check("4.5.1: KNOB 3 of HAUNT does nothing any more", ok);
+    hold(B_HOME); ui.menu_sel = MI_LOWWAY; frame(); ok = ui.menu == 1 && MI_TAB[MI_LOWWAY] == MTAB_SYSTEM && lowway_min() == 2u && str_eq(menu_vname(MI_LOWWAY, menu_get(MI_LOWWAY)), "2 MIN");
+    turn(EN_K1, -1); ok &= lowway_min() == 1u; turn(EN_K1, -1); ok &= !lowway_min() && str_eq(menu_vname(MI_LOWWAY, menu_get(MI_LOWWAY)), "OFF"); turn(EN_K1, -1); ok &= !lowway_min();
+    { static const uint8_t M[6] = {0, 1, 2, 5, 10, 20}; for (i = 1; i < 6u; i++) { turn(EN_K1, 1); ok &= lowway_min() == M[i] && menu_get(MI_LOWWAY) == i; } } turn(EN_K1, 1); ok &= lowway_min() == 20u;
+    ui_lowway = 200; ok &= menu_get(MI_LOWWAY) == 2u && lowway_min() == 2u; press(B_HOME); ui_lowway = 0;
+    bad += check("LOW WAY: MENU > SYSTEM, 2 MIN to begin with; OFF 1 2 5 10 20", ok && !ui.menu);
+    ui_home_view = 0; menu_put(MI_ANIM, 1); ok = !ui_home_view; menu_put(MI_ANIM, 2); ok &= !ui_home_view; ui_home_view = HV_TRACKS; menu_put(MI_ANIM, 0); ok &= ui_home_view == HV_TRACKS; ui_home_view = 0;
+    bad += check("4.5.1: ANIM leaves HOME as it is", ok);
 
     /* ---- the Low Way screen ---- */
     for (ok = 1, n = 0, i = 0; i < 11200u; i++) { uint32_t o = moth_open(i); ok &= o >= 88u && o <= 256u; n += o < 100u; }

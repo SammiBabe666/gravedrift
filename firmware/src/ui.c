@@ -384,8 +384,11 @@ static uint32_t layer_btn(void);
 /* FM operator pages belong to DIGITAL; they never appear on other instruments (without FELUCCA_FM4: never). SLICES:
  * a SLICE track's (ui_slice.c); LANES / LANES 2 a DRUM track's (its lane levels); OPERATOR, OP ENV, OPERATOR 2 an FM6
  * track's (its patch's operators, ui_fm6op.c) */
+static uint32_t pat_count(void);
 static int page_visible(uint32_t i)
 {
+    if (PAGES[i].graph == GR_PATS)                      /* GRAVEDRIFT 4.5.1: PHRASES, when a user sound holds a pattern */
+        return pat_count() != 0u;
     if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] >= P_LN0 && PAGES[i].id[0] <= P_LN7)
         return TSEL->eng_req % NENGINES == ENGI_DRUM;
     if (PAGES[i].graph >= GR_FMOP && PAGES[i].graph <= GR_FMENV)
@@ -1085,7 +1088,7 @@ static int pat_needs_confirm(const track_t *t)
 static uint32_t pat_pick(void)                   /* ui.ppick inside the list (user presets may be gone) */
 {
     uint32_t n = pat_count();
-    return ui.ppick < n ? ui.ppick : n - 1u;
+    return ui.ppick < n ? ui.ppick : n ? n - 1u : 0u;
 }
 
 /* SAVE > PHRASES LOAD: pattern n into track t, "LOADED 03 MELODY" */
@@ -1670,7 +1673,7 @@ static int act_ready(void)
     if (cur_page()->graph == GR_SONG)
         return song.playing || chain_busy() || chain_config.count || song_any();
     if (cur_page()->graph == GR_PATS)
-        return pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s];
+        return pat_count() && (pat_last[s] != pat_pick() + 1u || steps_sig(TSEL) != pat_sig[s]);
     if (cur_page()->graph == GR_ANSWER)
         return aw.have != 0u;
     if (cur_page()->graph == GR_MUTATE)

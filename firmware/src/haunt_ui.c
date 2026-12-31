@@ -7,12 +7,11 @@
  * A note put back where its ghost was: the ghost is gone. A note moved by pitch, or tied over, leaves none. */
 #define ui_lowway (favorites.factory[15][8])  /* the Low Way screen (lowway.c): 0 = 2 MIN, 1 OFF, 2.. LW_MIN (a byte no engine uses) */
 static const uint8_t LW_MIN[6] = {2, 0, 1, 5, 10, 20};     /* the byte's minutes, .. */
-static const uint8_t LW_ORD[6] = {1, 2, 0, 3, 4, 5};       /* .. and the bytes as the knob goes: OFF 1 2 5 10 20 */
+static const uint8_t LW_ORD[6] = {1, 2, 0, 3, 4, 5};       /* .. and the bytes as MENU > SYSTEM > LOW WAY goes: OFF 1 2 5 10 20 */
 static gh_step_t gh_was[NTRK][NSTEP] __attribute__((section(".pool")));
 static struct {
     uint8_t skip;                            /* bit t: track t's steps are taken as they are, no ghosts of the change */
     uint8_t swaps;                           /* pb.swaps last seen (a pattern switched) */
-    uint8_t save;                            /* the Low Way setting changed: saved once the page is left */
     uint8_t rest;                            /* detents of the REST knob so far */
 } hs;
 static void ui_message(const char *s);
@@ -45,10 +44,6 @@ static uint32_t haunt_count(void)
 static void haunt_scan(void)
 {
     uint32_t i, j, k;
-    if (hs.save && !(cur_page()->graph == GR_HAUNT && !ui.home)) {
-        hs.save = 0;
-        settings_save();                               /* (while playing: once stopped) */
-    }
     if (hs.swaps != pb.swaps) {
         hs.swaps = pb.swaps;
         haunt_forget();
@@ -77,5 +72,13 @@ static void haunt_scan(void)
         haunt_forget();
 }
 static uint32_t lowway_min(void) { return LW_MIN[ui_lowway < NELEM(LW_MIN) ? ui_lowway : 0u]; }
-/* the page's knobs: 1 HAUNT, 2 REST (turned a little either way: every ghost gone for good), 3 the Low Way screen */
+static uint32_t lowway_get(void)                       /* the menu's value (menu_items.c LWAY_N; an unknown byte: 2 MIN) */
+{
+    uint32_t i, b = ui_lowway < NELEM(LW_ORD) ? ui_lowway : 0u;
+    for (i = 0; LW_ORD[i] != b; i++)
+        ;
+    return i;
+}
+static void lowway_put(uint32_t v) { ui_lowway = LW_ORD[v % NELEM(LW_ORD)]; }
+/* the page's knobs: 1 HAUNT, 2 REST (turned a little either way: every ghost gone for good) */
 static void haunt_knob(uint32_t slot, int32_t steps);

@@ -229,7 +229,6 @@ static void lowway_end(void)
 }
 static void haunt_knob(uint32_t slot, int32_t steps)   /* (haunt_ui.c) */
 {
-    uint32_t i;
     if (slot == 0u) {
         hn.amt = (uint8_t)clamp(hn.amt + steps * 5, 0, 100);
     } else if (slot == 1u) {
@@ -239,10 +238,5 @@ static void haunt_knob(uint32_t slot, int32_t steps)   /* (haunt_ui.c) */
         hs.rest = 0;
         memset(gh, 0, sizeof gh);
         ui_message("LAID TO REST");
-    } else if (slot == 2u) {
-        for (i = 0; i < NELEM(LW_ORD) - 1u && LW_ORD[i] != ui_lowway; i++)
-            ;
-        ui_lowway = LW_ORD[clamp((int32_t)i + (steps > 0 ? 1 : -1), 0, (int32_t)NELEM(LW_ORD) - 1)];
-        hs.save = 1;
     }
 }

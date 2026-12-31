@@ -335,6 +335,22 @@ static void bank_knob(uint32_t slot, int32_t s)
     else if (slot == 1u)
         bk_sel = (uint8_t)clamp((int32_t)bk_sel + s, 0, PB_N - 1);
 }
+/* GRAVEDRIFT 4.5.1: the pattern on now was erased: its notes go too, and it is there blank, as an empty one opens. They are
+ * kept as a switch keeps unsaved work: SAVE held brings them back (bank_back) */
+static void bank_wipe(uint32_t id)
+{
+    uint32_t f;
+    pb.armed = PB_IDLE;
+    bk_from_keep = 0;
+    bank_new(&chain.source[0]);
+    pb.next = (uint8_t)id;
+    pb.dirty = (uint8_t)(!bank_blank() || motion.count);
+    RING_PUBLISH();
+    f = motion_guard();
+    pb_swap(0);
+    motion_unguard(f);
+    bank_sync();
+}
 /* the write itself (after the dialog, over another pattern): q = 0 erases */
 static int bank_put(uint32_t id, int erase)           /* 1 done */
 {
@@ -345,22 +361,22 @@ static int bank_put(uint32_t id, int erase)           /* 1 done */
     }
     if (!erase)
         pb_capture(&chain.source[0]);
-    rc = erase && !bank_stored(id) ? 0u : bank_write(id, erase ? 0 : &chain.source[0]);   /* (A01 as it came: nothing there) */
+    else if (pb.cur >= PB_N && !bank_fetch(id, &chain.source[1]) && bank_same(&chain.source[1]))
+        pb.cur = (uint8_t)id;                         /* (after a power-off: the steps here are this pattern's) */
+    rc = erase && !bank_stored(id) ? 0u : bank_write(id, erase ? 0 : &chain.source[0]);  
     if (rc) {
         ui_message(rc == 2u ? "PATTERN TOO FULL" : "SAVE ERROR");
         return 0;
     }
     if (erase) {
-        if (pb.cur == id) {                           /* (its steps play on, unsaved now) */
-            pb.cur = PB_NONE;
-            bk_sig = 0;
-        }
+        if (pb.cur == id)
+            bank_wipe(id);
     } else {
         pb.cur = (uint8_t)id;
         bk_sig = bank_sig();
         bk_edited = 0;
     }
-    bank_say(id, erase ? id ? " ERASED" : " AS IT CAME" : " SAVED");
+    bank_say(id, erase ? " ERASED" : " SAVED");
     ui.force = 1;
     return 1;
 }

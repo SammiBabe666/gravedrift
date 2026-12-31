@@ -39,6 +39,7 @@ static const uint8_t ED_MENU[][2] = {
     {MI_PCH, 28},                                      /* PATTERN BANKS: PATTERN CH OFF / 1..16, MIDI */
 #endif
     {MI_CLKOUT, 29},                                   /* GRAVEDRIFT 4.2: CLOCK OUT OFF / ON, MIDI */
+    {MI_LOWWAY, 30},                                   /* GRAVEDRIFT 4.5.1: LOW WAY OFF / 1 .. 20 MIN, SYSTEM */
 };
 #define ED_MENU_N NELEM(ED_MENU)
 

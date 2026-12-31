@@ -856,7 +856,7 @@ static void edit_param(uint32_t slot, int32_t steps)
         mutate_knob(slot, steps);
         return;
     }
-    if (pg->graph == GR_HAUNT) {                          /* KNOB 1 HAUNT, 2 REST, 3 the Low Way screen */
+    if (pg->graph == GR_HAUNT) {                          /* KNOB 1 HAUNT, 2 REST */
         haunt_knob(slot, steps);
         return;
     }
@@ -867,7 +867,7 @@ static void edit_param(uint32_t slot, int32_t steps)
     }
     if (pg->graph == GR_PATS) {                          /* KNOB 1 the pattern */
         if (slot == 0u)
-            ui.ppick = (uint8_t)clamp((int32_t)pat_pick() + steps, 0, (int32_t)pat_count() - 1);
+            ui.ppick = pat_count() ? (uint8_t)clamp((int32_t)pat_pick() + steps, 0, (int32_t)pat_count() - 1) : 0u;
         return;
     }
     if (fop_page(pg->graph)) {                           /* FM6's operators: KNOB 1 OP, 2..4 its bytes (ui_fm6op.c) */
@@ -914,6 +914,7 @@ static void act_do(void)
     }
     if (cur_page()->graph == GR_PATS) {
         if (chain_busy()) { ui_message("STOP TO EDIT"); return; }
+        if (!pat_count()) { ui_message("NO PATTERNS"); return; }   /* (4.5.1: the editor erased the last one meanwhile) */
         if (pat_needs_confirm(TSEL))                      /* the user's steps: the dialog */
             confirm_open(CF_LOAD_PAT, song.sel);
         else                                              /* empty, or a pattern loaded and untouched */
@@ -1806,7 +1807,7 @@ static void ui_input(void)
         }
         if (ui.home || pg->scope == SC_STEP || pg->scope == SC_TRK || page_desc(pg, k, &hv) ||
             ((pg->graph == GR_USER || pg->graph == GR_MOD || pg->graph == GR_PATS) && k == 0u)
-            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 3u) || (pg->graph == GR_ANSWER && k != 1u) || (pg->graph == GR_MUTATE && k < 3u) || pg->graph == GR_SEANCE || fop_page(pg->graph)) {   /* (not an empty
+            || pg->graph == GR_SONG || ((pg->graph == GR_SLICES || pg->graph == GR_BANKS) && k < 2u) || (pg->graph == GR_HAUNT && k < 2u) || (pg->graph == GR_ANSWER && k != 1u) || (pg->graph == GR_MUTATE && k < 3u) || pg->graph == GR_SEANCE || fop_page(pg->graph)) {   /* (not an empty
                                                                                                           * column) */
             ui.hot_col = (uint8_t)k;
             ui.hot_t = 40;

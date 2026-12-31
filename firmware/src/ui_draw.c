@@ -1045,8 +1045,9 @@ static void draw_columns(void)
     }
     if (cur_page()->graph == GR_PATS) {                  /* PAT, then LOAD (a GO button) */
         uint32_t n = pat_count(), k = pat_pick();
-        char tag[4], nm[13];
-        pat_label(k, tag, nm);
+        char tag[4] = "-", nm[13];
+        if (n)
+            pat_label(k, tag, nm);
         draw_column(0, "PAT", tag, "", VAL(0u), (int32_t)k * 1000 / (int32_t)(n > 1u ? n - 1u : 1u), ICON_X_PATTERN);
         draw_act_column(1, "LOAD", T_THEME, ICON_AUTO);
         draw_column(2, "", "", "", T_THEME, -1, ICON_AUTO);
@@ -1109,14 +1110,12 @@ static void draw_columns(void)
         draw_column(3, "TO", val, "", VAL(3u), -1, ICON_X_FOLDER);
         return;
     }
-    if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST), the Low Way screen */
-        uint32_t m = lowway_min();
+    if (cur_page()->graph == GR_HAUNT) {                 /* GRAVEDRIFT 3.2: HAUNT, the ghosts (REST) */
         fmt_int(val, hn.amt);
         draw_column(0, "HAUNT", hn.amt ? val : "OFF", hn.amt ? "%" : "", VAL(0u), (int32_t)hn.amt * 10, ICON_X_EYE);
         fmt_int(val, (int32_t)haunt_count());
         draw_column(1, "REST", val, "", VAL(1u), -1, ICON_NONE);
-        fmt_int(val, (int32_t)m);
-        draw_column(2, "LOW WAY", m ? val : "OFF", m ? "MIN" : "", VAL(2u), -1, ICON_X_STAR);
+        draw_column(2, "", "", "", T_THEME, -1, ICON_AUTO);
         draw_column(3, "", "", "", T_THEME, -1, ICON_AUTO);
         return;
     }
@@ -1429,6 +1428,8 @@ static void confirm_text(char *a, char *b)
         str_cpy(a, ui.confirm == CF_BANK_OVR ? "OVERWRITE " : "ERASE ", 24);
         bank_name(a + str_len(a), k % PB_N);
         str_cpy(a + str_len(a), "?", 2);
+        if (ui.confirm == CF_BANK_ERASE && k == pb.cur && !bank_blank())
+            str_cpy(b, "HOLD SAVE TO UNDO", 24);       /* (4.5.1: its notes go too, and can come back) */
         break;
     case CF_BANK_LEAVE:                              /* 4.4.1 (bank_ui.c bank_press) */
         if (k == bk_to && pb.cur >= PB_N) {
@@ -1586,7 +1587,8 @@ static void ui_draw_page(uint32_t counting)
     }
     if (!ui.home && !page_visible(ui.page)) {          /* an OP page of a track that is not DIGITAL (without
                                                          * FELUCCA_FM4: any track): EDIT 1 */
-        ui.page = (uint8_t)page_first(FAM_EDIT);
+        ui.page = (uint8_t)(cur_page()->graph == GR_PATS ? ui.page - 1u : page_first(FAM_EDIT));   /* (4.5.1: PHRASES, its last
+                                                         * pattern erased in the editor: USER, the one before it) */
         page_entered();
     }
     cursor_fix();

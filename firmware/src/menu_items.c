@@ -19,6 +19,7 @@ enum { MI_COLOR, MI_STYLE, MI_LARGE, MI_ANIM, MI_LEDS, MI_SCROFF, MI_SCOPE, MI_H
 #endif
        MI_CLKOUT,                                      /* GRAVEDRIFT 4.2: CLOCK OUT, MIDI */
        MI_SLEEP,
+       MI_LOWWAY,                                      /* GRAVEDRIFT 4.5.1: LOW WAY, SYSTEM (up to 4.5 HOME > HAUNT's KNOB 3) */
 #if FELUCCA_CDC
        MI_SERIAL,
 #endif
@@ -40,7 +41,7 @@ static const char *const MI_NAME[MI_COUNT] = {"COLOR", "STYLE", "LARGE", "ANIM",
 #if GB_BANKS
                                               "PATTERN CH",
 #endif
-                                              "CLOCK OUT", "SLEEP",
+                                              "CLOCK OUT", "SLEEP", "LOW WAY",
 #if FELUCCA_CDC
                                               "USB SERIAL",
 #endif
@@ -73,6 +74,7 @@ static const uint8_t MI_TAB[MI_COUNT] = {
 #endif
     MTAB_MIDI,                                                              /* CLOCK OUT (GRAVEDRIFT 4.2) */
     MTAB_SYSTEM,                                                            /* SLEEP (GHOULBOX 2.4) */
+    MTAB_SYSTEM,                                                            /* LOW WAY (GRAVEDRIFT 4.5.1) */
 #if FELUCCA_CDC
     MTAB_SYSTEM,                                                            /* USB SERIAL */
 #endif
@@ -169,6 +171,10 @@ static const menu_flag_t *menu_flag(uint32_t row)
     return 0;
 }
 
+/* LOW WAY (haunt_ui.c, lowway.c): its times as the menu steps them */
+static const char *const LWAY_N[6] = {"OFF", "1 MIN", "2 MIN", "5 MIN", "10 MIN", "20 MIN"};
+static uint32_t lowway_get(void);
+static void lowway_put(uint32_t v);
 /* a row's value as 0..menu_n(row) - 1 in the order the menu steps it (LEDS: OFF DIM LO DIM HI INV, LEDS_MENU) */
 static uint32_t menu_n(uint32_t row)
 {
@@ -178,7 +184,7 @@ static uint32_t menu_n(uint32_t row)
 #if GB_BANKS
            row == MI_PCH ? PCH_N :
 #endif
-           row == MI_SLEEP ? SLEEP_N : 2u;
+           row == MI_SLEEP ? SLEEP_N : row == MI_LOWWAY ? NELEM(LWAY_N) : 2u;
 }
 static uint32_t menu_get(uint32_t row)
 {
@@ -196,6 +202,7 @@ static uint32_t menu_get(uint32_t row)
 #endif
     case MI_SLEEP: return sleep_get();                 /* (GHOULBOX 2.4; another value: OFF) */
     case MI_SCROFF: return scr_get();
+    case MI_LOWWAY: return lowway_get();
     case MI_ANIM: return ui_prefs & PREF_ANIM_OFF ? 1u : (ui_idle & 1u) ? 2u : 0u;
     case MI_HOME: return (uint32_t)home_tracks();
     case MI_CLICK: case MI_CLKLVL: case MI_COUNTIN: return rp_get(row - MI_CLICK);
@@ -232,6 +239,7 @@ static const char *menu_vname(uint32_t row, uint32_t v)
     case MI_CLKLVL: return CLKLVL_N[v % 3u];
     case MI_COUNTIN: return COUNTIN_N[v % 3u];
     case MI_SCROFF: return SCROFF_N[v % NELEM(SCROFF_N)];
+    case MI_LOWWAY: return LWAY_N[v % NELEM(LWAY_N)];
     case MI_ANIM: return ANIM_N[v % 3u];
     case MI_HOME: return HOME_N[v % HV_COUNT];
     case MI_LEDS: return LEDS_NAME[LEDS_MENU[v % LEDS_COUNT]];
@@ -278,10 +286,12 @@ static void menu_put(uint32_t row, uint32_t v)
     case MI_PCH: pch_put(v); break;
 #endif
     case MI_SLEEP: ui_sleep = (uint8_t)v; scrn.idle = fm1_ms; break;   /* (the time counts from the change: the editor's too) */
+    case MI_LOWWAY: lowway_put(v); break;              /* (as SCREEN OFF) */
     case MI_SCROFF: scr_put(v); break;                 /* (read every frame: ui.c scr_frame) */
     case MI_ANIM:                                      /* (read where they are used, every frame) */
         ui_prefs = (uint8_t)(v == 1u ? ui_prefs | PREF_ANIM_OFF : ui_prefs & ~PREF_ANIM_OFF);
         ui_idle = (uint8_t)(v == 2u ? ui_idle | 1u : ui_idle & ~1u);
+        break;                                         /* (GRAVEDRIFT 4.5.1: missing until now: ANIM set HOME too) */
     case MI_HOME:                                      /* (another look: HOME drawn anew) */
         ui_home_view = (uint8_t)(v ? HV_TRACKS : HV_SCOPE);
         ui.force = 1;

@@ -178,11 +178,17 @@ static uint32_t eng_step(uint32_t e, int32_t dir)
  * only suggests one with PAT(n), loading a sound never touches the steps. Absolute notes, loaded as they
  * are (DRUM plays them as GM drums, SLICE as slices; SCL TRANS and OCT transpose): 0 = rest;
  * flags 1 = accent, 2 = slide, 4 = tie (holds the previous note). Names: at most 8 characters */
+/* GRAVEDRIFT 4.5.1: none in the firmware any more. PHRASES lists the user sounds that hold a pattern, and is there only when
+ * one does (ui.c page_visible). They stay for the host tests, as the scenes below (GB_TEST_SCENES) */
+#ifndef GB_TEST_SCENES
+#define GB_TEST_SCENES 0
+#endif
 #define T_ 4
 static const struct {
     const char *name;
     uint8_t note[16], flags[16];
 } PATTERNS[] = {
+#if GB_TEST_SCENES
     {"ACID", {45, 45, 57, 45, 0, 48, 45, 55, 45, 0, 57, 52, 45, 48, 0, 50},          /* 1 */
      {1, 0, 2, 0, 0, 0, 1, 2, 0, 0, 1, 0, 0, 2, 0, 1}},
     {"OFFBEAT", {0, 36, 0, 36, 0, 36, 0, 48, 0, 36, 0, 36, 0, 39, 0, 43},          /* 2 bass */
@@ -234,9 +240,16 @@ static const struct {
     /* GHOULBOX 1.2: for the DRUM engine's CRYPT kit (GM notes: its FRAME, SHAKR, TIMP, ROPE, SLAP lanes) */
     {"TOMBBEAT", {36, 42, 0, 42, 45, 42, 36, 42, 36, 42, 45, 45, 38, 42, 39, 42},       /* 22 a procession */
      {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0}},
+#else
+    {"", {0}, {0}},
+#endif
 };
 #undef T_
+#if GB_TEST_SCENES
 #define NPATTERNS (sizeof PATTERNS / sizeof PATTERNS[0])
+#else
+#define NPATTERNS 0u                  /* (the empty row above is never read: the compiler drops it) */
+#endif
 
 /* the parts at power-on (engine, preset, PATTERNS[n - 1] in the sequencer, 0 = empty: all are): bass, pad, lead, drums */
 static const uint8_t TRK_DEF[NPART][3] = {{0, 4, 0}, {ENGI_FM6, 4, 0}, {3, 0, 0}, {ENGI_DRUM, 0, 0}}; /* ANALOG ACID,
@@ -245,9 +258,6 @@ static const uint8_t TRK_DEF[NPART][3] = {{0, 4, 0}, {ENGI_FM6, 4, 0}, {3, 0, 0}
  * minor, 1/8 steps, HALL (ui.c gb_scene_load). 1.3 .. GRAVEDRIFT 4.1: MENU > SYSTEM > SCENE picked one. The patterns are the dungeon nine (PATTERNS[n - 1]) */
 /* GRAVEDRIFT 4.2: HOME > SCENES and MENU > SYSTEM > SCENE are gone, and the scenes with them: only the first is in the
  * firmware. The others stay for the host tests, as music to test with (GB_TEST_SCENES) */
-#ifndef GB_TEST_SCENES
-#define GB_TEST_SCENES 0
-#endif
 #define GB_NSCENE (GB_TEST_SCENES ? 6u : 1u)
 static const struct { const char *name; uint8_t bpm, tape, part[NPART][3]; } GB_SCENES[GB_NSCENE] = {
     {"DRIFT", 72, 0, {{ENGI_PHYS, 8, 0}, {5, 2, 0}, {ENGI_LUNG, 0, 0}, {ENGI_BONE, 0, 0}}},   /* GRAVEDRIFT 4, the default (0,

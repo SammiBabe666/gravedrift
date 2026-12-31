@@ -225,6 +225,9 @@ The FM-1's keys do not feel how hard you press. These two bring that back to a s
 - **It asks first.** Stopped, with changes that are not saved, a key asks: SAVE A02 FIRST? OCT+ saves, then loads the other one. OCT- loads it
   without saving. While playing it never asks, because nothing can be saved then.
 - **A copy.** Stop, turn KNOB 2 to another pattern (the red line moves, nothing loads), press OCT+. It asks before it writes over one.
+- **Erasing one.** Press STOP, and press the pattern's white key. Turn **KNOB 3** right, until the bottom of the screen says OCT+ ERASE. Press **OCT+**,
+  and OCT+ again for yes. If it is the pattern you are on, its notes go too, and the pattern is empty. Changed your mind? Hold **SAVE** on this page before you
+  switch off, and the notes are back; press OCT+ to save them again.
 - **A safety net.** Hold SAVE on BANKS to bring back steps you switched away from without saving.
 - **Over MIDI.** Program changes 0 to 63 are A01 to D16, the same range the Roland P-6 uses for its 64 patterns. The
   channel is MENU › MIDI › PATTERN CH: 9 to begin with, 1 to 16, or OFF.
@@ -274,7 +277,7 @@ Switch the FM-1 off and on, and the sounds, knobs, steps and tempo are as you le
 
 Left alone for two minutes, the FM-1 goes dark: Nola Drift's moth, one of 111 lines from her
 [Low Way](https://noladrift.com/the-low-way/), and one of her Drift Glyphs. It comes while music plays, too. Touch anything and the page is back, and that key, button
-or knob does its normal job. On HOME › HAUNT, **KNOB 3** sets the time: OFF, 1, 2, 5, 10 or 20 minutes. SCREEN OFF in the menu
+or knob does its normal job. To set the time, hold HOME for the menu, turn ALGORITHM to the SYSTEM tab, turn PRESETS to **LOW WAY**, and turn KNOB 1: OFF, 1, 2, 5, 10 or 20 minutes. SCREEN OFF in the menu
 still works, and turns the screen off completely.
 
 ## Colours
@@ -290,6 +293,15 @@ Open the web editor, connect, and on the Settings tab press *Save backup*. It sa
 patterns alone.
 
 ## What changed
+
+**New in 4.5.1: only what belongs here.**
+
+- **The ready-made patterns are gone.** What GRAVEDRIFT plays is what you wrote. SAVE has a PHRASES page only if you saved a sound of your own with a
+  pattern in it.
+- **Erasing a pattern erases it.** Its notes used to play on. [How to](#patterns), and how to undo it.
+- **SPREAD is on EDIT › VOICE 2**, beside PAN, and VOICE 3 is gone. MUTE is in the MIXER.
+- **The Low Way screen's time is in the menu:** MENU › SYSTEM › LOW WAY. It was on HAUNT. Your setting stays.
+- **Fixed:** changing ANIM in the menu also changed what HOME shows.
 
 **New in 4.5: speak, and it remembers.** **[SEANCE](#seance)** remembers what you play when you are not recording, and turns it into a pattern if you want it.
 To make room, TENOR RECORD is gone; a song that used it plays BOWED PSALT. FOG VEIL is now made of BOWED PSALT too.
