@@ -55,6 +55,9 @@ You need an FM-1, a USB cable that carries data, and Chrome or Edge on a compute
 install fails and the FM-1 no longer starts, recovering it needs a
 [Transporter](https://github.com/kurogedelic/FM-1-transporter).
 
+**Older and newer FM-1s.** FM-1s sold since autumn 2026 have a different memory chip, and firmware that only knows the older one cannot save on them.
+GRAVEDRIFT knows both. Nola Drift's own FM-1, the one it is tested on, is a newer one: it has the M-VAVE logo under the screen.
+
 **What it takes away.** The three user sample slots (USR1 to USR3): the patterns live in their space. Samples uploaded there are lost once you
 save patterns.
 
