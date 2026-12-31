@@ -263,6 +263,16 @@ On SEQ › STEP, turn **KNOB 1** to your note, then turn **PRESETS**: right for 
 stops at the next note and never writes over one. In step recording it works on the note you just entered.
 While stopped, the bottom of the screen says so when you are on a note (4.4.1).
 
+## A count-in before you record
+
+Four clicks (or eight) before recording starts, so you can get your hands ready. It is off until you turn it on:
+
+1. Hold **HOME** for the menu, turn ALGORITHM to the **AUDIO** tab, and turn PRESETS to **COUNT-IN**.
+2. Turn **KNOB 1** right, for 1 BAR or 2 BARS. Tap HOME to leave.
+3. Stopped, tap **REC**. The screen counts 4 3 2 1, and recording starts after the 1. PLAY stops it.
+
+It only counts when the track is set to record: PLAY alone starts at once. On SEQ › STEP, REC lets you write steps, so press PLAY after it for the count.
+
 ## Chords on a step
 
 On SEQ › STEP, stopped, with REC on, hold up to 4 keys together: they all go on that step. Let go, and it moves to the next.
@@ -318,6 +328,7 @@ patterns alone.
 - **Erasing a pattern erases it.** Its notes used to play on. [How to](#patterns), and how to undo it.
 - **SPREAD is on EDIT › VOICE 2**, beside PAN, and VOICE 3 is gone. MUTE is in the MIXER.
 - **The Low Way screen's time is in the menu:** MENU › SYSTEM › LOW WAY. It was on HAUNT. Your setting stays.
+- **The count-in works whatever CLK says.** It was skipped when CLK followed another machine. [How to](#a-count-in-before-you-record).
 - **A one-note sound says so.** Hold several keys on a step, and the screen tells you how to set the track to POLY. [How to](#chords-on-a-step).
 - **Fixed:** changing ANIM in the menu also changed what HOME shows.
 - **The arpeggiator plays when you switch it on.** Tap ARP and turn KNOB 1. It used to play one note and wait if CLK (HOME › CLOCK) followed another machine that

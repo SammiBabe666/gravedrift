@@ -406,6 +406,29 @@ static int voice_on(uint32_t note)
     for (i = 0; i < NVOICE; i++) if (trk[0].v[i].active && trk[0].v[i].gate && trk[0].v[i].note == note) return 1;
     return 0;
 }
+/* GRAVEDRIFT 4.5.1: PLAY here counts in with CLK on another machine's clock too (none coming), on our own BPM; that machine's
+ * own Start begins at once, a Stop cancels it */
+static void count_in_ext(void)
+{
+    uint32_t c, k, ok, start;
+    for (c = 1; c <= 2u; c++) {
+        fresh(); grid_track(); song.g[G_BPM] = 120; song.g[G_CLOCK] = (int16_t)c; cin_bars = 1; run(2); nb = 0;
+        song.rec = 1u; transport_req = 1;
+        run(ceil_div((uint64_t)QB * 7u, CTL));
+        clicks(0);
+        start = step_block(0, 0);
+        ok = start == ceil_div((uint64_t)4u * QB, CTL) && nc == 4u && song.playing && midi_clock.own;
+        for (k = 0; k < start; k++) ok &= !blk_play[k];
+        check(c == 1u ? "4.5.1: CLK USB, nothing coming: PLAY counts 4 beats in, then plays" : "4.5.1: CLK TRS, nothing coming: the same", ok);
+    }
+    fresh(); grid_track(); song.g[G_CLOCK] = 1; cin_bars = 1; run(2); song.rec = 1u; transport_req = 1; run(40);
+    ok = cin_left == 4u;
+    midi_in_event(0x0Fu | 0xFAu << 8); run(1);
+    check("  the other machine's Start meanwhile: it plays at once", ok && song.playing && !cin_left);
+    fresh(); grid_track(); song.g[G_CLOCK] = 1; cin_bars = 1; run(2); song.rec = 1u; transport_req = 1; run(40); transport_req = 2; run(20);
+    check("  STOP cancels it", !cin_left && !song.playing);
+    song.g[G_CLOCK] = 0;
+}
 static void count_in_notes(void)
 {
     uint32_t start = ceil_div(4u * QB, CTL), last = ceil_div(3u * QB, CTL), half = ceil_div(3u * QB + QB / 2u, CTL);
@@ -494,9 +517,13 @@ static void ext_clock(void)
     fresh(); grid_track();
     song.g[G_CLOCK] = 1; cin_bars = 1; song.rec = 1u;
     run(2);
-    transport_req = 1;                                 /* PLAY on the FM-1 with CLK EXT: as a Start, no count-in */
+    transport_req = 1;                                 /* PLAY on the FM-1 with CLK EXT: counted in since GRAVEDRIFT 4.5.1 */
     run(2);
-    check("external clock: PLAY on the FM-1 starts as before (as a Start), never a count-in", song.playing && !seq_counting());
+    check("external clock: PLAY on the FM-1 counts in", !song.playing && seq_counting());
+    fresh(); grid_track(); song.g[G_CLOCK] = 1; cin_bars = 0; song.rec = 1u; run(2); transport_req = 1; run(2);
+    check("  with COUNT-IN OFF it starts at once, as a Start", song.playing && !seq_counting());
+    fresh(); grid_track(); song.g[G_CLOCK] = 1; cin_bars = 1; run(2); transport_req = 1; run(2);
+    check("  and with no track armed", song.playing && !seq_counting());
 }
 
 int main(void)
@@ -508,6 +535,7 @@ int main(void)
     usb_clean();
     scope();
     count_in();
+    count_in_ext();
     count_in_notes();
     ext_clock();
     printf(bad ? "click: %d FAILED\n" : "click: all passed\n", bad);

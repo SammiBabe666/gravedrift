@@ -323,8 +323,8 @@ static volatile uint32_t beat_pos, beat_n;      /* samples into the beat, the be
  * the internal clock counts cin_total beats first (1 or 2 bars, clicked whatever CLICK is), then
  * starts the sequencer at step 1 exactly that many beats later (song.playing stays 0 until then: nothing plays or
  * records; the keys sound). A note into an armed track in the count-in's last eighth (the second half of its last
- * beat) is recorded onto step 1 when it starts (cin_keep, cin_flush), held on or let go as it was. An external clock
- * never counts in (its Start starts). STOP (seq_stop) cancels it. */
+ * beat) is recorded onto step 1 when it starts (cin_keep, cin_flush), held on or let go as it was. The other
+ * machine's Start (CLK USB, TRS) never counts in; PLAY here does (GRAVEDRIFT 4.5.1). STOP (seq_stop) cancels it. */
 #define CLK_START 0xFFFFFFFFu
 static uint32_t clk_pos = CLK_START, clk_step;  /* samples into the 1/16 step, the step of the bar (0..15) */
 static volatile uint8_t cin_left, cin_total;    /* the count-in's beats still to come (0: none), of how many */
@@ -1265,6 +1265,17 @@ static __attribute__((noinline)) void cin_begin(void)
     memset(cin_n, 0, sizeof cin_n);
     click_req = 2;
 }
+/* PLAY here with CLK on another machine's clock. (4.1.1) a clock in the last half second: wait for its next one; none: play at
+ * our own BPM */
+static __attribute__((noinline)) void ext_play(void)
+{
+    uint32_t live = midi_clock.tempo_valid && fm1_ms - midi_clock.last_ms <= 500u;
+    midi_clock_transport(0xFAu, fm1_ms);
+    if (!live) {
+        midi_clock.own = 1;
+        midi_beat_samples = 0;
+    }
+}
 /* n samples on: a beat ends; the last one starts the sequencer (in this block, before seq_tick: step 0 with it) */
 static __attribute__((noinline)) void cin_block(uint32_t n)
 {
@@ -1278,7 +1289,10 @@ static __attribute__((noinline)) void cin_block(uint32_t n)
         click_req = (uint8_t)((cin_total - cin_left) % 4u ? 1u : 2u);
         return;
     }
-    seq_start();
+    if (song.g[G_CLOCK])                              /* GRAVEDRIFT 4.5.1: PLAY here counts in whatever CLK says */
+        ext_play();
+    else
+        seq_start();
     cin_flush = 1;
 }
 /* the count-in's kept notes onto step 1, which has just started (events_block, after seq_tick): as if played now */
@@ -1371,22 +1385,15 @@ static void events_block(uint32_t n)
         midi_clock.mode = (uint8_t)clock_mode;
         midi_beat_samples = 0;
     }
-    if (cin_left && !clock_mode)
+    if (cin_left)
         cin_block(n);
     if (transport_req == 1u) {
-        if (clock_mode) {
-            /* (4.1.1) a clock in the last half second: wait for its next one; none: play at our own BPM */
-            uint32_t live = midi_clock.tempo_valid && fm1_ms - midi_clock.last_ms <= 500u;
-            midi_clock_transport(0xFAu, fm1_ms);
-            if (!live) {
-                midi_clock.own = 1;
-                midi_beat_samples = 0;
-            }
-        }
-        else if (cin_left)
+        if (cin_left)
             ;                                       /* counting in already (the UI's PLAY stops it: seq_counting) */
         else if (cin_bars && song.rec && !song.playing && !chain.armed)
             cin_begin();                            /* recording from stop: the count-in first */
+        else if (clock_mode)
+            ext_play();
         else
             seq_start();
         transport_req = 0;
@@ -1466,8 +1473,11 @@ static void events_block(uint32_t n)
             if (clock_mode == source) {
                 if (status == 0xF8u)
                     midi_clock_pulse(ms);
-                else
+                else {
+                    if (status != 0xFCu)
+                        cin_left = 0;                   /* (the other machine's own Start: at once, as before) */
                     midi_clock_transport(status, ms);
+                }
                 cko_pass(status, clock_mode);           /* (4.2: CLOCK OUT, the clock from TRS on to USB) */
             }
         } else
