@@ -145,9 +145,9 @@ static void pr_follow(const track_t *t)
         lo = hi = last_note;
     if (hi - lo <= PR_ROWS - 1)                     /* all fit: centred, then kept while they fit */
         tgt = !snap && !proll.moving && lo >= cur && hi <= cur + PR_ROWS - 1 ? cur : (lo + hi + 1) / 2 - PR_ROWS / 2;
-    else {                                            /* too wide: the cursor's (lowest) note in the middle */
+    else {                                            /* too wide: the cursor's (lowest) note in the middle, if the cursor is on this page */
         const step_t *st = &seq_steps(t)[ui.cursor];
-        tgt = (st->n ? st->note[0] : (lo + hi) / 2) - PR_ROWS / 2;
+        tgt = (st->n && ui.cursor / 16u == ui.bank ? st->note[0] : (lo + hi) / 2) - PR_ROWS / 2;
     }
     tgt = clamp(tgt, 0, 128 - PR_ROWS);
     d = tgt - cur;
@@ -1201,7 +1201,7 @@ static uint32_t graph_signature(void)
     if (pg->graph == GR_ROLL) {
         uint32_t ph = song.playing ? t->seq_idx : 0xFFFFu;
         if (ph / 16u != ui.bank)
-            ph = 0xFFFFu;                            /* the roll shows the cursor's bank only */
+            ph = 0xFFFFu;                            /* the roll shows one bank (ui.c bank_follow) */
         h ^= steps_hash(t) + ph * 31u + ui.cursor * 7919u + ui.lane * 104723u + ui.bank * 613u +
              drum_mute[trk_index(t) % NPART] * 2654435761u;
         {                                            /* the parameter locks' marks (the roll, the grid) */

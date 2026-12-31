@@ -851,7 +851,7 @@ static void draw_foot(void)
         uint32_t i;
         if ((ui.bank + 1u) * 16u <= (uint32_t)t->p[P_SLEN])
             GFX_HOOK_ALIGN(0, 0, 240, 0, AL_H | AL_CELLS | AL_N(16), "footer step bars centred");
-        for (i = 0; i < 16u; i++) {                   /* row 1: the cursor's bank, 16 bars in 4 groups */
+        for (i = 0; i < 16u; i++) {                   /* row 1: the bank shown, 16 bars in 4 groups */
             uint32_t si = ui.bank * 16u + i;
             int32_t sx = bar_x(i);                    /* (centred: x 12 .. 228) */
             const step_t *st = &seq_steps(t)[si];
@@ -1548,6 +1548,7 @@ static void ui_draw(void)
     static uint8_t counting;
     style_apply();
     ui.frame++;
+    bank_follow();
     if (counting != (uint8_t)seq_counting()) {          /* a count-in began or ended: the page drawn again after it */
         counting = (uint8_t)seq_counting();
         ui.force = 1;

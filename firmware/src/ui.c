@@ -615,6 +615,24 @@ static void cursor_set(int32_t c)
     ui.entry_open = 0;
 }
 
+/* GRAVEDRIFT 4.5.2: while it plays, a pattern longer than 16 steps shows the 16 that sound (STEP, and the footer's steps on
+ * every page). A step edited on STEP (step_edited): the page is the cursor's again, for FOLLOW_MS after the last touch.
+ * Stopped: the cursor's. The DRUM grid too: its keys are the steps of the page shown, and a key held keeps it */
+#define FOLLOW_MS 4000u
+static struct { uint32_t at; uint8_t edit, play; } follow;
+static void step_edited(void) { follow.at = fm1_ms; follow.edit = 1; }
+static void bank_follow(void)                          /* once a frame, the screen dark or not (ui_draw) */
+{
+    const track_t *t = TSEL;
+    uint32_t len = (uint32_t)t->p[P_SLEN];
+    if (song.playing && !follow.play && fm1_ms - follow.at > 100u)
+        follow.edit = 0;                               /* PLAY: with the music from the start (not with a step held: lock_keys) */
+    follow.play = song.playing != 0;
+    if (follow.edit && fm1_ms - follow.at >= FOLLOW_MS)
+        follow.edit = 0;
+    ui.bank = (uint8_t)((song.playing && !follow.edit && len > 16u && t->seq_idx < len ? t->seq_idx : ui.cursor) / 16u);
+}
+
 static void cursor_fix(void)                           /* LEN got shorter: onto the last step */
 {
     if (ui.cursor >= (uint32_t)TSEL->p[P_SLEN])

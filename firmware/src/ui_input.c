@@ -572,6 +572,7 @@ static void page_go(int32_t d)
     uint32_t len = (uint32_t)TSEL->p[P_SLEN], pages = (len + 15u) / 16u, b;
     if (pages < 2u)
         return;
+    step_edited();
     b = (ui.bank + pages + (uint32_t)d) % pages;
     cursor_move((int32_t)(b * 16u + ui.cursor % 16u < len ? b * 16u + ui.cursor % 16u : len - 1u));
 }
@@ -619,6 +620,7 @@ static void grid_keys(uint32_t pressed)
                 }
             }
             cursor_set((int32_t)i);
+            step_edited();
         } else if (p < NLANE) {
             ui.lane = (uint8_t)p;
         } else if (p != GK_ACC) {
@@ -654,8 +656,10 @@ static uint64_t lock_held(void)
 /* each pass, before the grid's keys: a hit pressed on goes once its key is let go (plk_rm, grid_keys) */
 static void lock_keys(void)
 {
-    uint64_t gone = ui.plk_rm & ~lock_held();
+    uint64_t held = lock_held(), gone = ui.plk_rm & ~held;
     uint32_t i;
+    if (held && !chain_busy())
+        step_edited();                                  /* (the page stays while a step is held) */
     for (i = 0; gone && i < NSTEP; i++)
         if ((gone >> i) & 1u) {
             if ((ui.plk_acc >> i) & 1u)
@@ -1184,8 +1188,11 @@ static void presets_turn(int32_t s)
     } else if (ui.home || g == GR_BROWSE) {
         preset_step(s);
     } else if (g == GR_ROLL && !drum_track(TSEL)) {       /* STEP: the note's length */
+        step_edited();
         note_len_turn(s);
     } else if (g == GR_ROLL || g == GR_USER || g == GR_SLOTS || g == GR_PATS || g == GR_SONG || g == GR_EVENTS) {
+        if (g == GR_ROLL)
+            step_edited();
         edit_param(0, s);                                 /* KNOB 1's (STEP: STOP TO EDIT while a song plays) */
         ui.hot_col = 0;
         ui.hot_t = 40;
@@ -1247,6 +1254,7 @@ static int page_tap(uint32_t b)
             lock_clear(held);
             return 1;
         }
+        step_edited();
         step_clear(&TSEL->step[ui.cursor]);
         (void)motion_clear_locks(TSEL, ui.cursor);
         cursor_set(ui.cursor + 1);
@@ -1830,6 +1838,8 @@ static void ui_input(void)
             *vp = (int16_t)param_turn(d, *vp, accel(EN_K1 + k, s, d->fmt == F_ENUM ? 0 : d->max - d->min));
             motion_capture(TSEL, (uint32_t)(vp - TSEL->p), *vp);
         } else {
+            if (pg->graph == GR_ROLL)
+                step_edited();                          /* (the page is the cursor's for a while) */
             edit_param(k, s);
         }
     }

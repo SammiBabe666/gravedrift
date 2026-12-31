@@ -237,6 +237,8 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "PATTERN BANKS: save, switch in time, program changes, unsaved work kept, 64 full patterns, power cuts" "$OUT/banks_test"
     cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/tidy_test" tests/tidy_test.c -lm
     run "GRAVEDRIFT 4.5.1, as the firmware is built: no ready-made pattern, PHRASES for user sounds only, SPREAD on VOICE 2" "$OUT/tidy_test"
+    cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/follow_test" tests/follow_test.c -lm
+    run "GRAVEDRIFT 4.5.2: longer than 16 steps, the page follows the music, an edit holds it 4 s, STOP takes it back" "$OUT/follow_test"
     cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/arp_test" tests/arp_test.c -lm
     run "GRAVEDRIFT 4.5.1: the ARP plays when it is switched on, whatever the clock, keys held already or not" "$OUT/arp_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/latch_test" tests/latch_test.c -lm

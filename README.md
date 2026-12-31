@@ -321,6 +321,12 @@ patterns alone.
 
 ## What changed
 
+**New in 4.5.2: the page follows the music.** Play a pattern longer than 16 steps, and SEQ › STEP turns to the 16 steps you are hearing. Drums too.
+
+- **Change a step while it plays,** and the page goes to that step and stays. About 4 seconds after your last touch it follows the music again.
+- **STOP** takes you back to the step you were on.
+- A pattern of 16 steps or fewer looks as it did. Your saved patterns and your sound are not changed.
+
 **New in 4.5.1: only what belongs here.**
 
 - **The ready-made patterns are gone.** What GRAVEDRIFT plays is what you wrote. SAVE has a PHRASES page only if you saved a sound of your own with a
@@ -390,7 +396,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.1` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.2` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
