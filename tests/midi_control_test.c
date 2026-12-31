@@ -254,7 +254,10 @@ static int arp_ext_stop_test(void)
     arp_latch(1); queued(0x90, 64, 100, 1); queued(0x80, 64, 0, 1);
     bad += check("a tap while the external transport is stopped sounds", trk[0].arp_note == 64);
     idle_ms(2000);
-    bad += check("its ARP gate still ends in real time", !trk[0].arp_note && !gate_note(&trk[0], 64));
+    for (i = 0, off = trk[0].arp_idx; i < 700u; i++) events_block(CTL);
+    bad += check("GRAVEDRIFT 4.5.1: and the ARP goes on, though that transport is stopped", trk[0].arp_idx > off + 2u);
+    trk[0].p[P_AMODE] = 0; events_block(CTL);
+    bad += check("  ARP off ends it", !trk[0].arp_note && !gate_note(&trk[0], 64) && !gate_note(&trk[0], 76));
     arp_latch(0); transport_req = 1; events_block(CTL); queued(0x90, 60, 100, 1); queued(0x80, 60, 0, 1);
     for (i = 0; i < 4000 && trk[0].arp_note != 72; i++) events_block(CTL);
     off = trk[0].arp_off;

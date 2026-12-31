@@ -772,6 +772,8 @@ static int note_len_hint(void)
         at--;
     return step_on(&t->step[at]);
 }
+/* GRAVEDRIFT 4.5.1: the ARP page with the track's ARP off says how to switch it on, in the same place */
+static int arp_off_hint(void) { return !ui.home && cur_page()->graph == GR_ARP && !TSEL->p[P_AMODE]; }
 static void draw_foot(void)
 {
     char s[48], pn[16], ti[20];
@@ -802,7 +804,7 @@ static void draw_foot(void)
         foot_hint(ha, hb);
         sig += str_hash(str_hash(act_ready() ? 7u : 3u, ha), hb) + foot_rename() * 7717u;
     }
-    sig += (uint32_t)note_len_hint() * 0x2A6D5u;
+    sig += (uint32_t)note_len_hint() * 0x2A6D5u + (uint32_t)arp_off_hint() * 0x1B873u;
     if (grid_on())
         sig += 0x51EDu + (uint32_t)black_held(GK_ACC) * 977u;
     if (!ui.force && sig == ui.foot_sig)
@@ -869,6 +871,8 @@ static void draw_foot(void)
         x = 8;
         if (note_len_hint()) {
             cv_key_hint(x, 20, KC_PRESETS, "NOTE LENGTH", 1, T_SURF);
+        } else if (arp_off_hint()) {
+            cv_key_hint(x, 20, KC_K1, "TURN ON", 1, T_SURF);
         } else {
         if (FELUCCA_ICONS) {
             if (ei != ICON_NONE)

@@ -305,6 +305,8 @@ patterns alone.
 - **SPREAD is on EDIT › VOICE 2**, beside PAN, and VOICE 3 is gone. MUTE is in the MIXER.
 - **The Low Way screen's time is in the menu:** MENU › SYSTEM › LOW WAY. It was on HAUNT. Your setting stays.
 - **Fixed:** changing ANIM in the menu also changed what HOME shows.
+- **The arpeggiator plays when you switch it on.** Tap ARP and turn KNOB 1. It used to play one note and wait if CLK (HOME › CLOCK) followed another machine that
+  was stopped, and it ignored keys you were already holding.
 
 **New in 4.5: speak, and it remembers.** **[SEANCE](#seance)** remembers what you play when you are not recording, and turns it into a pattern if you want it.
 To make room, TENOR RECORD is gone; a song that used it plays BOWED PSALT. FOG VEIL is now made of BOWED PSALT too.
