@@ -1011,8 +1011,8 @@ function pickFile() {
     try {
       const buf = await f.arrayBuffer(), z = new Uint8Array(buf, 0, 4), pkg = z[0] === 0x50 && z[1] === 0x4b ? await fromZip(buf) : new Uint8Array(buf);
       const id = productOf(pkg);
-      if (id !== "FM-1_66614404" && id !== "FM-1_66614403") throw new Error("this is not GRAVEDRIFT 4 or 3");
-      meta.product = id; ED = id.slice(-1);   // (edition 3 too: the way back)
+      if (id !== "FM-1_66614404" && id !== "FM-1_66614403" && id !== "FM-1_66614501") throw new Error("this is not GRAVEDRIFT 4 or 3, or Esoteric Beats");
+      meta.product = id; ED = id === "FM-1_66614501" ? "" : id.slice(-1);   // (edition 3 too: the way back; "": Esoteric Beats)
       if (!new TextDecoder("latin1").decode(pkg).includes("FELUCCA-LOADER-1")) throw new Error("the file is damaged");
       $("fw").disabled = true; done(pkg);
     } catch (e) { $("status").textContent = "Not that one: " + e.message + "."; }
@@ -1023,7 +1023,7 @@ function pickFile() {
   try {
     const pkg = await pickFile();
     image = logicalImage(pkg);
-    say(`Ready: GRAVEDRIFT, edition ${ED} (from GHOULBOX ${VER})`);
+    say(ED ? `Ready: GRAVEDRIFT, edition ${ED} (from GHOULBOX ${VER})` : "Ready: ESOTERIC BEATS, test build");
     $("go").disabled = false;
     let resume = null;
     try { resume = sessionStorage.getItem("ghoulbox-resume"); sessionStorage.removeItem("ghoulbox-resume"); } catch (_) {}
