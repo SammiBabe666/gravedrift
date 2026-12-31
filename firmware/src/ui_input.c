@@ -1006,6 +1006,14 @@ static uint32_t oct_taps(uint32_t pressed, int here)
     return tap;
 }
 
+/* GRAVEDRIFT 4.5.1: a second note for a step of a sound that plays one at a time (VOICE MONO / LEG / UNI): the step keeps
+ * the last one, and the head says why and the foot how to get to POLY (ui_draw.c one_note_hint; by HOME: EDIT on STEP clears the step) */
+static void one_note_said(void)
+{
+    ui_message("ONE NOTE ONLY");
+    one_note_at = fm1_ms | 1u;
+}
+
 /* MENU > CONTROL > CHORD ENTRY ADD (1.2, #155: chords with one hand): a key's notes go into the cursor step beside what
  * is there (up to 4), or out of it when its note is there already (a key that adds a chord takes all of it out); MONO
  * keeps one note (another key replaces it). A TIE or REST step becomes a note step; one with no note left a REST, as
@@ -1033,6 +1041,8 @@ static void step_toggle(const track_t *t, step_t *st, const uint8_t *ch, uint32_
         return;
     }
     if (t->p[P_VOICE] && !ENGINES[t->engine]->oneshot) {   /* MONO / LEG / UNI: one note */
+        if (st->n)
+            one_note_said();
         st->note[0] = ch[0];
         st->n = 1;
         return;
@@ -1077,6 +1087,8 @@ static void seq_entry(uint32_t pressed)
         if (add)
             step_toggle(t, st, ch, n);
         else if (t->p[P_VOICE] && !ENGINES[t->engine]->oneshot) {   /* (drums: hits stack as a chord) */
+            if (st->n && (fm1_in.notes & ~(1u << k)))
+                one_note_said();
             st->note[0] = ch[0];
             st->n = 1;
         } else {

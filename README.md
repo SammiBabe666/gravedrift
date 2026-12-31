@@ -263,6 +263,20 @@ On SEQ › STEP, turn **KNOB 1** to your note, then turn **PRESETS**: right for 
 stops at the next note and never writes over one. In step recording it works on the note you just entered.
 While stopped, the bottom of the screen says so when you are on a note (4.4.1).
 
+## Chords on a step
+
+On SEQ › STEP, stopped, with REC on, hold up to 4 keys together: they all go on that step. Let go, and it moves to the next.
+
+Some sounds play one note at a time, like HURDY GURDY, BAGPIPE, the flutes and the basses. A step keeps only the last key, and the screen
+says ONE NOTE ONLY and shows you the way to change it. To give that track chords:
+
+1. Tap **HOME** first. (On STEP, EDIT clears the step.)
+2. Tap **EDIT** until VOICE shows.
+3. Turn **KNOB 1** left, to **POLY**.
+4. Go back to SEQ › STEP and hold your keys again.
+
+The sound no longer slides from note to note. Turn KNOB 1 back to **LEG** if you miss it.
+
 ## In-scale keys
 
 On the SCL page set QNT to INKEY and pick a scale: the white keys climb the scale from the far-left one, the black keys play its
@@ -304,6 +318,7 @@ patterns alone.
 - **Erasing a pattern erases it.** Its notes used to play on. [How to](#patterns), and how to undo it.
 - **SPREAD is on EDIT › VOICE 2**, beside PAN, and VOICE 3 is gone. MUTE is in the MIXER.
 - **The Low Way screen's time is in the menu:** MENU › SYSTEM › LOW WAY. It was on HAUNT. Your setting stays.
+- **A one-note sound says so.** Hold several keys on a step, and the screen tells you how to set the track to POLY. [How to](#chords-on-a-step).
 - **Fixed:** changing ANIM in the menu also changed what HOME shows.
 - **The arpeggiator plays when you switch it on.** Tap ARP and turn KNOB 1. It used to play one note and wait if CLK (HOME › CLOCK) followed another machine that
   was stopped, and it ignored keys you were already holding.

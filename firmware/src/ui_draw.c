@@ -774,6 +774,15 @@ static int note_len_hint(void)
 }
 /* GRAVEDRIFT 4.5.1: the ARP page with the track's ARP off says how to switch it on, in the same place */
 static int arp_off_hint(void) { return !ui.home && cur_page()->graph == GR_ARP && !TSEL->p[P_AMODE]; }
+/* GRAVEDRIFT 4.5.1: several keys were held on a step of a one-note sound (one_note_said): the way to POLY, for a while: 1 on
+ * STEP, the way to VOICE; 2 on VOICE, its knob; 0 none (over, or POLY is on) */
+static uint32_t one_note_hint(void)
+{
+    uint32_t ago = fm1_ms + 1u - one_note_at;          /* (one_note_at is odd: up to 1 ms ahead) */
+    if (!one_note_at || ui.home || !TSEL->p[P_VOICE] || ENGINES[TSEL->engine]->oneshot || ago > 30000u)
+        return 0;
+    return cur_page()->graph == GR_ROLL ? ago < 8000u : cur_page()->id[0] == P_VOICE ? 2u : 0u;
+}
 static void draw_foot(void)
 {
     char s[48], pn[16], ti[20];
@@ -804,7 +813,7 @@ static void draw_foot(void)
         foot_hint(ha, hb);
         sig += str_hash(str_hash(act_ready() ? 7u : 3u, ha), hb) + foot_rename() * 7717u;
     }
-    sig += (uint32_t)note_len_hint() * 0x2A6D5u + (uint32_t)arp_off_hint() * 0x1B873u;
+    sig += (uint32_t)note_len_hint() * 0x2A6D5u + (uint32_t)arp_off_hint() * 0x1B873u + one_note_hint() * 0x3C6EFu;
     if (grid_on())
         sig += 0x51EDu + (uint32_t)black_held(GK_ACC) * 977u;
     if (!ui.force && sig == ui.foot_sig)
@@ -869,7 +878,12 @@ static void draw_foot(void)
             tx = r - text_w(&AF_S, ti) - (pi != ICON_NONE ? 16 : 0);   /* would be cut (MENU > LARGE) */
         }
         x = 8;
-        if (note_len_hint()) {
+        if (one_note_hint() == 1u) {
+            x = cv_key_hint(x, 20, KC_HOME, "", 1, T_SURF) + 5;
+            cv_key_hint(x, 20, KC_EDIT, "VOICE: SET POLY", 1, T_SURF);
+        } else if (one_note_hint()) {
+            cv_key_hint(x, 20, KC_K1, "LEFT TO POLY", 1, T_SURF);
+        } else if (note_len_hint()) {
             cv_key_hint(x, 20, KC_PRESETS, "NOTE LENGTH", 1, T_SURF);
         } else if (arp_off_hint()) {
             cv_key_hint(x, 20, KC_K1, "TURN ON", 1, T_SURF);
