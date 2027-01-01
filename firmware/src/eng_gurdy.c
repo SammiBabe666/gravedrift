@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 GHOULBOX (on Felucca by Leo Kuroshita, Hügelton Instruments) */
-/* GURDY (GHOULBOX): a hurdy-gurdy. One wheel bows every string at once, so it is monophonic (poly 1) and its
- * drones sound under every note, whatever key is played:
+/* GURDY (GHOULBOX): a hurdy-gurdy. One wheel bows every string at once: it plays one melody note (MONO, LEGATO,
+ * UNISON), or up to four on VOICE POLY (GRAVEDRIFT 4.5.3: a key held sounds on under the next), and its one set of
+ * drones sounds under every note, whatever key is played (gurdy_block: which voice has them):
  *   the chanterelle  the melody: a band-limited saw (a bowed string's Helmholtz motion), darker with less
  *                    wheel pressure (WHL), with the rosin's friction noise
  *   the bourdon      a drone on DRN (C2 .. B2), DLVL loud
@@ -96,6 +97,39 @@ static int32_t crank_pressure(int32_t gear)
     return x >= full ? 32767 : x * 32767 / full;
 }
 
+/* GRAVEDRIFT 4.5.3: POLY: every voice has a melody string, one of them (own) the drones and the trompette too. They stay
+ * with it until another is louder (it was let go, or given up), then pass on in one block: old fades out, own in, the
+ * same phases and strokes, so nothing doubles and nothing stops. One voice: always its own */
+#define GURDY_NONE 255u
+static struct { uint8_t own, old, in; } gw[NPART];      /* in: own fades in over this block */
+static void gurdy_block(track_t *t)
+{
+    uint32_t i, ti = (uint32_t)(t - trk), own = gw[ti].own, best = GURDY_NONE;
+    gw[ti].old = GURDY_NONE;
+    gw[ti].in = 0;
+    for (i = 0; i < NVOICE; i++)
+        if (t->v[i].active && t->v[i].stage != 4u && (best == GURDY_NONE || t->v[i].env_out > t->v[best].env_out))
+            best = i;
+    if (best == GURDY_NONE || best == own)
+        return;
+    if (own < NVOICE) {
+        const voice_t *o = &t->v[own];
+        voice_t *b = &t->v[best];
+        if (o->active && o->stage != 4u && b->env_out <= o->env_out + 300)
+            return;                                     /* (about 1 %: two held keys do not pass them to and fro) */
+        if (b->env_out) {                               /* (a first note: its own phases and strokes, from silence) */
+            b->ph[1] = o->ph[1];
+            b->ph[2] = o->ph[2];
+            if (t->p[P_E5] != (int16_t)GURDY_CRANK)
+                b->s[6] = o->s[6];
+            gw[ti].in = 1;
+        }
+        if (o->active)
+            gw[ti].old = (uint8_t)own;
+    }
+    gw[ti].own = (uint8_t)best;
+}
+
 static void gurdy_note_on(track_t *t, voice_t *v)
 {
     v->s[6] = 0;                                        /* the strokes start with the note */
@@ -131,6 +165,9 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int32_t b1 = v->s[0], b2 = v->s[1], n1 = v->s[2], n2 = v->s[3], nst = v->s[4], wob = v->s[5], cnt = v->s[6];
     int32_t lp = v->s[7], kp = 6000 + whl * 200, fric = whl * 24, e0, e1, de, e, w, pr = 32767, dpr = 0, g = 32767, dg = 0;
     int rg;
+    uint32_t ti = (uint32_t)(t - trk), vi = (uint32_t)(v - t->v), mine = vi == gw[ti].own, dr = mine || vi == gw[ti].old;
+    int32_t dw = mine ? 0 : 32767, ddw = (mine ? 32767 : -32767) / (int32_t)n;   /* the drones passing (gurdy_block) */
+    int ramp = mine ? gw[ti].in : dr;
     tsvf_t box, nose;
     /* the wheel's wander: a leaky random walk, once per block; pitch +-~12 ct and loudness +-~8 % at WOBL 127 */
     wob += (int32_t)(noise32(&nst) >> 22) - 512;
@@ -168,8 +205,9 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         a += n;
         e1 = a < fall ? 32767 - (int32_t)((a * kf) >> 8) : a >= per ? 32767 : 0;
     }
-    if (!v->gate && v->stage < 3u && !gurdy_rings(t))
-        v->stage = 3;                                   /* RING off, or the transport stopped: the drones' release */
+    if (!v->gate && v->stage < 3u && (!gurdy_rings(t) || !mine))
+        v->stage = 3;                                   /* RING off, or the transport stopped: the drones' release (or
+                                                         * another voice has them) */
     rg = v->ring < 255u || (!v->gate && v->stage < 3u);
     if (rg) {                                           /* RING: the melody string and the trompette fade over the */
         uint32_t r = v->ring, k = (r * ENV_EXP[p[P_REL] & 127]) >> 16;   /* release's curve (Q8: a step a block at */
@@ -199,8 +237,18 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
             x = mulq15(x, g);
             g += dg;
         }
-        x += mulq15(osc_saw(ph1, dinc), dlvl) + mulq15(osc_saw(ph2, finc), flvl);   /* the drones */
-        if (e > 0) {                                    /* the trompette: the dog chatters at each period's start */
+        if (ramp) {                                     /* the drones pass to this voice, or from it */
+            int32_t d = mulq15(osc_saw(ph1, dinc), dlvl) + mulq15(osc_saw(ph2, finc), flvl);
+            if (e > 0) {
+                tr = osc_saw(ph1 << 1, dinc << 1);
+                tr = clamp(tr * 3, -24000, 24000) + ((ph1 << 1) < 0x30000000u ? nz * 2 : 0);
+                d += mulq15(mulq15(tr, e), buzz);
+            }
+            x += mulq15(d >> 2, dw) * 4;
+            dw += ddw;
+        } else if (dr)
+            x += mulq15(osc_saw(ph1, dinc), dlvl) + mulq15(osc_saw(ph2, finc), flvl);   /* the drones */
+        if (dr && !ramp && e > 0) {                                    /* the trompette: the dog chatters at each period's start */
             tr = osc_saw(ph1 << 1, dinc << 1);
             tr = clamp(tr * 3, -24000, 24000) + ((ph1 << 1) < 0x30000000u ? nz * 2 : 0);   /* 1.3: the chatter x2 */
             x += mulq15(mulq15(tr, e), buzz);           /* (|tr| < 56768: no overflow at BUZZ 127) */
@@ -271,6 +319,7 @@ static const engine_t ENG_GURDY = {
     .render = gurdy_render,
     .desc = gurdy_desc,
     .knob = {P_E4, P_E3, P_E1, P_REL},
-    .poly = 1,                                          /* one wheel: one melody note */
+    .block = gurdy_block,
+    .poly = 4,                                          /* POLY (4.5.3: was 1); UNISON stays one (voice.c trk_nunison) */
     .keep = 0xAF,                                       /* the body, the wander and the pressure carry on */
 };

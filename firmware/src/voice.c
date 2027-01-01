@@ -90,6 +90,8 @@ static uint32_t trk_nvoice(const track_t *t)
 static uint32_t trk_nunison(const track_t *t)
 {
     uint32_t n = trk_nvoice(t);
+    if (t->engine == ENGI_GURDY)                        /* GRAVEDRIFT 4.5.3: one wheel, as it was */
+        return 1;
     return n < UNISON_N ? n : UNISON_N;
 }
 

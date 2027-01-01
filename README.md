@@ -323,6 +323,13 @@ patterns alone.
 
 ## What changed
 
+**New in 4.5.3: hold a note on the hurdy-gurdy, and play over it.** Set VOICE to POLY on HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE or
+BAGPIPE, and a key you hold sounds on while you press and let go of others, up to four notes with one set of drones. Before, the next key took the note away
+and it never came back.
+
+- To turn it on: **HOME**, then **EDIT** until the screen says VOICE, then **KNOB 1** left to POLY.
+- They start with one note at a time, as they did, and sound the same that way. A hurdy-gurdy you had already set to POLY now plays all its notes.
+
 **New in 4.5.2: the page follows the music.** Play a pattern longer than 16 steps, and SEQ › STEP turns to the 16 steps you are hearing. Drums too.
 
 - **Change a step while it plays,** and the page goes to that step and stays. About 4 seconds after your last touch it follows the music again.
@@ -400,7 +407,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.2` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.3` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
