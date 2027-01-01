@@ -239,6 +239,9 @@ if [ -f build/gen/felucca_tables.h ]; then
     run "GRAVEDRIFT 4.5.1, as the firmware is built: no ready-made pattern, PHRASES for user sounds only, SPREAD on VOICE 2" "$OUT/tidy_test"
     cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/follow_test" tests/follow_test.c -lm
     run "GRAVEDRIFT 4.5.2: longer than 16 steps, the page follows the music, an edit holds it 4 s, STOP takes it back" "$OUT/follow_test"
+    sed -n '/^static void last_stop(void)/,/^}/p' firmware/src/main.c > "$OUT/last_stop.h"
+    cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/info_test" tests/info_test.c -lm
+    run "GRAVEDRIFT 4.5.2: INFO: the version, the memory chip, why the last run ended" "$OUT/info_test"
     cc -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/arp_test" tests/arp_test.c -lm
     run "GRAVEDRIFT 4.5.1: the ARP plays when it is switched on, whatever the clock, keys held already or not" "$OUT/arp_test"
     $CC -O1 -w -Ibuild/gen -Ifirmware/src -o "$OUT/latch_test" tests/latch_test.c -lm

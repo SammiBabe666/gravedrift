@@ -115,6 +115,24 @@ static void felucca_init(void)
 static uint32_t crash_seen __attribute__((section(".noinit")));   /* fm1_crash.count at the last boot */
 static uint8_t boot_clean;                    /* no crash, hang (WDT) or failed boot before this one (boot_leds):
                                                * the sweep runs and the autosave is restored (project.c autosave_boot) */
+static void last_stop(void)                    /* INFO: the last crash since the power came on, or a hang before this boot */
+{
+    uint32_t p3 = fm1_boot.p3_rst;
+    if ((p3 & 1u) && !(p3 & (4u | 0x40u)))    /* switched on (as bootguard_reset) */
+        return;
+    if (p3 & 4u) {
+        diag.stop = 2;
+        diag.vec = (uint8_t)felucca_dbg.prev_stage;
+        diag.pc = felucca_dbg.prev_page;
+        diag.rets = felucca_dbg.prev_home;
+    } else if (fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.count) {
+        diag.stop = 1;
+        diag.vec = (uint8_t)fm1_crash.vec;
+        diag.pc = fm1_crash.pc;
+        diag.rets = fm1_crash.rets;
+        diag.sec = fm1_crash.uptime_ms / 1000u;
+    }
+}
 static void boot_leds(void)
 {
     uint32_t crashed = fm1_crash.magic == FM1_CRASH_MAGIC && fm1_crash.count != crash_seen;
@@ -161,6 +179,7 @@ static void fm1_main(void)
 #if FELUCCA_UART
     uart_midi_init();
 #endif
+    last_stop();
     boot_leds();
     timer5_start();
     fm1_guard_lock_top();

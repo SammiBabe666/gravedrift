@@ -326,6 +326,8 @@ patterns alone.
 - **Change a step while it plays,** and the page goes to that step and stays. About 4 seconds after your last touch it follows the music again.
 - **STOP** takes you back to the step you were on.
 - A pattern of 16 steps or fewer looks as it did. Your saved patterns and your sound are not changed.
+- **If it ever crashes or freezes, it remembers why** until you switch it off: hold **HOME**, then SYSTEM › INFO. That page shows your version and memory
+  chip too. [Send me a photo of it](https://github.com/SammiBabe666/gravedrift/issues/new/choose).
 
 **New in 4.5.1: only what belongs here.**
 

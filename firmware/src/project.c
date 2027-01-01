@@ -1100,7 +1100,8 @@ static void persist_boot(void)                    /* before settings_init / pane
 #if FELUCCA_FLASH
     persist_t p;
     uint32_t f = irq_save();
-    flash_ok = FL_JEDEC_OK(FL_FAR(fl_jedec_ram)());      /* a known 1 MiB part (storage.c), else RAM-only */
+    diag.chip = FL_FAR(fl_jedec_ram)() & 0xFFFFFFu;
+    flash_ok = FL_JEDEC_OK(diag.chip);      /* a known 1 MiB part (storage.c), else RAM-only */
     irq_restore(f);
     if (!flash_ok)
         return;

@@ -1,44 +1,55 @@
-name: Bug report
-description: Something in GHOULBOX or its installer doesn't work as it should (one bug per issue)
+name: Something is wrong
+description: GRAVEDRIFT crashes, freezes, or does something it should not
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! GHOULBOX is a fork of [Felucca](https://github.com/hugelton/Felucca): please report GHOULBOX problems here, not to Felucca.
+        Thank you for telling me. If GRAVEDRIFT crashed or froze and came back by itself, do not switch it off yet: hold HOME, go to SYSTEM, open INFO, and take a photo. It says what happened.
   - type: input
     id: version
     attributes:
-      label: GHOULBOX version
-      description: Hold HOME > ABOUT on the FM-1 (if it still starts)
-      placeholder: "1.0"
+      label: GRAVEDRIFT version
+      description: "On the FM-1: hold HOME, turn ALGORITHM to SYSTEM, turn PRESETS to INFO, press OCT+. Write \"does not start\" if it does not start."
+      placeholder: "4.5.2"
+    validations:
+      required: true
   - type: input
-    id: system
+    id: chip
     attributes:
-      label: Computer, OS and browser
-      description: Needed for installer, editor or USB problems
-      placeholder: "Windows 11, Chrome 141"
+      label: Memory chip
+      description: On the same INFO page, from 4.5.2. Leave it empty if yours does not show it.
+      placeholder: "B36014"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What does it do?
+      options:
+        - It shows a crash screen
+        - It freezes
+        - It restarts by itself
+        - It goes silent, or sounds wrong
+        - It does not install, or does not start
+        - Something else
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: What you did
-      placeholder: |
-        1. ...
-        2. ...
+      label: What were you doing when it happened?
+      description: Playing, turning a knob, running a long pattern, installing? Was anything connected over USB or MIDI?
     validations:
       required: true
-  - type: textarea
-    id: actual
+  - type: dropdown
+    id: other
     attributes:
-      label: What happened, and what you expected
-      description: A photo or short video helps.
-    validations:
-      required: true
+      label: Does the same FM-1 do it with other firmware too, such as M-VAVE's own?
+      options:
+        - I have not tried
+        - No, only with GRAVEDRIFT
+        - Yes, with others too
   - type: textarea
-    id: log
+    id: photo
     attributes:
-      label: Installer log
-      description: If the installer was involved, copy all the text from its log box (below the progress bar) and paste it here.
-      render: text
+      label: A photo or video, or the installer's log
+      description: Drag a photo of the INFO page in here. If it would not install, copy the text under "Technical details" on the installer page.

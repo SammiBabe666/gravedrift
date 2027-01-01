@@ -342,7 +342,7 @@ static void menu_row(uint32_t k, uint32_t row)
  * of the audio (its SYSTEM card; the shown value follows every INFO_CPU_MS, not every frame). The rows as the menu's (no
  * tabs: from INFO_Y), the selected look on none; OCT- back to the tabs, HOME closes */
 #define INFO_Y 32
-#define INFO_N 3u
+#define INFO_N 5u                                      /* (GRAVEDRIFT 4.5.2: the memory chip, LAST STOP) */
 #define INFO_CPU_MS 500u
 static struct { uint8_t cpu; uint32_t t; } info;
 static uint32_t info_usb(void)                         /* 0 OFF, 1 WAIT, 2 BUS, 3 ENUM, 4 MIDI */
@@ -357,14 +357,46 @@ static uint32_t info_sig(void)
     }
     return info.cpu * 7u + info_usb() * 131u + 1u;
 }
+static void info_add(char *b, const char *s)            /* s appended */
+{
+    while (*b) b++;
+    while ((*b++ = *s++) != 0) ;
+}
+static void info_hex(char *b, uint32_t v, uint32_t n)  /* n digits, appended */
+{
+    while (*b) b++;
+    while (n--) *b++ = "0123456789ABCDEF"[(v >> (4u * n)) & 15u];
+    *b = 0;
+}
 static void info_rows(void)                            /* (in screen rows: cv_oy set by the caller) */
 {
-    static const char *const LBL[INFO_N] = {"FIRMWARE", "USB", "CPU"};
+    static const char *const LBL[INFO_N] = {"GRAVEDRIFT", "USB", "CPU", "MEMORY CHIP", "LAST STOP"};
     static const char *const USB_N[5] = {"OFF", "WAIT", "BUS", "ENUM", "MIDI"};
     int32_t h = menu_large() ? 28 : 24;
     uint32_t k;
-    char cpu[8];
+    char cpu[8], chip[8], l[2][40];
+    const char *val[INFO_N];
     fmt_int(cpu, info.cpu);
+    chip[0] = 0;
+    info_hex(chip, diag.chip, 6);
+    val[0] = ND_VERSION; val[1] = USB_N[info_usb()]; val[2] = cpu; val[3] = chip;
+    val[4] = diag.stop == 1u ? "CRASH" : diag.stop ? "FROZE" : "NORMAL";
+    if (diag.stop) {                                   /* what a photo of this page tells: under the rows */
+        int32_t y = INFO_Y + (int32_t)INFO_N * (h + 2) + 2 * MP_PAD + 4;
+        str_cpy(l[0], "CODE ", sizeof l[0]);
+        info_hex(l[0], diag.vec, 2); info_add(l[0], " ");
+        info_hex(l[0], diag.pc, 8); info_add(l[0], " ");
+        info_hex(l[0], diag.rets, 8);
+        l[1][0] = 0;
+        if (diag.stop == 1u) {
+            char n[12];
+            fmt_int(n, (int32_t)(diag.sec < 120u ? diag.sec : diag.sec / 60u));
+            info_add(l[1], "AFTER "); info_add(l[1], n); info_add(l[1], diag.sec < 120u ? " SEC. " : " MIN. ");
+        }
+        info_add(l[1], "SEND A PHOTO");
+        cv_text(MR_LX, y, &AF_S, l[0], T_TEXT);
+        cv_text(MR_LX, y + 14, &AF_S, l[1], T_MID);
+    }
     if (!ux.style)                                     /* FLAT: the rows' panel */
         cv_rrect(4, INFO_Y, 232, (int32_t)INFO_N * (h + 2) - 2 + 2 * MP_PAD, 8, T_SURF, T_BG);
     for (k = 0; k < INFO_N; k++) {
@@ -378,7 +410,7 @@ static void info_rows(void)                            /* (in screen rows: cv_oy
             GFX_HOOK_ALIGN(0, 0, 0, vy + AF_M.asc, AL_B, "info row unit on its value's baseline");
             cv_text_r(cv_text_r(MR_VR, vy + AF_M.asc - AF_S.asc, &AF_S, "%", T_MID, T_SURF) - 3, vy, &AF_M, cpu, T_THEME, T_SURF);
         } else {
-            cv_text_r(MR_VR, vy, &AF_M, k ? USB_N[info_usb()] : FELUCCA_VERSION, T_THEME, T_SURF);
+            cv_text_r(MR_VR, vy, &AF_M, val[k], T_THEME, T_SURF);
         }
     }
 }
@@ -422,13 +454,13 @@ static void draw_menu(void)
     }
     ui.menu_sig = sig;
     menu_head();
-    if (ui.menu == 3) {                                /* INFO: its rows in the first band, the second clear */
+    if (ui.menu == 3) {                                /* INFO: its rows in two bands, which meet between two of them */
+        uint32_t cut = (uint32_t)(INFO_Y + MP_PAD - 1 + (menu_large() ? 3 * 30 : 4 * 26));
         for (pass = 0; pass < 2u; pass++) {
-            uint32_t top_y = pass ? 132u : (uint32_t)H_HEAD;
-            cv_begin(240, pass ? 240u - 132u : 132u - H_HEAD, T_BG);
+            uint32_t top_y = pass ? cut : (uint32_t)H_HEAD;
+            cv_begin(240, pass ? 240u - cut : cut - H_HEAD, T_BG);
             cv_oy = -(int32_t)top_y;
-            if (!pass)
-                info_rows();
+            info_rows();
             cv_oy = 0;
             cv_blit(0, top_y);
         }

@@ -1729,8 +1729,12 @@ static void align_sweeps(void)
                 usb.up = (uint8_t)(u != 0u); usb.config = (uint8_t)(u == 4u); usb.setups = u >= 3u; usb.sof_seen = u >= 2u;
                 song.cpu_q8 = (k / 10u) * 28u; info.t = fm1_ms - INFO_CPU_MS;
                 ui_prefs = k / 5u & 1u ? PREF_LARGE : 0u; ui.force = 1;
+                diag.stop = (uint8_t)(k / 10u % 3u); diag.chip = 0xB36014u; diag.vec = 0xDD; diag.pc = diag.rets = 0xDDDDDDDDu;   /* (4.5.2) */
+                diag.sec = k & 1u ? 119u : 59999u * 60u;
+                nscr = npend = nrules = 0;            /* (the whole page is drawn again; S and M are cut at other rows) */
                 draw_menu();
             }
+            memset(&diag, 0, sizeof diag);
             usb.up = up0; usb.config = cf0; usb.setups = su0; usb.sof_seen = sof0; song.cpu_q8 = 0;
             ui.menu = 1;
         }
