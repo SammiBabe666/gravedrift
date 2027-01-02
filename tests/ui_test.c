@@ -9288,7 +9288,7 @@ static int test_hidden_presets(void)
     bad += check("hidden presets: 46 names (PIANO covers SAMPLE's two), each one a real preset",
                  ok && NELEM(GB_HIDDEN) == 46u);
     preset_all_pos(&total);
-    ok = total == 91u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS; 4.5: - TENOR RECORD) */
+    ok = total == 92u + (FELUCCA_FM4 ? ENGINES[ENGI_DIGITAL]->npresets : 0u);   /* (+ DIGITAL's, built in; 1.1: + 4 CC0, BAGPIPE; GRAVEDRIFT 3: + 8; 3.3.1: + 5; 4: - 2 kits + 7; 4.1: + 10 SAMPLE, 3 GLASS; 4.5: - TENOR RECORD; 4.5.4: + DARK GURDY) */
     for (i = 0; i < total; i++) {
         e = preset_all_at(i, &k);
         ok &= e < NENGINES && !preset_hidden(ENGINES[e], k);

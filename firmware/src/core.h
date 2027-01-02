@@ -29,7 +29,7 @@
 /* GRAVEDRIFT 4.5.2, MENU > SYSTEM > INFO: the memory chip's id (persist_boot), and why the last run ended if it was not
  * switched off (main.c last_stop): 1 a crash (fm1_irq.h), 2 a hang (the watchdog). Gone when the FM-1 is switched off */
 static struct { uint32_t chip, pc, rets, sec; uint8_t stop, vec; } diag;
-#define ND_VERSION ND_EDITION ".5.3"     /* .. and its release (the tag vN.M): ABOUT, the README */
+#define ND_VERSION ND_EDITION ".5.4"     /* .. and its release (the tag vN.M): ABOUT, the README */
 #ifndef GHOULBOX_VERSION
 #define GHOULBOX_VERSION "2.4.1"  /* GHOULBOX's own: the ABOUT screen; the editor's version string ends " GB" it */
 #endif

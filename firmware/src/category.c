@@ -42,7 +42,7 @@ static const char *const PRESET_CAT[NENGINES] = {   /* GHOULBOX: its sounds afte
     "KUBLPUKU" "LKPPLKB",        /* 12 FM6: TINE EP, BELL, FM BASS, BRASS, PAD, MARIMBA, ORGAN, PLUCK; FRENCH HORN,
                                   * VIRGINAL, GLASS CHOIR, DARK STRINGS, LOFI FLUTE, PIPE ORGAN, TUBA */
     "DD",                        /* 13 SLICE: CHOP, STUTTER */
-    "LPLLLL",                    /* 14 GURDY: HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE */
+    "LPLLLL" "L",                /* 14 GURDY: HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE; DARK GURDY */
     "KK",                        /* 15 LUNG: PARLOR, CARNIVAL */
     "LLL",                       /* 16 BONE: LONELY BONE, BONE BREATH, CRACKED BONE */
     "PPP",                       /* 17 GLASS: CLEAR GLASS, SHIVER GLASS, BLACK GLASS */

@@ -7,6 +7,7 @@
  *    by its end; at HOLD it is steady; at BUZZ 0 there is none.
  * 3. VOICE POLY (GRAVEDRIFT 4.5.3): a key held sounds on under the next, up to four; one set of drones, steady whatever
  *    key is let go; MONO, LEGATO, UNISON: one note.
+ *    COUP DARK (4.5.4): the melody in octaves, drones without a fifth, the same in POLY.
  * 4. the corners: every EDIT at 0 and 127, notes C1 .. C7: bounded, no DC.
  * 5. cost (instructions per sample of a voice; the Linux counter).
  * 6. GHOULBOX's crank (COUP CRANK): the speed from SELECT's clicks (their input frames), slowing and stopped; wrist
@@ -265,6 +266,46 @@ int main(void)
         for (i = 0; i < 3u * FS / CTL; i++) track_render(&trk[0], b, CTL);
         check("  RING: every key let go, one voice keeps the drones; the stop: silence", ok && busy_now() == 0u);
     }
+    {   /* 3b: COUP DARK (GRAVEDRIFT 4.5.4, DARK GURDY): the melody and its octave below, drones without a fifth, slow beats */
+        static const int16_t E[8] = {2, 127, 118, 62, 89, 6, 80, 0};
+        static const uint8_t C4[1] = {60}, TWO[2] = {60, 64};
+        static int32_t b[CTL];
+        static double d[4][5u * FS / 2u];
+        double lo, hi, d2, d3, fifth, err = 0, ref = 0;
+        uint32_t w, k, seg, nn = 0, ok;
+        play(E, C4, 1);
+        hi = tone(midi_hz(60)); lo = tone(midi_hz(48)); d2 = tone(midi_hz(38)); d3 = tone(midi_hz(50)); fifth = tone(midi_hz(45));
+        snprintf(what, sizeof what, "4.5.4 DARK: C4 %.3f and C3 %.3f; the drones D2 %.3f, D3 %.3f, no fifth %.4f", hi, lo, d2, d3, fifth);
+        check(what, hi > 0.02 && lo > 0.02 && d2 > 0.01 && d3 > 0.02 && fifth < d2 / 20);
+        play(E, TWO, 2);
+        check("  POLY: two keys, two notes, one set of drones", busy_now() == 2u && tone(midi_hz(60)) > 0.02 && tone(midi_hz(64)) > 0.02 && fabs(20 * log10(tone(midi_hz(50)) / d3)) < 1.0);
+        for (w = 0; w < 4u; w++) {                      /* the drones as keys come and go, as one key's all along (as 3) */
+            static const uint8_t ON[3] = {60, 69, 67};
+            int16_t e[8];
+            for (k = 0; k < 8u; k++) e[k] = E[k];
+            e[7] = 55; e[1] = e[2] = 50; e[4] = 30;     /* (soft: below the knee, which a louder voice pushes on) */
+            if (w & 1u) e[1] = e[2] = 0;
+            memset(gd, 0, sizeof gd);
+            vage = 0;                                   /* (the same wander in every run) */
+            play(e, TWO, 0);
+            trk[0].p[P_REL] = 70;
+            for (nn = seg = 0; seg < 5u; seg++) {
+                if (w >= 2u) { if (!seg) trk_note_on(&trk[0], 60, 90); }
+                else if (seg < 3u) trk_note_on(&trk[0], ON[seg], 90); else trk_note_off(&trk[0], ON[seg - 3u]);
+                for (i = 0; i < FS / 2u / CTL; i++) {
+                    track_render(&trk[0], b, CTL);
+                    for (k = 0; k < CTL; k++) d[w][nn++] = b[k] / 32768.0;
+                }
+            }
+        }
+        for (i = FS / 2u; i < nn; i++) { double r = d[2][i] - d[3][i], x = d[0][i] - d[1][i]; err += (x - r) * (x - r); ref += r * r; }
+        snprintf(what, sizeof what, "  its drones while keys come and go: as one key's all along, %.1f dB apart", 10 * log10(err / ref));
+        check(what, err / ref < 0.03);
+        host_preset(&trk[0], ENGI_GURDY, 6);
+        ok = str_eq(track_desc(&trk[0], P_E4)->label, "LOW") && str_eq(track_desc(&trk[0], P_E2)->label, "OCT");
+        host_preset(&trk[0], ENGI_GURDY, 0);
+        check("  BUZZ shown as LOW and 5TH as OCT at DARK only", ok && str_eq(track_desc(&trk[0], P_E4)->label, "BUZZ") && str_eq(track_desc(&trk[0], P_E2)->label, "5TH"));
+    }
     {   /* 4 */
         int32_t worst = 0;
         double dc = 0;
@@ -273,7 +314,7 @@ int main(void)
             int16_t e[8];
             uint8_t note[1];
             for (i = 0; i < 8u; i++)
-                e[i] = (int16_t)((c >> i) & 1u ? (i == 0u ? 11 : i == 5u ? 4 : 127) : 0);
+                e[i] = (int16_t)((c >> i) & 1u ? (i == 0u ? 11 : i == 5u ? (c & 4u ? 6 : 4) : 127) : 0);
             for (n = 24; n <= 96; n += 36) {
                 double sum = 0, pk = 0;
                 note[0] = (uint8_t)n;
@@ -374,7 +415,7 @@ int main(void)
         snprintf(what, sizeof what, "  a stroke: the buzz > 2 kHz %.1f dB over the wheel's alone, after it", 20 * log10(on / off));
         check(what, on > off * 2);
         ok = str_eq(track_desc(&trk[0], P_E3)->label, "GEAR") && str_eq(track_desc(&trk[0], P_E5)->names[5], "CRANK") &&
-             track_desc(&trk[0], P_E5)->max == 5;
+             track_desc(&trk[0], P_E5)->max == 6;
         trk[0].p[P_E5] = 2;
         check("  COUP's sixth value CRANK (append-only); WHL shown as GEAR at CRANK, WHL at 1/8",
               ok && str_eq(track_desc(&trk[0], P_E3)->label, "WHL"));

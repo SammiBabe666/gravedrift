@@ -56,7 +56,7 @@ int main(void)
     int bad = 0, ok;
     uint32_t i, k;
     track_t *t;
-    static const char *const GURDY[6] = {"HURDY GURDY", "DRONE WHEEL", "DANCE GURDY", "TROMPETTE", "VIELLE", "BAGPIPE"};
+    static const char *const GURDY[7] = {"HURDY GURDY", "DRONE WHEEL", "DANCE GURDY", "TROMPETTE", "VIELLE", "BAGPIPE", "DARK GURDY"};
 
     /* 1 */
     bad += check("RING: OFF / ON, OFF by default, after TEMP (104), P_E0 105",
@@ -75,15 +75,15 @@ int main(void)
     bad += check("  its page RING (EDIT), on a GURDY track only", ok);
 
     /* 2 */
-    for (ok = 1, i = 0; i < 6u; i++) {
+    for (ok = 1, i = 0; i < 7u; i++) {
         t = r_reset(i, 0, 0);
         apply_preset_to(t, i);
-        ok &= str_eq(ENG_GURDY.presets[i].name, GURDY[i]) && t->p[P_RING] == (i == 0 || i == 1 || i == 5);
+        ok &= str_eq(ENG_GURDY.presets[i].name, GURDY[i]) && t->p[P_RING] == (i == 0 || i == 1 || i >= 5);
     }
     t = r_reset(0, 1, 0);
     set_engine_of(t, 0);
     ok &= !t->p[P_RING];
-    bad += check("sound loads: HURDY GURDY, DRONE WHEEL, BAGPIPE ring; DANCE GURDY, TROMPETTE, VIELLE, ANALOG do not", ok);
+    bad += check("sound loads: HURDY GURDY, DRONE WHEEL, BAGPIPE, DARK GURDY ring; DANCE GURDY, TROMPETTE, VIELLE, ANALOG do not", ok);
 
     /* 3 */
     for (ok = 1, k = 0; k < 2u; k++) {                 /* RING OFF playing; RING ON stopped */

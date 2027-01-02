@@ -15,6 +15,9 @@
  *                    held. A sharp speed-up is a wrist stroke: the trompette's burst. WHL is then GEAR, the
  *                    speed of full pressure
  *   the body         two wooden resonances (~270 Hz box, ~1.1 kHz nose), BODY of them against the dry strings
+ *   COUP DARK (GRAVEDRIFT 4.5.4, DARK GURDY): no trompette. The melody is a pair of strings a few cents apart and another
+ *                    pair an octave under it (LOW: BUZZ's place); the drones are the bourdon, pairs one and two octaves
+ *                    above it (OCT: 5TH's place) and no fifth, darker with WHL. The pairs beat slowly: WOBL, how far apart
  * WOBL: the wheel's unevenness, a slow random wander of pitch and loudness.
  * RING (GHOULBOX 2.3, the track's P_RING, its own page): the wheel goes on turning between the notes. While the
  * transport runs, a note's end leaves the voice at its sustain (voice.c voice_release): the melody string and the
@@ -24,8 +27,9 @@
  * pressure low-pass. ph[0] chanterelle, ph[1] bourdon (x2: the trompette),
  * ph[2] mouche. */
 static const char *const N_GURDY_DRN[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-static const char *const N_GURDY_COUP[] = {"HOLD", "1/4", "1/8", "1/8T", "1/16", "CRANK"};   /* (append-only) */
+static const char *const N_GURDY_COUP[] = {"HOLD", "1/4", "1/8", "1/8T", "1/16", "CRANK", "DARK"};   /* (append-only) */
 static const uint8_t GURDY_COUP_DIV[5] = {0, 0, 1, 4, 2};   /* N_DIV indices (fx.c div_samples) */
+#define GURDY_DARK 6u                                   /* COUP DARK (GRAVEDRIFT 4.5.4) */
 #define GURDY_CRANK 5u                                  /* COUP CRANK (GHOULBOX) */
 static uint32_t div_samples(uint32_t div);              /* fx.c */
 
@@ -84,8 +88,8 @@ static int gurdy_rings(const track_t *t)
     return t->p[P_RING] && !t->p[P_MUTE] && t->engine == ENGI_GURDY && song.playing;
 }
 
-/* the presets that ring (bit k: GURDY_PRESETS[k]; ui.c sound loads): HURDY GURDY, DRONE WHEEL, BAGPIPE */
-#define GURDY_RING 0x23u
+/* the presets that ring (bit k: GURDY_PRESETS[k]; ui.c sound loads): HURDY GURDY, DRONE WHEEL, BAGPIPE, DARK GURDY */
+#define GURDY_RING 0x63u
 
 /* the bow's pressure (Q15) for the crank's speed: GEAR (WHL) is the speed of full pressure, 60 clicks/s (0) .. 12
  * (127); below 2 clicks/s none; linear between (a slow crank ~6 dB under a full one at half its speed) */
@@ -102,11 +106,16 @@ static int32_t crank_pressure(int32_t gear)
  * same phases and strokes, so nothing doubles and nothing stops. One voice: always its own */
 #define GURDY_NONE 255u
 static struct { uint8_t own, old, in; } gw[NPART];      /* in: own fades in over this block */
+/* COUP DARK: the strings a voice has no phase for. mel: the melody's second, the octave under it, that one's second; the
+ * drones' are the part's (one set): the octave, its second, the bourdon's second, their low-pass; nx: after this block */
+typedef struct { uint32_t ph[3]; int32_t lp; } gdark_t;
+static struct { uint32_t mel[4][3]; gdark_t d, nx; } gd[NPART];
 static void gurdy_block(track_t *t)
 {
     uint32_t i, ti = (uint32_t)(t - trk), own = gw[ti].own, best = GURDY_NONE;
     gw[ti].old = GURDY_NONE;
     gw[ti].in = 0;
+    gd[ti].d = gd[ti].nx;
     for (i = 0; i < NVOICE; i++)
         if (t->v[i].active && t->v[i].stage != 4u && (best == GURDY_NONE || t->v[i].env_out > t->v[best].env_out))
             best = i;
@@ -157,7 +166,7 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     const int16_t *p = t->p;
     int32_t drn = 36 + clamp(p[P_E0], 0, 11), dlvl = p[P_E1] * 200, flvl = p[P_E2] * 170, whl = p[P_E3];
     int32_t buzz = p[P_E4] * 258, body = p[P_E6] * 258, wobl = p[P_E7];
-    uint32_t coup = (uint32_t)clamp(p[P_E5], 0, 5), i;
+    uint32_t coup = (uint32_t)clamp(p[P_E5], 0, 6), i;
     int32_t dd, fd, df = temper(p, (uint32_t)drn, &dd) - v->tfine, ff = temper(p, (uint32_t)drn + 7u, &fd) - v->tfine;
     uint32_t inc = m->inc, dinc = cents_inc(drn * 16 + dd, 0, m->fine + df), finc = cents_inc((drn + 7) * 16 + fd, 0, m->fine + ff);
                                                         /* GHOULBOX: the drones on TEMP's own degrees, not the note's */
@@ -167,7 +176,9 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     int rg;
     uint32_t ti = (uint32_t)(t - trk), vi = (uint32_t)(v - t->v), mine = vi == gw[ti].own, dr = mine || vi == gw[ti].old;
     int32_t dw = mine ? 0 : 32767, ddw = (mine ? 32767 : -32767) / (int32_t)n;   /* the drones passing (gurdy_block) */
-    int ramp = mine ? gw[ti].in : dr;
+    int ramp = mine ? gw[ti].in : dr, dark = coup == GURDY_DARK;
+    gdark_t gs = gd[ti].d;
+    uint32_t *mel = gd[ti].mel[vi & 3u], minc = 0, sinc = 0, oinc = 0, binc = 0;
     tsvf_t box, nose;
     /* the wheel's wander: a leaky random walk, once per block; pitch +-~12 ct and loudness +-~8 % at WOBL 127 */
     wob += (int32_t)(noise32(&nst) >> 22) - 512;
@@ -194,7 +205,7 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         fric = whl * 24;
         pr = pa;
         dpr = (pb - pa) / (int32_t)n;
-    } else if (!buzz)
+    } else if (!buzz || dark)
         e0 = e1 = 0;
     else if (!coup)
         e0 = e1 = 32767;
@@ -224,6 +235,13 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         e0 = mulq15(e0, g);
         e1 = mulq15(e1, g1);
     }
+    if (dark) {                                         /* the pairs: WOBL 55 is 4 cents, a third of it in the low ones */
+        uint32_t k = (uint32_t)clamp(wobl, 0, 127) * 11u;
+        minc = inc + (((inc >> 14) * k) >> 4);
+        sinc = (inc >> 1) + (((inc >> 14) * k) >> 5) / 3u;
+        oinc = (dinc << 1) + (((dinc >> 13) * k) >> 4);
+        binc = dinc + (((dinc >> 14) * k) >> 4) * 2u / 5u;
+    }
     de = (e1 - e0) / (int32_t)n;
     e = e0;
     tsvf_coef(&box, 44 << 8, 70);                      /* ~270 Hz (CUTOFF_HZ: 30 Hz .. 16 kHz over 0..127) */
@@ -231,13 +249,32 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
     for (i = 0; i < n; i++) {
         int32_t s, x, r, tr, nz = (int32_t)(noise32(&nst) >> 17) - 16384;
         s = osc_saw(ph0, inc);                          /* the chanterelle, through the pressure low-pass */
-        lp += mulq15(s - lp, kp);
+        if (dark) {
+            s = ((s + osc_saw(mel[0], minc)) * 5 >> 4) + mulq15((osc_saw(mel[1], inc >> 1) + osc_saw(mel[2], sinc)) >> 1, buzz);
+            mel[0] += minc;
+            mel[1] += inc >> 1;
+            mel[2] += sinc;
+            lp += mulq15((s - lp) >> 2, kp) * 4;         /* (|s| < 54000) */
+        } else
+            lp += mulq15(s - lp, kp);
         x = lp + mulq15(nz, fric);                      /* .. and the rosin */
         if (rg) {                                       /* RING: fading after its note */
             x = mulq15(x, g);
             g += dg;
         }
-        if (ramp) {                                     /* the drones pass to this voice, or from it */
+        if (dark) {
+            if (dr) {
+                int32_t d = mulq15((osc_saw(ph1, dinc) * 11 + osc_saw(gs.ph[2], binc) * 5) >> 4, dlvl)
+                          + mulq15((osc_saw(gs.ph[0], dinc << 1) * 10 + osc_saw(gs.ph[1], oinc) * 6) >> 4, flvl)
+                          + mulq15((osc_saw(gs.ph[0] << 1, dinc << 2) + osc_saw(gs.ph[1] << 1, oinc << 1)) >> 1, flvl >> 1);
+                gs.ph[0] += dinc << 1;
+                gs.ph[1] += oinc;
+                gs.ph[2] += binc;
+                gs.lp += mulq15((d - gs.lp) >> 2, kp + 2500) * 4;   /* (|d| < 58000: 2 bits spare) */
+                x += ramp ? mulq15(gs.lp >> 2, dw) * 4 : gs.lp;
+                dw += ddw;
+            }
+        } else if (ramp) {                              /* the drones pass to this voice, or from it */
             int32_t d = mulq15(osc_saw(ph1, dinc), dlvl) + mulq15(osc_saw(ph2, finc), flvl);
             if (e > 0) {
                 tr = osc_saw(ph1 << 1, dinc << 1);
@@ -268,6 +305,8 @@ static void gurdy_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const
         out[i] += voice_amp(x, m, i) << 1;
     }
     (void)cnt;
+    if (mine)
+        gd[ti].nx = gs;
     v->ph[0] = ph0;
     v->ph[1] = ph1;
     v->ph[2] = ph2;
@@ -291,12 +330,16 @@ static const preset_t GURDY_PRESETS[] = {
     {"VIELLE", {2, 0, 0, 70, 0, 0, 100, 45}, {35, 64, 120, 70}, 0, 1, FX(0, 25, 10, 100), PAT(19)},
     {"BAGPIPE", {2, 127, 90, 127, 0, 0, 25, 0}, {4, 64, 127, 30}, 0, 1, FX(18, 0, 0, 80), PAT(15)},
     /* GHOULBOX end */
+    {"DARK GURDY", {2, 127, 118, 62, 89, 6, 80, 55}, {22, 64, 127, 70}, 0, 0, FX(5, 10, 0, 116), PAT(15)},   /* GRAVEDRIFT 4.5.4 */
 };
 
 /* COUP CRANK: WHL is GEAR (crank_pressure) */
 static const param_desc_t GURDY_D_GEAR = {"GEAR", F_PCT, 0, 127, 80, 0, 0};
+static const param_desc_t GURDY_D_LOW = {"LOW", F_PCT, 0, 127, 89, 0, 0}, GURDY_D_OCT = {"OCT", F_PCT, 0, 127, 118, 0, 0};   /* COUP DARK */
 static const param_desc_t *gurdy_desc(const track_t *t, uint32_t k)
 {
+    if (t->p[P_E5] == (int16_t)GURDY_DARK)
+        return k == 4u ? &GURDY_D_LOW : k == 2u ? &GURDY_D_OCT : 0;
     return k == 3u && t->p[P_E5] == (int16_t)GURDY_CRANK ? &GURDY_D_GEAR : 0;
 }
 
@@ -309,7 +352,7 @@ static const engine_t ENG_GURDY = {
         {"5TH", F_PCT, 0, 127, 50, 0, 0},
         {"WHL", F_PCT, 0, 127, 80, 0, 0},
         {"BUZZ", F_PCT, 0, 127, 60, 0, 0},
-        {"COUP", F_ENUM, 0, 5, 2, N_GURDY_COUP, 0},
+        {"COUP", F_ENUM, 0, 6, 2, N_GURDY_COUP, 0},
         {"BODY", F_PCT, 0, 127, 70, 0, 0},
         {"WOBL", F_PCT, 0, 127, 40, 0, 0},
     },

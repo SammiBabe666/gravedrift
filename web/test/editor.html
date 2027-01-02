@@ -1852,9 +1852,10 @@ function makeMockDevice(opt = {}) {
     /* GURDY (engine 14, GHOULBOX: src/eng_gurdy.c) */
     { name: "GURDY", titles: ["DRONE", "WHEEL"], edit: [E("DRN", ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], 2),
         D("DLVL", F.PCT, 0, 127, 90), D("5TH", F.PCT, 0, 127, 50), D("WHL", F.PCT, 0, 127, 80), D("BUZZ", F.PCT, 0, 127, 60),
-        E("COUP", ["HOLD", "1/4", "1/8", "1/8T", "1/16", "CRANK"], 2), D("BODY", F.PCT, 0, 127, 70), D("WOBL", F.PCT, 0, 127, 40)],
+        E("COUP", ["HOLD", "1/4", "1/8", "1/8T", "1/16", "CRANK", "DARK"], 2), D("BODY", F.PCT, 0, 127, 70), D("WOBL", F.PCT, 0, 127, 40)],
       presets: [
-        /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("HURDY GURDY", [2, 90, 50, 80, 85, 2, 70, 40], [8, 64, 127, 40], 1, 15), P("DRONE WHEEL", [2, 127, 110, 45, 0, 0, 105, 70], [50, 64, 127, 100], 1, 17), P("DANCE GURDY", [2, 45, 0, 120, 127, 4, 35, 20], [2, 64, 127, 25], 1, 21), P("TROMPETTE", [2, 60, 0, 95, 110, 0, 60, 30], [4, 64, 127, 40], 1, 18), P("VIELLE", [2, 0, 0, 70, 0, 0, 100, 45], [35, 64, 120, 70], 1, 19), P("BAGPIPE", [2, 127, 90, 127, 0, 0, 25, 0], [4, 64, 127, 30], 1, 15) /* GHOULBOX end */] },
+        /* GHOULBOX presets (tools/ghoulbox_presets.py) */ P("HURDY GURDY", [2, 90, 50, 80, 85, 2, 70, 40], [8, 64, 127, 40], 1, 15), P("DRONE WHEEL", [2, 127, 110, 45, 0, 0, 105, 70], [50, 64, 127, 100], 1, 17), P("DANCE GURDY", [2, 45, 0, 120, 127, 4, 35, 20], [2, 64, 127, 25], 1, 21), P("TROMPETTE", [2, 60, 0, 95, 110, 0, 60, 30], [4, 64, 127, 40], 1, 18), P("VIELLE", [2, 0, 0, 70, 0, 0, 100, 45], [35, 64, 120, 70], 1, 19), P("BAGPIPE", [2, 127, 90, 127, 0, 0, 25, 0], [4, 64, 127, 30], 1, 15) /* GHOULBOX end */,
+        P("DARK GURDY", [2, 127, 118, 62, 89, 6, 80, 55], [22, 64, 127, 70], 0, 15)] },
     /* LUNG, BONE (engines 15, 16, GRAVEDRIFT 4: src/eng_lung.c, eng_bone.c) */
     { name: "LUNG", titles: ["WIND", "REEDS"], edit: [D("REED", F.PCT, 0, 127, 46), D("AIR", F.PCT, 0, 127, 90), D("LEAK", F.PCT, 0, 127, 14),
         D("PUMP", F.PCT, 0, 127, 60), D("MUSE", F.PCT, 0, 127, 40), D("LOW", F.PCT, 0, 127, 30), D("BOX", F.PCT, 0, 127, 40), D("KEYS", F.PCT, 0, 127, 24)],

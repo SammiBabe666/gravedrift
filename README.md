@@ -16,7 +16,7 @@ unofficial: not affiliated with or endorsed by them, Roland or M-VAVE.
 
 ## What it does
 
-- **91 sounds, 15 engines.** [The whole list](#the-sounds)
+- **92 sounds, 15 engines.** [The whole list](#the-sounds)
 - **Nola Drift's own voice**, as an instrument you can play.
 - **[Bloom](#bloom):** one knob turns the reverb into a huge room that rises behind every note.
 - **[Answer](#answer):** play a short phrase, and it answers you with variations. Keep the one you love.
@@ -82,7 +82,7 @@ patterns do not work there.
 | **LUNG** | an old accordion that gets tired | PARLOR, CARNIVAL |
 | **BONE** | a bone flute that cracks | LONELY BONE, BONE BREATH, CRACKED BONE |
 | **GLASS** | a wet finger on wine glasses | CLEAR GLASS, SHIVER GLASS, BLACK GLASS |
-| **GURDY** | a hurdy-gurdy | HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE |
+| **GURDY** | a hurdy-gurdy | HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE, BAGPIPE, DARK GURDY |
 | **VOICE** | choirs | CHOIR AAH, BLACK VESPER, MONKS, CRYPT CHOIR, WRAITH, LOW DRONE, HAUNTED OHHH |
 | **WHEEL** | organs | FULL ORGAN, SOFT FLUTE, CRYPT ORGAN, CATHEDRAL, HARMONIUM, TOWER FLUTE, TAPE ORGAN |
 | **PHYS** | struck and plucked things | BONE CHIME, PORCELAIN, LUTE, HARPSICHORD, DUNGEON HARP, GURDY DRONE, BELL TOWER |
@@ -323,6 +323,13 @@ patterns alone.
 
 ## What changed
 
+**New in 4.5.4: DARK GURDY.** A new hurdy-gurdy sound, darker and bigger: the melody sings with itself an octave lower, over a deep hum that slowly swells.
+
+- It has no rattle, and it starts on POLY, so you can hold a note and play over it, up to four at once.
+- On **EDIT**, turn **LOW** for more or less of the low melody string, **OCT** for the upper part of the hum, **WHL** for darker or brighter, and **WOBL** for how
+  fast it swells.
+- The other hurdy-gurdy sounds are as they were. A pattern with DARK GURDY does not sound right on 4.5.3 or older.
+
 **New in 4.5.3: hold a note on the hurdy-gurdy, and play over it.** Set VOICE to POLY on HURDY GURDY, DRONE WHEEL, DANCE GURDY, TROMPETTE, VIELLE or
 BAGPIPE, and a key you hold sounds on while you press and let go of others, up to four notes with one set of drones. Before, the next key took the note away
 and it never came back.
@@ -407,7 +414,7 @@ An FM-1 running edition 4 answers as **FM-1_66614404** (the last two digits are 
 "GHOULBOX: Nola Drift edition" until 27 December 2026.
 
 As GHOULBOX: see [BUILDING.md](BUILDING.md). GitHub builds the firmware on every push
-([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.3` makes the release
+([build.yml](.github/workflows/build.yml)); only `main` becomes the site. A tag `v4.5.4` makes the release
 ([release.yml](.github/workflows/release.yml)); the version is in `firmware/src/core.h`.
 
 | What | Code | Test |
